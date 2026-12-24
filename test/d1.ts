@@ -1,12 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
+import { afterAll } from 'vitest';
 
 const migrations = () => readdirSync('migrations').sort();
 
-/** Runs a SQL file statement by statement (no semicolons or `--` inside string literals). */
+/** Runs a SQL file in one batch, so all of it applies or none (no semicolons or `--` inside string literals). */
 export async function runSqlFile(db: D1Database, path: string) {
   const sql = readFileSync(path, 'utf8').replace(/--.*$/gm, '');
-  for (const stmt of sql.split(';').map((s: string) => s.trim()).filter(Boolean)) await db.prepare(stmt).run();
+  await db.batch(sql.split(';').map((s: string) => s.trim()).filter(Boolean).map((stmt) => db.prepare(stmt)));
 }
 
 /** Applies the migration files in order, from the one after `after` (or the first) up to and including `upTo`. */
@@ -25,16 +26,36 @@ export async function setStock(db: D1Database, variantId: string, quantity: numb
     .run();
 }
 
+// Starting Miniflare is the slow part of a test, so each test file starts one with many empty databases and
+// buckets, and every freshDb() call takes the next unused pair: tests never share data. Stopped after the file.
+const PER_INSTANCE = 40;
+const instances: { mf: Miniflare; used: number }[] = [];
+afterAll(async () => {
+  await Promise.all(instances.splice(0).map((i) => i.mf.dispose()));
+});
+
 /**
  * A fresh in-memory D1 database with all migrations applied, or only those up to and including `upTo`, and an
- * empty in-memory R2 bucket (the MEDIA binding).
+ * empty in-memory R2 bucket (the MEDIA binding). Never handed out twice.
  */
 export async function freshDb(upTo?: string) {
-  const mf = new Miniflare(
-    convertV4MiniflareOptions({ modules: true, script: 'export default {}', d1Databases: ['DB'], r2Buckets: ['MEDIA'] }),
-  );
-  const db = (await mf.getD1Database('DB')) as unknown as D1Database;
-  const bucket = (await mf.getR2Bucket('MEDIA')) as unknown as R2Bucket;
+  let instance = instances.at(-1);
+  if (!instance || instance.used >= PER_INSTANCE) {
+    const n = Array.from({ length: PER_INSTANCE }, (_, i) => i);
+    const mf = new Miniflare(
+      convertV4MiniflareOptions({
+        modules: true,
+        script: 'export default {}',
+        d1Databases: n.map((i) => `DB${i}`),
+        r2Buckets: n.map((i) => `MEDIA${i}`),
+      }),
+    );
+    instance = { mf, used: 0 };
+    instances.push(instance);
+  }
+  const i = instance.used++;
+  const db = (await instance.mf.getD1Database(`DB${i}`)) as unknown as D1Database;
+  const bucket = (await instance.mf.getR2Bucket(`MEDIA${i}`)) as unknown as R2Bucket;
   await migrate(db, { upTo });
-  return { db, bucket, dispose: () => mf.dispose() };
+  return { db, bucket, dispose: async () => {} };
 }
