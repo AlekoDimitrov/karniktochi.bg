@@ -1,7 +1,91 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-11-26, slice 4 stop 1 (admin photos: Undo and drag order) ready for your click-through.
-Next: your click-through of stop 1, then slice 4 item 1 (zoom), stop 2, item 4, stop 3; staging only after all three are approved. After that, "Open before launch" (below).
+Rewritten at the end of every task. Last updated: 2026-12-24, autonomous launch run **paused by the user (power off)**
+during work item 2. Work item 1 is done; no code is half-written.
+**Next step:** work item 2, slice 4 step 1a (the 2,400 px zoom size), see "Autonomous launch run" below.
+
+## Autonomous launch run (user's brief of 2026-12-24)
+
+Goal: products-in-d1 is launch-ready: built, tested and verified on staging, with only the user's own steps left.
+The user is not available for questions during the run. Work list, in this order:
+
+1. **DONE.** Slice 4 stop 1 (admin photos: Undo, drag order): click-through in Chrome, desktop and 390 px with
+   emulated touch; fix what is found. Results below.
+2. **NEXT, nothing built yet.** Slice 4 item 1 (zoom, with the 2,400 px size) and item 4 ("order accepted" texts,
+   "To call" / "Called", the no-email test), exactly as in DECISIONS 2026-11-26 and docs/slice-4-plan.md. Do the
+   stop 2 and stop 3 click-throughs too.
+3. Everything in "Open before launch", "To do" and "Known bugs" that is code: `site` in the Astro config,
+   Organization JSON-LD, sitemap (and the Sitemap line in robots.txt with LAUNCH=1), the old README launch
+   checklist, the /api/cart-lines first-load failure, anything else there that doesn't need the user.
+4. Legal pages: pages, routes and footer links (Общи условия, Политика за поверителност, Право на отказ / връщане,
+   Доставка и плащане); a cookie notice only if the site sets non-essential cookies. Draft Bulgarian texts for cash
+   on delivery, the 14-day right of withdrawal and courier delivery, consistent with DECISIONS (an order is accepted
+   when placed; the customer pays shipping to the courier). Visible banner "ЧЕРНОВА – не е правно проверена" at
+   the top of each, and out of the sitemap, until the user removes the banner. Company details (name, ЕИК, address)
+   as clearly marked placeholders.
+5. List every bracketed placeholder text on the site, with a proposed Bulgarian text for each, in
+   docs/content-proposals.md. Leave the site texts themselves unchanged.
+6. Production preparation, config only, nothing deployed: the production environment in wrangler.jsonc (bucket
+   karniktochi-media, MEDIA_BASE_URL https://media.karniktochi.com, custom domain karniktochi.com, empty Access
+   values clearly marked); a script that resets the production database and applies all migrations (write it, NEVER
+   run it); docs/LAUNCH.md, an exact numbered runbook saying which step is the user's (dashboard) and which is
+   Claude's.
+7. Reviews, each by a separate subagent that has not seen the work: (a) adversarial security: checkout, admin, photo
+   upload, Access/Origin, caching, robots/noindex, secrets; (b) code review of checkout and the admin: lost orders,
+   wrong stock or prices, data loss; (c) accessibility and phone layout of every customer page at 390 px. Fix every
+   confirmed finding, each with a test that fails before the fix. Unconfirmed or won't-fix findings, with the reason,
+   go in HANDOFF.
+8. Staging: deploy to staging only. Reset the staging database (test data only) and apply all migrations. Rerun the
+   whole staging checklist: headers, cache MISS→HIT and purge, Access redirects, photo upload/zoom/removal (check
+   the R2 files), a test order to orders@ and team@karniktochi.com only, the "To call" flow, wrangler tail CPU
+   numbers, robots.txt and favicon. Then archive all test data again.
+
+Rules the user set for this run:
+- No questions: take the option safest for customers and data, record it in DECISIONS (date, one-line reason), go on.
+- Allowed: anything local; commits; pushing products-in-d1; staging deploys; anything on the staging database and
+  bucket; wrangler tail; read-only Cloudflare checks.
+- Forbidden, no matter what: deploying the production Worker `karniktochi`; touching the production database or a
+  production bucket; merging into or pushing main; deleting any Cloudflare resource; dashboard, DNS, Access, Email
+  Routing or billing changes; creating, reading or printing secrets or API keys; email to any address other than
+  orders@ and team@karniktochi.com; load tests or anything that could approach the $10 limit; weakening, skipping or
+  deleting a test to make it pass. If only something forbidden would help: stop that item, write here what the user
+  must do, go on with the next.
+- Before each commit: `npx astro check` (0 errors), `npm test`, `npm run build`, `npm run check:admin-paths`. Browser
+  check on desktop and at 390 px. Every new safety check is shown once to fail when what it guards is broken.
+  Customer pages under 10 ms CPU locally. No layout shift.
+- Commit after each small step, push after each work item, rewrite HANDOFF after each work item.
+- Final report (here too), for a non-programmer: what was done, staging URL, test/build results; NEEDS ME, numbered
+  (real products/photos/texts, the content proposals, legal review and company details, the accountant's answer on
+  fiscal receipts for cash on delivery, the production dashboard steps from LAUNCH.md, the launch); a click list of
+  at most 10 items for staging, with a real phone (drag photos, zoom, a test order); all review findings and what
+  happened to each; every decision made alone (also in DECISIONS).
+- Also asked for: slow commands should finish sooner. Run independent checks at the same time, without skipping any
+  or overloading the computer. What worked: astro check, `npx vitest run --maxWorkers=4`, and build followed by
+  check:admin-paths, side by side (20–25 s). With vitest's default workers next to the others, a test timed out.
+
+### Work item 1: results (2026-12-24)
+
+Checked in Chrome on a scratch worktree with its own local data (since removed; the user's local database was not
+touched): 5 uploads; remove with Undo; remove and wait (gone after about 11 s); unsaved typing kept; mouse drag up and
+down; Move down twice; alt text; a wrong photo list refused (409); a photo removed elsewhere, then Move: refused, the
+list restored; at 390 px with synthetic touch events: the photo doesn't drag, the handle does, Escape restores, remove
+then reload keeps it gone, no sideways scroll. **Not checked: a real phone.**
+Found and fixed, commit "Admin photos: a dragged row moves when its edge passes…":
+- On a phone the rows are about 505 px tall and swapping two needed a 690 px drag; now 280 px (test added).
+- The hidden screen-reader line still offered Undo after the photo was deleted. No automated test for this one, and
+  the fix was not rechecked in the browser.
+Also: the test suite went from 37 s to 17 s (one Miniflare per test file, a fresh database per test).
+
+### Work item 2, step 1a: worked out, not written
+
+- `src/lib/photo-sizes.ts`: a 2,400 side only when the long side is at least 2,100 px (at min(long side, 2,400));
+  2.5 MB cap for that file, `UPLOAD_MAX_BYTES` 5 MB.
+- `src/lib/photo-upload.ts`: 1 to 4 files, and the messages and comments that say 3.
+- `src/lib/photos.ts`: cap `photoSrcset` at 1,800 by default (the thumbnails' srcset in `ProductView.astro` and
+  `ProductPhoto.astro`'s default have no cap today), plus the `galleryPhotos()` helper from the plan.
+- `src/scripts/admin-photos.ts`: make the extra size; the hint in `PhotoManager.astro` names 2400 px. Idea: if the
+  2,400 file is over its cap, upload without it instead of refusing the photo.
+- Test fixtures default to 2,400 px wide photos, so tests expecting 3 sizes or 3 R2 objects will expect 4.
 
 ## Branches
 
@@ -25,7 +109,7 @@ Launch needs **both**: delete `public/_headers` (static assets) **and** build wi
 (`src/lib/robots.ts`, via `src/middleware.ts`) and every page keeps the noindex meta tag; demo products also
 stay visible. Then attach karniktochi.com, then turn off workers.dev.
 
-## Slice 4 status: stop 1 (items 2 + 3, admin photos), ready for your click-through
+## Slice 4 status: stop 1 (items 2 + 3, admin photos), clicked through by Claude 2026-12-24
 
 What changed on the edit page's Photos section (with JavaScript; without it everything is as before):
 - **Remove** (no "…", no confirmation): the photo disappears, the others renumber, and "Photo 3 removed.
@@ -363,8 +447,8 @@ orders (docs/slice-2-report.md):
 ## In progress
 
 - Slice 4 (docs/slice-4-plan.md, approved 2026-11-26, decisions in DECISIONS 2026-11-26).
-  - **Stop 1 reached: items 2 + 3 (admin photos) built**, commits `8d250a1` (server) and `fa6e8a5` (page).
-  - Next after your yes: item 1 (zoom; 2,400 px rendition first), then item 4.
+  - Items 2 + 3 (admin photos) built and clicked through (work item 1 above).
+  - Next: item 1 (zoom; 2,400 px rendition first), then item 4.
 
 ## Tested in a browser (astro dev, local database from seed:dev)
 
@@ -461,7 +545,7 @@ orders (docs/slice-2-report.md):
 ## Test and build results (2026-11-25, products-in-d1, after the staging values)
 
 - `npx astro check`: 0 errors, 0 warnings, 1 hint (unused variable in scripts/profile.mjs, old);
-- `npm test`: 28 files, 339 tests, all passing (2026-11-26, slice 4 stop 1);
+- `npm test`: 28 files, 339 tests, all passing (2026-12-24, work item 1);
 - `npm run build`: completes, check-hidden passes; `CLOUDFLARE_ENV=staging npm run build` and `wrangler deploy --dry-run` show the staging bindings and route.
 - `check:admin-paths`: all 14 spellings 403 (private, no-store) or 404, including the photo endpoint.
 
