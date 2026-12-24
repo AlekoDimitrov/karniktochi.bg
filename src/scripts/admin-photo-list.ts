@@ -138,6 +138,8 @@ export function enhancePhotoList(section: HTMLElement, onCount: (n: number) => v
         row.remove();
         undoRows.delete(id);
       }
+      // The screen-reader line offering Undo is no longer true.
+      if (status.classList.contains('visually-hidden')) status.hidden = true;
     },
     onDone(photoIds) {
       for (const id of photoIds) list.querySelector(`:scope > li[data-photo="${CSS.escape(id)}"]`)?.remove();
@@ -245,6 +247,8 @@ export function enhancePhotoList(section: HTMLElement, onCount: (n: number) => v
     pointerId: number;
     startPageY: number;
     startOffset: number;
+    /** From the row's top edge to where it was grabbed. */
+    grabOffset: number;
     lastClientY: number;
     started: boolean;
     before: string[];
@@ -254,12 +258,14 @@ export function enhancePhotoList(section: HTMLElement, onCount: (n: number) => v
   function placeDragged() {
     if (!drag) return;
     const { li } = drag;
-    const others = rows().filter((r) => r !== li);
+    const shown = rows();
+    const others = shown.filter((r) => r !== li);
     const middles = others.map((r) => {
       const box = r.getBoundingClientRect();
       return box.top + box.height / 2;
     });
-    const target = others[landingIndex(middles, drag.lastClientY)] ?? null;
+    const top = drag.lastClientY - drag.grabOffset;
+    const target = others[landingIndex(middles, shown.indexOf(li), { top, bottom: top + li.offsetHeight })] ?? null;
     if (target ? li.nextElementSibling !== target : list!.lastElementChild !== li) list!.insertBefore(li, target);
     const pageY = drag.lastClientY + window.scrollY;
     li.style.transform = `translateY(${pageY - drag.startPageY - (li.offsetTop - drag.startOffset)}px)`;
@@ -317,6 +323,7 @@ export function enhancePhotoList(section: HTMLElement, onCount: (n: number) => v
       pointerId: e.pointerId,
       startPageY: e.clientY + window.scrollY,
       startOffset: li.offsetTop,
+      grabOffset: e.clientY - li.getBoundingClientRect().top,
       lastClientY: e.clientY,
       started: false,
       before: ids(),

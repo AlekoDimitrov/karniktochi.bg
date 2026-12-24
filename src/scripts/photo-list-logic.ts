@@ -110,10 +110,17 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
 }
 
 /**
- * Where a dragged row lands among the other rows: the number of other rows whose vertical middle is above the
- * pointer (`y`). `middles` are the other rows' middles, top to bottom.
+ * Where the dragged row lands among the other rows. `middles`: the others' middles, top to bottom; `current`:
+ * how many of them are above it now; `row`: its edges as drawn. It moves up when its top edge passes the middle
+ * of the row above, down when its bottom edge passes the middle of the row below. Edges, not the finger: on a
+ * phone the rows are taller than half the screen.
  */
-export const landingIndex = (middles: readonly number[], y: number) => middles.filter((m) => m < y).length;
+export function landingIndex(middles: readonly number[], current: number, row: { top: number; bottom: number }): number {
+  let i = current;
+  while (i > 0 && row.top < middles[i - 1]) i--;
+  if (i === current) while (i < middles.length && row.bottom > middles[i]) i++;
+  return i;
+}
 
 /** Whether two id lists are the same order. */
 export const sameOrder = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);

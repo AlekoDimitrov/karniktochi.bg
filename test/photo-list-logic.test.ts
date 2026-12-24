@@ -149,13 +149,17 @@ describe('moving rows', () => {
     expect(moveItem(['a', 'b', 'c'], 0, 99)).toEqual(['b', 'c', 'a']);
   });
 
-  it('landingIndex counts the other rows whose middle is above the pointer', () => {
-    const middles = [100, 300, 500];
-    expect(landingIndex(middles, 50)).toBe(0);
-    expect(landingIndex(middles, 101)).toBe(1);
-    expect(landingIndex(middles, 499)).toBe(2);
-    expect(landingIndex(middles, 900)).toBe(3);
-    expect(landingIndex([], 10)).toBe(0);
+  it('landingIndex: the row moves when its own edge passes a neighbour’s middle, wherever it was grabbed', () => {
+    // Phone rows, 500 px tall: the dragged row is first (0–500), the others' middles are at 750 and 1250.
+    expect(landingIndex([750, 1250], 0, { top: 240, bottom: 740 })).toBe(0);
+    expect(landingIndex([750, 1250], 0, { top: 260, bottom: 760 })).toBe(1);
+    expect(landingIndex([750, 1250], 0, { top: 800, bottom: 1300 })).toBe(2);
+    // Now second: the first one has moved up (middle 250). It stays, and goes back only past that middle.
+    expect(landingIndex([250, 1250], 1, { top: 260, bottom: 760 })).toBe(1);
+    expect(landingIndex([250, 1250], 1, { top: 240, bottom: 740 })).toBe(0);
+    // From the end to the top in one jump, and a list of one.
+    expect(landingIndex([100, 300, 500], 3, { top: 50, bottom: 250 })).toBe(0);
+    expect(landingIndex([], 0, { top: 10, bottom: 20 })).toBe(0);
   });
 
   it('sameOrder', () => {
