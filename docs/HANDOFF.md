@@ -9,7 +9,9 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 - /admin/texts/: company details, the four legal pages (one plain text box each), home, menu/footer/contacts, shop, cart/checkout, the
   customer's email. Changes are in D1 (`texts`, migration 0004); the files hold the originals. Tried locally on desktop and at 390 px.
 - Terms: company name, ЕИК and registered address filled in, VAT line and two sentences removed, as the user asked.
-- Committed, **not pushed and not on staging yet**: that needs migration 0004 on `karniktochi-staging`, then a staging deploy.
+- Pushed and deployed to staging on 2026-12-25 (migration 0004 applied). Customer pages checked there; saving a text in the staging
+  admin needs the user's login and hasn't been tried there yet.
+- The user looks at changes on staging, not on a local version.
 - Open: the ЕИК is shown as the user gave it, "BG204951634"; with "BG" in front it is the form of a VAT number, the ЕИК itself would be
   204951634. The return address is still a placeholder. /dostavka/ still says "Не доставяме извън България".
 
