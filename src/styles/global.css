@@ -127,6 +127,9 @@ html { scroll-padding-top: 80px; }
 @media (max-width: 1040px) {
   .is-stuck .search { display: none; }
 }
+@media (max-width: 720px) {
+  .is-stuck .nav a[href='/#workshop'] { display: none; }
+}
 
 /* Hero */
 .hero { background: var(--green); color: var(--cream); }
