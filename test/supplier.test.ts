@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addProduct, variantIds } from './catalog-fixtures';
+import { addProduct, order, variantIds } from './catalog-fixtures';
 import { freshDb, setStock } from './d1';
 import { deleteDraftProduct } from '../src/lib/admin-products';
-import { checkSupplier, FAILURE_LIMIT, readSupplierPage, supplierOverview } from '../src/lib/supplier';
+import { insertOrder } from '../src/lib/orders';
+import { answerPrice, checkSupplier, FAILURE_LIMIT, readSupplierPage, supplierOverview } from '../src/lib/supplier';
 
 const page = (availability: string, price = '<div class="product-price-new">€90.00</div> <div class="product-price-old">€1,100.50</div>') =>
   `<style>.product-stock{}</style><div class="product-price-group"><div class="price-wrapper">${price}</div></div><ul class="list-unstyled"> <li class="product-stock x-stock"><b>Наличност:</b> <span>${availability}</span></li></ul>`;
+const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now')";
+const answers = (body: string, status = 200) => (async () => new Response(body, { status })) as unknown as typeof fetch;
 const LATER = 'Доставка до 30 работни дни';
 
 describe('reading a supplier page', () => {
@@ -74,13 +77,66 @@ describe('the daily check', () => {
     expect(await now()).toEqual(start);
   });
 
-  it('leaves a stock the owner typed in the meantime alone', async () => {
+  it('stays sold out while the supplier has none, also when a cancelled order gives its piece back', async () => {
     await day(page('Изчерпан'));
-    await setStock(db, variant, 5);
-    await day(page('Изчерпан'));
-    expect((await now()).stock).toBe(5);
+    await setStock(db, variant, 1);
+    // At once, not only the next day.
+    await checkSupplier(db, answers(page('Изчерпан')));
+    expect((await now()).stock).toBe(0);
     await day(page('В наличност'));
-    expect((await now()).stock).toBe(5);
+    expect((await now()).stock).toBe(1);
+  });
+
+  it('puts a sold product whose page was gone back on sale when the page returns', async () => {
+    const o = order([[variant, 1]]);
+    o.items[0].productId = id;
+    await insertOrder(db, o, {});
+    for (let i = 0; i < 2; i++) await checkSupplier(db, answers('', 404));
+    expect((await messages())[0]).toContain('removed');
+    expect((await now()).stock).toBe(0);
+    await day(page('В наличност'));
+    expect((await now()).stock).toBe(1);
+  });
+
+  it('leaves a 0 that the owner typed alone', async () => {
+    await setStock(db, variant, 0);
+    await day(page('В наличност'));
+    await day(page('Изчерпан'));
+    await day(page('В наличност'));
+    expect((await now()).stock).toBe(0);
+  });
+
+  describe('after a sale', () => {
+    const sell = async () => {
+      await db.prepare(`UPDATE supplier_links SET checked_at = ${NOW}`).run();
+      const o = order([[variant, 1]]);
+      o.items[0].productId = id;
+      await insertOrder(db, o, {});
+      expect((await now()).stock).toBe(0);
+    };
+    it('looks at once and puts it back on sale only if the supplier still has it', async () => {
+      await sell();
+      expect(await checkSupplier(db, answers(page('В наличност')))).toEqual([{ id, category: 'gotvarski' }]);
+      expect((await now()).stock).toBe(1);
+      // Only once per sale: a 0 typed afterwards stays.
+      await setStock(db, variant, 0);
+      await day(page('В наличност'));
+      expect((await now()).stock).toBe(0);
+    });
+    it('stays sold out if the supplier has none, until it is back', async () => {
+      await sell();
+      await checkSupplier(db, answers(page('Изчерпан')));
+      expect((await now()).stock).toBe(0);
+      await day(page('В наличност'));
+      expect((await now()).stock).toBe(1);
+    });
+    it('stays sold out while the page can’t be read, and tries again', async () => {
+      await sell();
+      await checkSupplier(db, answers('busy', 503));
+      expect((await now()).stock).toBe(0);
+      await checkSupplier(db, answers(page('В наличност')));
+      expect((await now()).stock).toBe(1);
+    });
   });
 
   it('believes a missing page only the second day', async () => {
@@ -99,10 +155,46 @@ describe('the daily check', () => {
     expect(FAILURE_LIMIT).toBeLessThanOrEqual(4);
   });
 
-  it('reports a new price without changing ours', async () => {
-    await day(page('В наличност', '<div class="product-price">€120.00</div>'));
-    expect((await messages())[0]).toContain('€1100.50 → €120.00');
-    expect(await db.prepare('SELECT price_cents FROM variants WHERE id = ?').bind(variant).first('price_cents')).toBe(10000);
+  describe('prices', () => {
+    const at = (euro: string) => page('В наличност', `<div class="product-price">€${euro}</div>`);
+    const ours = () => db.prepare('SELECT price_cents FROM variants WHERE id = ?').bind(variant).first<number>('price_cents');
+    beforeEach(() => db.prepare('UPDATE supplier_links SET price_cents = 10000').run());
+    it('follow the supplier up and down', async () => {
+      expect(await day(at('120.00'))).toHaveLength(1);
+      expect(await ours()).toBe(12000);
+      await day(at('95.50'));
+      expect(await ours()).toBe(9550);
+      expect(await messages()).toHaveLength(2);
+    });
+    it('wait for the owner when the jump is big', async () => {
+      for (const [price, cents] of [['10.00', 1000], ['140.00', 14000]] as const) {
+        await day(at(price));
+        expect(await ours()).toBe(10000);
+        expect((await supplierOverview(db)).waiting).toMatchObject([{ id, ours: 10000, theirs: cents }]);
+      }
+      expect(await answerPrice(db, id, 1000, true)).toBeNull();
+      expect(await answerPrice(db, id, 14000, true)).toEqual({ id, category: 'gotvarski' });
+      expect(await ours()).toBe(14000);
+      expect((await supplierOverview(db)).waiting).toEqual([]);
+      await day(at('150.00'));
+      expect(await ours()).toBe(15000);
+    });
+    it('go on following when a big jump turns out to be a mistake', async () => {
+      await day(at('10.00'));
+      await day(at('105.00'));
+      expect(await ours()).toBe(10500);
+      expect((await supplierOverview(db)).waiting).toEqual([]);
+    });
+    it('stay as the owner set them', async () => {
+      await db.prepare('UPDATE variants SET price_cents = 11100 WHERE id = ?').bind(variant).run();
+      await day(at('120.00'));
+      expect(await ours()).toBe(11100);
+      await db.prepare('UPDATE variants SET price_cents = 12000 WHERE id = ?').bind(variant).run();
+      await day(at('10.00'));
+      await answerPrice(db, id, 1000, false);
+      await day(at('11.00'));
+      expect(await ours()).toBe(12000);
+    });
   });
 
   it('reads each page once a day, a few at a time', async () => {

@@ -14,7 +14,9 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
   web archive. For the user to confirm: the list of tools; prices, opening hours and return courier cost are not on the page because only old ones were found.
 - **Quiz** beside the duck and at /izberi-nozh/ (`src/lib/quiz.ts`, `Quiz.astro`, texts in Texts → Knife quiz). Fixed rules, no AI, only products in stock.
 - **Supplier check** (`src/lib/supplier.ts`, tables of `migrations/0006_supplier.sql`, page /admin/supplier/): a cron trigger every 10 minutes reads a
-  few gamaelit.bg product pages, each once a day. It changes the 30-day note and the stock (0 while they have none); prices are only reported.
+  few gamaelit.bg product pages, each once a day. It changes the 30-day note, the stock (0 while they have none) and the price (theirs before discount; over 30% waits for a yes on that page; a price
+  the owner typed stays). After a sale the page is read again on the next run and the stock goes back to 1 if they still have it. Orders in the
+  admin show the supplier's last answer per item. A cancelled order can leave a stock of 2: harmless while all goods are theirs.
   New products need a row in `supplier_links` (product_id, url). The table has to be copied to production with the products at launch.
 
 ## Before that: search, menu groups, reviews bar (user's request, 2026-12-25)

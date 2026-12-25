@@ -243,3 +243,7 @@ what the owner sets by hand stays. A page that can't be read or understood chang
 definition: paring 7–10 cm, petty/utility about 12–15 cm. The few 10.5–11 cm knives went to Petty / Utility (my choice).
 
 **2026-12-25: While all goods come from Gama Elit, their availability is ours.** The user: "If Gama Elit runs out, I run out." Own stock comes later.
+
+**2026-12-25: Prices follow Gama Elit's regular price, and a sold product returns to stock 1 while they still have it (replaces "never prices"
+and "stock 1 is the real number" above).** The user's decision. A change over 30% waits for approval in /admin/supplier/, because it may be a
+mistake on their site. After a sale the page is read again first, so nothing goes back on sale unchecked.

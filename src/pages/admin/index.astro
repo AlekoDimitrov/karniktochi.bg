@@ -19,6 +19,7 @@ import {
   StatusConflictError,
   type OrderStatus,
 } from '../../lib/orders';
+import { supplierSays, supplierStatus } from '../../lib/supplier';
 
 export const prerender = false;
 
@@ -83,6 +84,11 @@ if (page === null) return Astro.redirect(pageHref(1), 303);
 const { orders, total, pages } = await listOrdersPage(env.DB, { status, page });
 if (page > pages) return Astro.redirect(pageHref(pages), 303);
 const toCall = await countOrders(env.DB, 'new');
+// Whether the supplier still has what was ordered, to see before calling. The orders show without it if it fails.
+const supplier = await supplierStatus(env.DB, orders.flatMap((o) => o.items.map((i) => i.productId ?? ''))).catch((e) => {
+  console.error('Reading the supplier status failed:', e);
+  return new Map() as Awaited<ReturnType<typeof supplierStatus>>;
+});
 const from = (page - 1) * ORDERS_PAGE_SIZE + 1;
 const to = from + orders.length - 1;
 // Sofia time, day/month order (see formatSofiaDateTime for why not Intl).
@@ -124,7 +130,15 @@ const when = formatSofiaDateTime;
             {o.customerNote && <div class="order__note">Customer note: {o.customerNote}</div>}
           </div>
           <ul class="order__items">
-            {o.items.map((i) => <li>{i.quantity} × {itemTitle(i)} — {formatPrice(i.unitPriceCents * i.quantity)}</li>)}
+            {o.items.map((i) => {
+              const s = supplier.get(i.productId ?? '');
+              return (
+                <li>
+                  {i.quantity} × {itemTitle(i)} — {formatPrice(i.unitPriceCents * i.quantity)}
+                  {s && <div class="muted">Gama Elit: {supplierSays(s.state, s.days)}{s.at && ` (checked ${when(s.at)})`} · <a href={s.url} target="_blank" rel="noopener noreferrer">Check now</a></div>}
+                </li>
+              );
+            })}
           </ul>
         </div>
         <form method="post" class="order__form" data-name={o.reference}>
