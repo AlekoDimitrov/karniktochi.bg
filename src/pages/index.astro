@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import HeroBubble from '../components/HeroBubble.astro';
+import Quiz from '../components/Quiz.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { categoryIds } from '../i18n/bg';
 import { cacheTagHeader, tags } from '../lib/cache-policy';
@@ -38,11 +39,12 @@ const organization = organizationJsonLd(Astro.site!, {
         <h1>{bg.hero.title}</h1>
         <div class="hero__cta">
           <a class="btn btn--accent" href="/produkti/">{bg.hero.shop}</a>
-          <a class="btn btn--ghost" href="#sharpening">{bg.hero.sharpening}</a>
+          <a class="btn btn--ghost" href="/zatochvane/">{bg.hero.sharpening}</a>
         </div>
       </div>
       <div class="hero__visual">
         <HeroBubble />
+        <Quiz steps />
       </div>
     </div>
   </section>
@@ -125,6 +127,7 @@ const organization = organizationJsonLd(Astro.site!, {
       <div class="sharpen__copy">
         <h2>{bg.home.sharpeningTitle}</h2>
         <p>{bg.home.sharpeningText}</p>
+        <p><a class="btn btn--add" href="/zatochvane/">{bg.home.sharpeningMore}</a></p>
       </div>
     </div>
   </section>

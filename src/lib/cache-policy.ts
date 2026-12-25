@@ -23,6 +23,7 @@ export function isCacheablePage(path: string): boolean {
   return (
     path === '/' ||
     path === '/produkti/' ||
+    path === '/zatochvane/' ||
     /^\/produkti\/[a-z0-9-]+\/$/.test(path) ||
     /^\/(?:kategoriya|marka)\/[a-z0-9-]+\/$/.test(path)
   );

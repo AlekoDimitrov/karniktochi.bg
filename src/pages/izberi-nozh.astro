@@ -1,0 +1,40 @@
+---
+// The knife quiz's result: /izberi-nozh/?za=…&razmer=…&byudzhet=…&srok=…  With answers missing, it asks them.
+// Never cached (cache-policy.ts): the suggestions depend on stock. Kept out of search engines.
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Quiz from '../components/Quiz.astro';
+import { getQuizResult } from '../lib/products';
+import { isComplete, JOBS, readAnswers } from '../lib/quiz';
+
+export const prerender = false;
+
+const { bg } = Astro.locals;
+const t = bg.quiz;
+const given = readAnswers(Astro.url.searchParams);
+if (given.za === 'tochene') return Astro.redirect('/zatochvane/', 302);
+const answers = isComplete(given) ? given : null;
+const result = answers && (await getQuizResult(answers));
+const title = result ? t.resultTitle : t.title;
+---
+<Layout title={`${title} — ${bg.siteName}`} active="shop" hidden>
+  <section class="page-title on-dark">
+    <div class="page-title__inner">
+      <span class="eyebrow">{bg.shop.eyebrow}</span>
+      <h1>{title}</h1>
+      <p>{answers ? t.why[answers.za] : t.lead}</p>
+    </div>
+  </section>
+  <div class="container" style="padding-top: 40px; padding-bottom: 96px">
+    {result && answers ? (
+      <>
+        <p class="quiz-note">{!result.products.length ? t.resultNone.replace('{phone}', bg.footer.phone) : result.exact ? t.resultText : t.resultNear}</p>
+        <div class="grid quiz-grid">{result.products.map((p) => <ProductCard product={p} eager />)}</div>
+        <p class="quiz-links">
+          <a class="link-orange" href={`/kategoriya/${JOBS[answers.za].group}/`}>{t.all}</a>
+          <a class="link-orange" href="/izberi-nozh/">{t.again}</a>
+        </p>
+      </>
+    ) : <Quiz given={given} />}
+  </div>
+</Layout>

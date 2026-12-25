@@ -1,0 +1,72 @@
+---
+// The sharpening service. Every text is in bg.sharpening, so the owner edits it in /admin/texts/.
+import Layout from '../layouts/Layout.astro';
+
+export const prerender = false;
+
+const { bg } = Astro.locals;
+const t = bg.sharpening;
+const phoneHref = `tel:${bg.footer.phone.replace(/[^+\d]/g, '')}`;
+const what = [
+  [t.what.kitchenTitle, t.what.kitchen],
+  [t.what.craftTitle, t.what.craft],
+  [t.what.workshopTitle, t.what.workshop],
+  [t.what.gardenTitle, t.what.garden],
+];
+const how = [[t.how.step1Title, t.how.step1], [t.how.step2Title, t.how.step2], [t.how.step3Title, t.how.step3]];
+const map = (street: string, city: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street}, ${city}`)}`;
+---
+<Layout title={`${t.title} — ${bg.siteName}`} description={t.description}>
+  <section class="page-title on-dark">
+    <div class="page-title__inner">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.title}</h1>
+      <p>{t.intro}</p>
+      <p><a class="btn btn--accent" href={phoneHref}>{t.call.replace('{phone}', bg.footer.phone)}</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t.whatTitle}</h2>
+      <div class="service-grid">
+        {what.map(([title, text]) => <div class="service-card"><h3>{title}</h3><p>{text}</p></div>)}
+      </div>
+      <p class="service-note">{t.other}</p>
+    </div>
+  </section>
+
+  <section class="section service-sand">
+    <div class="container">
+      <h2>{t.howTitle}</h2>
+      <ol class="service-steps">
+        {how.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container service-story">
+      <img src="/images/workshop.webp" width="613" height="600" alt={bg.home.workshopCaption} loading="lazy" decoding="async" />
+      <div>
+        <h2>{t.storyTitle}</h2>
+        <p>{t.story1}</p>
+        <p>{t.story2}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section service-sand">
+    <div class="container service-two">
+      <div>
+        <h2>{t.whenTitle}</h2>
+        <p>{t.when}</p>
+      </div>
+      <div>
+        <h2>{t.whereTitle}</h2>
+        <p><strong>{t.sofia}</strong><br />{bg.footer.street}<br />{t.sofiaNote}<br /><a class="link-orange" href={map(bg.footer.street, bg.footer.city)} target="_blank" rel="noopener noreferrer">{t.map}</a></p>
+        <p><strong>{t.varna}</strong><br />{t.varnaStreet}<br /><a class="link-orange" href={map(t.varnaStreet, t.varna)} target="_blank" rel="noopener noreferrer">{t.map}</a></p>
+      </div>
+    </div>
+  </section>
+</Layout>

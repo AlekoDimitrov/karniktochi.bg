@@ -119,6 +119,8 @@ export const TEXT_GROUPS: TextGroup[] = [
   { id: 'returns', title: 'Право на отказ и връщане', about: 'Legal page', prefixes: [], legal: 'returns' },
   { id: 'privacy', title: 'Политика за поверителност', about: 'Legal page', prefixes: [], legal: 'privacy' },
   { id: 'home', title: 'Home page', about: 'The big banner, the workshop, sharpening', prefixes: ['hero', 'home'] },
+  { id: 'sharpening', title: 'Sharpening page', about: 'Заточване: what you sharpen, how it works, the story, addresses', prefixes: ['sharpening'] },
+  { id: 'quiz', title: 'Knife quiz', about: 'Questions, answers and results of the quiz beside the duck', prefixes: ['quiz'] },
   { id: 'site', title: 'Menu, footer and contacts', about: 'Reviews bar, free shipping, phone, email, address, menu, category names, what Google shows', prefixes: ['siteName', 'defaultTitle', 'defaultDescription', 'shipping', 'reviews', 'nav', 'categories', 'categoriesShort', 'footer'] },
   { id: 'shop', title: 'Shop and product pages', about: 'Texts around the products (the products themselves are under Products)', prefixes: ['shop', 'product'] },
   { id: 'cart', title: 'Cart and checkout', about: 'Cart, order form, messages, thank-you page', prefixes: ['cart', 'checkout', 'thanks', 'notFound'] },

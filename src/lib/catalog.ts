@@ -4,6 +4,7 @@
 // only while `includeDemo` is on (it is off when the site is built with LAUNCH=1). Drafts, archived
 // products and archived variants are never shown and can't be ordered.
 
+import type { QuizRow } from './quiz';
 import { BEST_SELLERS_MIN } from './collections';
 import { searchIds, type SearchRow } from './search';
 import { PHOTO_COLUMNS, photoSide, photoUrl, photosByProduct, toPhoto, type Photo, type PhotoRow } from './photos';
@@ -351,7 +352,7 @@ const SOLD = `(SELECT oi.product_id AS id, SUM(oi.quantity) AS sold FROM order_i
   WHERE o.status NOT IN ('cancelled', 'refused') GROUP BY oi.product_id)`;
 
 /** Listed products by id, in the order of `ids`. */
-async function productsByIds(db: D1Database, vis: Visibility, ids: string[]): Promise<Product[]> {
+export async function productsByIds(db: D1Database, vis: Visibility, ids: string[]): Promise<Product[]> {
   if (!ids.length) return [];
   const select = `SELECT p.id FROM products p WHERE ${LISTED} AND p.id IN (SELECT value FROM json_each(?2))`;
   const [products, variants, photos] = await db.batch(productsAndVariants(db, select, [vis.includeDemo ? 1 : 0, JSON.stringify(ids)]));
@@ -371,6 +372,19 @@ export async function searchPublicPage(db: D1Database, vis: Visibility, query: s
   const ids = searchIds(rows.results, query);
   const products = await productsByIds(db, vis, ids.slice((page - 1) * perPage, page * perPage));
   return { products, total: ids.length, page, pages: Math.max(1, Math.ceil(ids.length / perPage)) };
+}
+
+/** What the quiz (src/lib/quiz.ts) chooses from: listed products of these types, with their stock and lowest price. */
+export async function quizRows(db: D1Database, vis: Visibility, types: readonly string[]): Promise<QuizRow[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT p.id, p.blade_length_mm AS length, p.summary, MIN(v.price_cents) AS price, SUM(COALESCE(s.quantity, 0)) AS stock
+       FROM products p JOIN variants v ON v.product_id = p.id AND v.status = 'active' LEFT JOIN stock s ON s.variant_id = v.id
+       WHERE ${LISTED} AND p.type IN (SELECT value FROM json_each(?2)) GROUP BY p.id ORDER BY price, p.id`,
+    )
+    .bind(vis.includeDemo ? 1 : 0, JSON.stringify(types))
+    .all<QuizRow>();
+  return results;
 }
 
 export type MenuData = { brands: { slug: string; name: string; spellings: string[] }[]; types: Set<string>; sold: number };

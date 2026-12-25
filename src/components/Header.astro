@@ -50,7 +50,7 @@ const here = Astro.url.pathname;
             ))}
           </div>
         </details>
-        <a href="/#sharpening">{bg.nav.sharpening}</a>
+        <a href="/zatochvane/" aria-current={here === '/zatochvane/' ? 'page' : undefined}>{bg.nav.sharpening}</a>
         <a href="/#workshop">{bg.nav.about}</a>
         <a class="nav__cart" href="/kolichka/" aria-current={active === 'cart' ? 'page' : undefined}>
           {bg.nav.cart} (<span data-cart-count>0</span>)

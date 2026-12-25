@@ -7,12 +7,15 @@ import {
   latestPublicProducts,
   listPublicPage,
   menuData,
+  productsByIds,
+  quizRows,
   searchPublicPage,
   type ListingFilter,
   type MenuData,
   type Visibility,
 } from './catalog';
 import { mediaBase } from './media-base';
+import { JOBS, pickKnives, type Answers } from './quiz';
 
 export type { Product } from './catalog';
 
@@ -32,5 +35,10 @@ export async function getMenu({ fresh = false } = {}): Promise<MenuData> {
   return menu.data;
 }
 export const getLatestProducts = (limit: number) => latestPublicProducts(env.DB, visibility, limit);
+/** The quiz's suggestions, cheapest first. `exact` is false when no knife fits every answer. */
+export async function getQuizResult(answers: Answers) {
+  const { ids, exact } = pickKnives(await quizRows(env.DB, visibility, JOBS[answers.za].types), answers);
+  return { products: await productsByIds(env.DB, visibility, ids), exact };
+}
 export const getProductPageData = (id: string) => getProductPage(env.DB, id, visibility);
 export const getCartLines = (ids: string[]) => cartLines(env.DB, ids, visibility, mediaBase(env));

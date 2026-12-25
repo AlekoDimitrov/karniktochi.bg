@@ -1,0 +1,77 @@
+---
+// The knife quiz: a plain form that leads to /izberi-nozh/. With `steps` it shows one question at a time, in the
+// duck's speech bubble; without scripts that sends the first answer and the page asks the rest.
+import { QUESTIONS, type Given } from '../lib/quiz';
+
+interface Props { steps?: boolean; given?: Given }
+const { steps = false, given = {} } = Astro.props;
+const { bg } = Astro.locals;
+const t = bg.quiz;
+const questions = Object.entries(QUESTIONS).map(([name, options]) => {
+  const words = t[name as keyof typeof QUESTIONS] as Record<string, string>;
+  return { name, title: words.title, options: options.map((value) => ({ value, text: words[value] })) };
+});
+const total = String(questions.length);
+---
+<form class:list={['quiz', { 'quiz--steps': steps }]} action="/izberi-nozh/" data-quiz={steps ? '' : undefined}>
+  {steps && <h2 class="quiz__title">{t.title}</h2>}
+  {steps && <p class="quiz__lead">{t.lead}</p>}
+  <div class="quiz__questions">
+    {questions.map((q, i) => (
+      <fieldset class:list={[{ 'is-current': i === 0 }]}>
+        <legend>{q.title} {steps && <span class="quiz__count">{t.step.replace('{n}', String(i + 1)).replace('{total}', total)}</span>}</legend>
+        <div class="quiz__options">
+          {q.options.map((o) => (
+            <label><input type="radio" name={q.name} value={o.value} required={!steps || i === 0} checked={given[q.name as keyof Given] === o.value} /><span>{o.text}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+  </div>
+  <div class="quiz__buttons">
+    {steps && <button class="quiz__back" type="button" data-quiz-back hidden>{t.back}</button>}
+    <button class="btn btn--accent" type="submit" data-quiz-next data-show={t.show}>{steps ? t.next : t.show}</button>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-quiz]');
+  if (form) {
+    const steps = [...form.querySelectorAll('fieldset')];
+    const back = form.querySelector<HTMLButtonElement>('[data-quiz-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-quiz-next]')!;
+    const nextText = next.textContent;
+    let at = 0;
+    const show = (n: number) => {
+      at = n;
+      steps.forEach((s, i) => {
+        s.classList.toggle('is-current', i === n);
+        s.querySelectorAll('input').forEach((r) => (r.required = i === n));
+      });
+      back.hidden = n === 0;
+      next.textContent = n === steps.length - 1 ? next.dataset.show! : nextText;
+      const radio = steps[n].querySelector<HTMLInputElement>('input:checked') ?? steps[n].querySelector('input');
+      radio?.focus({ preventScroll: true });
+    };
+    // A blunt knife needs no more questions.
+    const done = () => at === steps.length - 1 || form.querySelector<HTMLInputElement>('input[name="za"]:checked')?.value === 'tochene';
+    form.addEventListener('submit', (e) => {
+      if (done()) return;
+      e.preventDefault();
+      show(at + 1);
+    });
+    back.addEventListener('click', () => show(at - 1));
+    // A click or tap on an answer goes on by itself; with the keyboard, arrows only choose and the button goes on.
+    form.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (e.detail > 0 && target.tagName !== 'INPUT' && target.closest('label') && at < steps.length - 1) {
+        const from = at;
+        setTimeout(() => at === from && form.requestSubmit(), 160);
+      }
+    });
+    // Coming back from the results: the browser may keep the old answers ticked, so start over.
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) { form.reset(); show(0); }
+    });
+  }
+</script>
