@@ -100,7 +100,7 @@ const errorCount = Object.keys(errors).length;
   <fieldset class="pf-section">
     <legend>Texts (Bulgarian)</legend>
     <div class="pf-field pf-field--wide">
-      <label for="f-summary">Summary (one or two sentences under the price)</label>
+      <label for="f-summary">Summary (one or two sentences under the price). “Доставка до 30 работни дни.” here is shown in a highlighted box</label>
       <textarea id="f-summary" name="summary" rows="2" maxlength={max('summary')} aria-invalid={invalid('summary')} aria-describedby={described('summary')}>{f.summary}</textarea>
       {err('summary') && <p class="form-error" id="summary-error">{err('summary')}</p>}
     </div>

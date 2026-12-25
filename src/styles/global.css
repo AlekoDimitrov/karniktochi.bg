@@ -295,6 +295,8 @@ h1, h2, h3, p { margin: 0; }
 .pdp__price strong { font-family: var(--font-head); font-weight: 600; font-size: 30px; }
 .pdp__price span { font-size: 15px; color: var(--muted); }
 .pdp__summary { font-size: 18px; }
+/* A longer delivery time, taken from the summary (splitDeliveryNote). */
+.pdp__delivery { padding: 14px 18px; border-left: 6px solid var(--orange); border-radius: var(--radius); background: #ffe9c9; font-size: 18px; font-weight: 700; }
 .pdp__description { white-space: pre-line; }
 .variant-picker { display: flex; flex-direction: column; gap: 10px; }
 .variant-picker__label { font-weight: 600; }
@@ -345,6 +347,12 @@ h1, h2, h3, p { margin: 0; }
   .stamp__inner span { font-size: 9px; }
   .postmark { top: 34px; right: -16px; width: 120px; height: 61px; }
   .pdp { gap: 32px; }
+  /* Two products per row on phones. */
+  .grid { gap: 28px 12px; }
+  .card { flex: 0 0 calc(50% - 6px); gap: 10px; }
+  .card__name { font-size: 15px; line-height: 1.35; }
+  .card__price { font-size: 15px; }
+  .ribbon { top: 8px; left: 8px; font-size: 10px; padding: 3px 8px; }
 }
 
 /* Cart and checkout */

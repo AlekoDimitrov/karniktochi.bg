@@ -9,7 +9,7 @@ import { mediaBase } from '../lib/media-base';
 import { jsonForScript } from '../lib/json-script';
 import { galleryPhotos } from '../lib/photos';
 import { formatPrice } from '../lib/format';
-import { brandLine, hasChoices, optionText, type ProductPageData } from '../lib/catalog';
+import { brandLine, hasChoices, optionText, splitDeliveryNote, type ProductPageData } from '../lib/catalog';
 
 const { bg } = Astro.locals;
 
@@ -30,6 +30,7 @@ const specs = [
   [bg.product.specs.weight, d.weightG ? `${d.weightG} г` : undefined],
 ].filter(([, v]) => v) as [string, string][];
 
+const summary = splitDeliveryNote(d.summary);
 const inStock = Boolean(selected && selected.stock > 0);
 
 // The gallery: the main photo large; with more than one photo, thumbnails that swap it (links to the large
@@ -99,7 +100,7 @@ const variantData = d.variants.map((v) => ({
           </span>
         </span>
       </div>
-      <p class="pdp__summary">{d.summary}</p>
+      {summary.text && <p class="pdp__summary">{summary.text}</p>}
       {
         choices && (
           <div class="variant-picker">
@@ -120,6 +121,7 @@ const variantData = d.variants.map((v) => ({
           </div>
         )
       }
+      {summary.note && <p class="pdp__delivery">{summary.note}</p>}
       <div class="pdp__buy">
         {selected && (
           <button

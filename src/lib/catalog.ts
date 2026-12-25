@@ -218,6 +218,17 @@ export const PAGE_SIZE = 24;
 export const brandLine = (brand: string, name: string) =>
   `${name} `.toLowerCase().startsWith(`${brand} `.toLowerCase()) ? '' : brand;
 
+/**
+ * Splits a delivery time such as "Доставка до 30 работни дни." out of a product's summary, so the product page can
+ * show it in its own box above the buy button. `note` is '' when the summary has none.
+ */
+export function splitDeliveryNote(summary: string): { text: string; note: string } {
+  const match = /(?:^|\s)(Доставка до \d+ работни дни)(?:\.|(?=\s|$))/i.exec(summary);
+  if (!match) return { text: summary, note: '' };
+  const text = `${summary.slice(0, match.index)} ${summary.slice(match.index + match[0].length)}`;
+  return { text: text.replace(/ {2,}/g, ' ').trim(), note: match[1] };
+}
+
 /** Related products on a product page (same category, other series). */
 export const RELATED_LIMIT = 4;
 /** Other models on a product page (same series). Series are small; this only caps a mistake. */
