@@ -22,7 +22,7 @@ export const LOCKED = new Set(['checkout.submit']);
 
 /** Texts that may be left empty; the page then shows nothing there. Buttons, titles and labels can't be. */
 const MAY_BE_EMPTY = new Set([
-  'shipping.freeOver', ...bg.reviews.items.map((_, i) => `reviews.items.${i}`),
+  'shipping.freeOver', 'reviews.rating', ...bg.reviews.items.map((_, i) => `reviews.items.${i}`),
   'home.workshopEyebrow', 'home.workshopText', 'home.workshopCaption', 'home.workshopPostmarkYear', 'home.sharpeningText',
   'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.careText',
   'product.returns', 'product.shipsFrom', 'footer.about', 'email.questions', 'company.returnsAddress',
@@ -134,7 +134,7 @@ const words = (key: string) => {
 const LABELS: Record<string, string> = {
   'company.name': 'Company name', 'company.eik': 'ЕИК', 'company.address': 'Registered address (седалище)', 'company.returnsAddress': 'Address for returned goods',
   'footer.street': 'Shop address: street', 'footer.city': 'Shop address: city', 'footer.postalCode': 'Shop address: postal code',
-  'reviews.title': 'Title', 'reviews.link': 'Link to Google',
+  'reviews.title': 'Title', 'reviews.rating': 'Rating, always in view (empty = left out)', 'reviews.link': 'Link to Google',
   ...Object.fromEntries(bg.reviews.items.map((_, i) => [`reviews.items.${i}`, `Text ${i + 1} (empty = left out; all empty = no bar)`])),
   'shipping.freeOver': 'Free shipping for orders above (€). Changes the cart and new orders; write it in the legal pages yourself. Empty = no free shipping',
   defaultTitle: 'Title in Google', defaultDescription: 'Description in Google', siteName: 'Name of the shop',

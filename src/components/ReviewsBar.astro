@@ -1,5 +1,5 @@
 ---
-// What customers say, moving from right to left above the menu. The texts are a summary of the Google reviews
+// What customers say, moving from right to left above the menu, after the title and the rating, which stay in place. The texts are a summary of the Google reviews
 // (src/i18n/bg.ts, `reviews`). The list is there twice so the movement has no gap; the copy is hidden from screen
 // readers. It stops under the mouse and with the button, and moves much slower for people who ask for less motion.
 import { googleReviews } from '../config/site';
@@ -10,7 +10,7 @@ const items = t.items.filter(Boolean);
 ---
 {items.length > 0 && (
   <section class="reviews on-dark" aria-label={t.title} data-reviews>
-    <a class="reviews__title" href={googleReviews} target="_blank" rel="noopener" title={t.link}>{t.title}<span class="visually-hidden">: {t.link}</span></a>
+    <a class="reviews__title" href={googleReviews} target="_blank" rel="noopener" title={t.link}><span>{t.title}</span>{t.rating && <span class="reviews__rating">{t.rating}</span>}<span class="visually-hidden">: {t.link}</span></a>
     <div class="reviews__window">
       <div class="reviews__track">
         <ul>{items.map((text) => <li>{text}</li>)}</ul>

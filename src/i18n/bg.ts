@@ -26,8 +26,10 @@ export const bg = {
   // 52 reviews); not quotes. Keep it true to them when changing it.
   reviews: {
     title: "Клиентите за Карник Точи",
+    // Always in view; the items move.
+    rating: "★ 4,8 от 5 в Google",
     items: [
-      "★ 4,8 от 5 в Google от 52 отзива",
+      "52 отзива в Google",
       "Бързо и качествено заточване",
       "Любезно и лично отношение",
       "Професионална работа с внимание към детайла",

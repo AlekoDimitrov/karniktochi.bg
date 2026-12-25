@@ -63,8 +63,9 @@ describe('site texts', () => {
   });
 
   it('let each text of the reviews bar be changed or left out', async () => {
-    expect(await save('site', { 'reviews.items.0': '★ 4,9 от 5', 'reviews.items.1': '' })).toEqual({ ok: true });
-    expect(siteTexts(await readTexts(db)).reviews.items.slice(0, 2)).toEqual(['★ 4,9 от 5', '']);
+    expect(await save('site', { 'reviews.rating': '★ 4,9 от 5', 'reviews.items.0': '60 отзива', 'reviews.items.1': '' })).toEqual({ ok: true });
+    const { rating, items } = siteTexts(await readTexts(db)).reviews;
+    expect([rating, ...items.slice(0, 2)]).toEqual(['★ 4,9 от 5', '60 отзива', '']);
   });
 
   it('are not overwritten from a tab opened before another change', async () => {

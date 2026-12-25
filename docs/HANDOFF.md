@@ -12,7 +12,7 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after search, the 
   Only groups with products show. A new type has to be added there to appear in the menu.
 - **Best-selling** counts real orders (not cancelled or refused) and appears in the menu once 4 different products have been ordered. Staging has none yet.
 - **Reviews bar** replaces the free shipping bar (`ReviewsBar.astro`, texts in Texts → Menu, footer and contacts). The texts are a summary of the
-  52 Google reviews (4.8 of 5) read on 2026-12-25, not quotes. The rating and count are typed in: update them now and then.
+  52 Google reviews (4.8 of 5) read on 2026-12-25, not quotes. The rating stays in view, the rest moves (user's wish). Rating and count are typed in: update them now and then.
 - **Free shipping is off** (`shipping.freeOver` empty); its sentences are out of legal.ts and the texts saved on staging
   (backup: ~/karniktochi-backups/staging-legal-texts-before-removing-free-shipping-2026-12-25.json). The mechanism is still there.
 - **Product page**: lines like "Твърдост: 63 HRC." in a description are shown as rows of the table (`splitSpecs`, `specRows` in `src/lib/catalog.ts`).
