@@ -35,6 +35,11 @@ describe('search', () => {
     expect(find('ножове за филетиране')).toEqual(['fil', 'g20']);
     expect(find('ножове')).not.toContain('stone');
   });
+  it('finds paring and petty knives by their Bulgarian names too', () => {
+    const small = [row('gs8', 'Global GS-8 Paring 7 см', { type: 'Paring' }), row('gs3', 'Global GS-3 Petty 13 см', { type: 'Petty / Utility' })];
+    for (const q of ['нож за белене', 'ножове за белене', 'paring']) expect(searchIds(small, q), q).toEqual(['gs8']);
+    for (const q of ['универсален нож', 'petty', 'utility', 'пети', 'петти', 'ютилити']) expect(searchIds(small, q), q).toEqual(['gs3']);
+  });
   it('finds nothing for nothing, and survives odd input', () => {
     for (const q of ['', '   ', '%', "'; DROP TABLE products;--", '<b>', '日本']) expect(Array.isArray(find(q)), q).toBe(true);
     expect(find('')).toEqual([]);

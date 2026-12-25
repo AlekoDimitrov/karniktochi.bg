@@ -176,8 +176,11 @@ export async function changeStatus(db: D1Database, id: number, expected: OrderSt
       // Taking stock for a variant without a stock row: the row starts at 0, so the batch fails as out of stock
       // instead of reopening the order without reserving anything.
       if (delta < 0) stmts.push(db.prepare('INSERT INTO stock (variant_id, quantity) VALUES (?, 0) ON CONFLICT (variant_id) DO NOTHING').bind(item.variant_id));
+      // A cancelled order doesn't bring back what the supplier no longer has; the supplier check does, once they have it.
+      const available = delta > 0 ? ` AND NOT EXISTS (SELECT 1 FROM variants v JOIN supplier_links l ON l.product_id = v.product_id
+          WHERE v.id = stock.variant_id AND l.state IN ('out', 'gone'))` : '';
       stmts.push(
-        db.prepare('UPDATE stock SET quantity = quantity + ? WHERE variant_id = ?').bind(delta * item.quantity, item.variant_id),
+        db.prepare(`UPDATE stock SET quantity = quantity + ? WHERE variant_id = ?${available}`).bind(delta * item.quantity, item.variant_id),
       );
     }
   }

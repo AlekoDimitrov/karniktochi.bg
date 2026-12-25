@@ -9,13 +9,14 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
 - **Types**: Nakiri, Usuba, Deba and Yanagiba are separate menu groups; "Сашими" is gone (its two knives are Янаги). Knives under 16 cm are
   Paring (up to 10 cm) or Petty / Utility (one group, above 10 cm). Kept their own type: small Santoku, Deba 12, bread, cheese, steak, filleting and boning knives, sets.
   Filleting and boning are one group. Changed with SQL on staging; undo file: ~/karniktochi-backups/staging-product-types-before-petty-utility-2026-12-25.sql.
-  Product names still say "нож за белене" and "универсален нож" (asked the user).
+  Product names say Paring and Petty (user's wish); knives named for one job ("нож за домати/зеленчуци", "нож на готвача") keep that name.
+  Search still finds them by "белене" and "универсален". Texts before: ~/karniktochi-backups/staging-product-texts-before-paring-petty-names-2026-12-25.json.
 - **/zatochvane/** (`src/pages/zatochvane.astro`, texts in Texts → Sharpening page). Facts from nojovete.bg (same company) and its 2020 page in the
   web archive. For the user to confirm: the list of tools; prices, opening hours and return courier cost are not on the page because only old ones were found.
 - **Quiz** beside the duck and at /izberi-nozh/ (`src/lib/quiz.ts`, `Quiz.astro`, texts in Texts → Knife quiz). Fixed rules, no AI, only products in stock.
-- **Supplier check** (`src/lib/supplier.ts`, tables of `migrations/0006_supplier.sql`, page /admin/supplier/): a cron trigger every 10 minutes reads a
-  few gamaelit.bg product pages, each once a day. It changes the 30-day note, the stock (0 while they have none) and the price (theirs before discount; over 30% waits for a yes on that page; a price
-  the owner typed stays). After a sale the page is read again on the next run and the stock goes back to 1 if they still have it. Orders in the
+- **Supplier check** (`src/lib/supplier.ts`, tables of `migrations/0006_supplier.sql`, page /admin/supplier/): a cron trigger every 12 hours (05:00 and 17:00 UTC) reads
+  all gamaelit.bg product pages, 3 at a time. It changes the 30-day note, the stock (0 while they have none) and the price (theirs before discount; over 30% waits for a yes on that page; a price
+  the owner typed stays). After a sale the stock goes back to 1 at the next check if they still have it. Orders in the
   admin show the supplier's last answer per item. A cancelled order can leave a stock of 2: harmless while all goods are theirs.
   New products need a row in `supplier_links` (product_id, url). The table has to be copied to production with the products at launch.
 

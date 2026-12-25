@@ -20,7 +20,7 @@ const o = await supplierOverview(env.DB);
 ---
 <AdminLayout title="Supplier" active="supplier">
   <h1 class="page-h1">Supplier: Gama Elit</h1>
-  <p>Every product’s page at gamaelit.bg is checked once a day. If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. After you sell one, its page is checked again within about 10 minutes, and it goes back on sale only if they still have it.</p>
+  <p>Every product’s page at gamaelit.bg is checked every 12 hours, around 7:00 and 19:00 (an hour later in summer). If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. After you sell one, it stays sold out until the next check, and goes back on sale only if they still have it.</p>
   <p style="margin-top: 12px">Your prices follow their regular price (before discount). A change of more than 30% waits here for your approval. A price you set yourself stays as you set it.</p>
   {msg && <div class="admin-msg" role="status">{msg}</div>}
   <p class="muted" style="margin-top: 16px">

@@ -1,18 +1,20 @@
-// The daily check of the supplier's pages (gamaelit.bg). A cron trigger calls checkSupplier() every 10 minutes and it
-// reads a few pages each time, so every product is read once a day without a burst on their site or on our CPU limit.
+// The check of the supplier's pages (gamaelit.bg). A cron trigger calls checkSupplier() every 12 hours (the owner's
+// choice) and it reads every product's page, a few at a time.
 //
 // All goods come from the supplier for now, so what it has is what we have (the owner's rule, 2026-12-25):
 // - sold out or removed there: our stock is 0 until it is back;
-// - after a sale the page is read again within minutes, and the product goes back on sale only if they still have it;
+// - a sold product goes back on sale at the next check, if they still have it;
 // - the delivery time in the summary follows theirs;
 // - our price follows their price before discount, unless the owner set another one; a jump over 30% waits for a yes.
 // A stock of 0 typed by the owner stays 0. A page that can't be read or understood changes nothing. No Astro imports.
 import { splitDeliveryNote } from './catalog';
 
-const ROUNDS_PER_DAY = 140; // a little under the 144 runs of a day
-const AGAIN_AFTER_H = 23;
+/** Pages read at the same time. */
+const LANES = 3;
+/** After this many unreadable pages in a row their site is down or blocks us: the rest waits for the next check. */
+export const GIVE_UP_AFTER = 12;
 const TIMEOUT_MS = 10_000;
-/** The page must be missing this many checks in a row (days, or minutes for one just sold) before the product counts as removed. */
+/** The page must be missing this many checks in a row before the product counts as removed. */
 export const MISSING_LIMIT = 2;
 /** After this many unreadable checks in a row the admin says so. */
 export const FAILURE_LIMIT = 3;
@@ -59,30 +61,31 @@ const COLUMNS = `SELECT p.id, p.category, p.summary, l.url, l.state, l.days, l.p
       WHERE oi.product_id = l.product_id AND o.id > l.orders_seen AND o.status NOT IN ('cancelled', 'refused')) AS sold
   FROM supplier_links l JOIN products p ON p.id = l.product_id WHERE p.status != 'archived'`;
 
-/** Reads the products whose turn it is. Returns those whose pages changed on our site, for purging the cache. */
+/** Reads every followed product's page, the longest unread first. Returns those whose pages changed on our site, for purging the cache. */
 export async function checkSupplier(db: D1Database, get: typeof fetch = fetch): Promise<Changed[]> {
-  const [urgent, daily] = await db.batch<Link>([
-    // Just sold, or on sale again (a cancelled order gave its piece back) although the supplier has none.
-    db.prepare(`SELECT * FROM (${COLUMNS} ORDER BY l.checked_at) WHERE sold IS NOT NULL OR (state IN ('out', 'gone') AND stock > 0) LIMIT 4`),
-    db.prepare(
-      `${COLUMNS} AND (l.checked_at IS NULL OR l.checked_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-${AGAIN_AFTER_H} hours'))
-       ORDER BY l.checked_at LIMIT (SELECT (COUNT(*) + ${ROUNDS_PER_DAY - 1}) / ${ROUNDS_PER_DAY} FROM supplier_links)`,
-    ),
-  ]);
-  const links = new Map([...urgent.results, ...daily.results].map((l) => [l.id, l]));
+  const { results } = await db.prepare(`${COLUMNS} ORDER BY l.checked_at`).all<Link>();
   const changed: Changed[] = [];
-  for (const link of links.values()) {
-    // One product's trouble must not stop the others.
-    try {
-      if (await checkOne(db, link, get)) changed.push({ id: link.id, category: link.category });
-    } catch (e) {
-      console.error('Supplier check failed:', link.id, e);
+  const queue = results.values();
+  let unread = 0;
+  const lane = async () => {
+    for (const link of queue) {
+      if (unread >= GIVE_UP_AFTER) return;
+      // One product's trouble must not stop the others.
+      try {
+        const done = await checkOne(db, link, get);
+        unread = done.read ? 0 : unread + 1;
+        if (done.changed) changed.push({ id: link.id, category: link.category });
+      } catch (e) {
+        console.error('Supplier check failed:', link.id, e);
+      }
     }
-  }
+  };
+  await Promise.all(Array.from({ length: LANES }, lane));
+  if (unread >= GIVE_UP_AFTER) console.error('Supplier check stopped: their pages can’t be read.');
   return changed;
 }
 
-async function checkOne(db: D1Database, link: Link, get: typeof fetch): Promise<boolean> {
+async function checkOne(db: D1Database, link: Link, get: typeof fetch): Promise<{ read: boolean; changed: boolean }> {
   let status = 0;
   let reading: Reading | null = null;
   try {
@@ -98,14 +101,14 @@ async function checkOne(db: D1Database, link: Link, get: typeof fetch): Promise<
 
   const notFound = status === 404 || status === 410;
   const missing = notFound ? link.missing + 1 : 0;
-  // A sold product whose page can't be read stays sold out and is tried again on the next run.
+  // A sold product whose page can't be read stays sold out until the next check.
   if (!reading && !(missing >= MISSING_LIMIT)) {
     const failures = notFound ? 0 : link.failures + 1;
     await db.batch([
       db.prepare(`UPDATE supplier_links SET checked_at = ${NOW}, failures = ?, missing = ? WHERE product_id = ?`).bind(failures, missing, link.id),
       ...(failures === FAILURE_LIMIT ? [log('The supplier’s page can’t be read any more. Nothing was changed; please look at it.')] : []),
     ]);
-    return false;
+    return { read: notFound, changed: false };
   }
 
   const state = reading?.state ?? 'gone';
@@ -183,7 +186,7 @@ async function checkOne(db: D1Database, link: Link, get: typeof fetch): Promise<
     }
   }
   await db.batch(writes);
-  return changed;
+  return { read: true, changed };
 }
 
 /** Sets the price of a product with one size, if it is still what we read. */

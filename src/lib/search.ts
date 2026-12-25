@@ -5,6 +5,9 @@ import { transliterate } from './catalog';
 export const QUERY_MAX = 80;
 export type SearchRow = { id: string; name: string; brand: string; type: string; series: string; category: string; skus: string | null };
 
+/** What customers also call these knives; the products' names no longer say it. */
+const ALSO: Record<string, string> = { Paring: 'за белене почистване', 'Petty / Utility': 'универсален универсални пети ютилити' };
+
 const plain = (text: string) =>
   transliterate(text.normalize('NFKD').replace(/и\u0306/gi, 'й').replace(/[\u0300-\u036f]/g, ''))
     .replace(/(\d)[.,](\d)/g, '$1p$2') // 16,5 and 16.5 are one word
@@ -38,7 +41,7 @@ export function searchIds(rows: SearchRow[], query: string): string[] {
   for (const r of rows) {
     const name = words(`${r.name} ${r.skus ?? ''}`);
     const knife = r.category === 'gotvarski' || r.category === 'malki' ? 'нож ножове ножа' : '';
-    const other = words(`${r.brand} ${r.type} ${r.series} ${knife}`);
+    const other = words(`${r.brand} ${r.type} ${r.series} ${knife} ${ALSO[r.type] ?? ''}`);
     let score = 0;
     const all = tokens.every((t) => {
       if (name.includes(t)) score += 3;

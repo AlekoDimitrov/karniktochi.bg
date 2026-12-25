@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addProduct, order, variantIds } from './catalog-fixtures';
 import { freshDb, setStock } from './d1';
 import { deleteDraftProduct } from '../src/lib/admin-products';
-import { insertOrder } from '../src/lib/orders';
-import { answerPrice, checkSupplier, FAILURE_LIMIT, readSupplierPage, supplierOverview } from '../src/lib/supplier';
+import { changeStatus, insertOrder } from '../src/lib/orders';
+import { answerPrice, checkSupplier, FAILURE_LIMIT, GIVE_UP_AFTER, readSupplierPage, supplierOverview } from '../src/lib/supplier';
 
 const page = (availability: string, price = '<div class="product-price-new">€90.00</div> <div class="product-price-old">€1,100.50</div>') =>
   `<style>.product-stock{}</style><div class="product-price-group"><div class="price-wrapper">${price}</div></div><ul class="list-unstyled"> <li class="product-stock x-stock"><b>Наличност:</b> <span>${availability}</span></li></ul>`;
@@ -22,7 +22,7 @@ describe('reading a supplier page', () => {
   });
 });
 
-describe('the daily check', () => {
+describe('the check', () => {
   let db: D1Database;
   let bucket: R2Bucket;
   let dispose: () => Promise<void>;
@@ -40,7 +40,7 @@ describe('the daily check', () => {
     vi.restoreAllMocks();
     await dispose();
   });
-  /** One day later, the supplier's page answers this. */
+  /** At the next check, the supplier's page answers this. */
   const day = async (body: string | Error, status = 200) => {
     await db.prepare("UPDATE supplier_links SET checked_at = '2020-01-01T00:00:00Z'").run();
     return checkSupplier(db, (async () => {
@@ -80,8 +80,7 @@ describe('the daily check', () => {
   it('stays sold out while the supplier has none, also when a cancelled order gives its piece back', async () => {
     await day(page('Изчерпан'));
     await setStock(db, variant, 1);
-    // At once, not only the next day.
-    await checkSupplier(db, answers(page('Изчерпан')));
+    await day(page('Изчерпан'));
     expect((await now()).stock).toBe(0);
     await day(page('В наличност'));
     expect((await now()).stock).toBe(1);
@@ -114,7 +113,7 @@ describe('the daily check', () => {
       await insertOrder(db, o, {});
       expect((await now()).stock).toBe(0);
     };
-    it('looks at once and puts it back on sale only if the supplier still has it', async () => {
+    it('puts it back on sale only if the supplier still has it', async () => {
       await sell();
       expect(await checkSupplier(db, answers(page('В наличност')))).toEqual([{ id, category: 'gotvarski' }]);
       expect((await now()).stock).toBe(1);
@@ -197,11 +196,30 @@ describe('the daily check', () => {
     });
   });
 
-  it('reads each page once a day, a few at a time', async () => {
-    const get = vi.fn(async () => new Response(page('В наличност'))) as unknown as typeof fetch;
-    await addProduct(db, { name: 'Втори' }).then((b) => db.prepare("INSERT INTO supplier_links (product_id, url) VALUES (?, 'https://supplier.test/b')").bind(b).run());
-    for (let i = 0; i < 4; i++) await checkSupplier(db, get);
-    expect(get).toHaveBeenCalledTimes(2);
+  it('reads every page each time, but stops when their site doesn’t answer', async () => {
+    for (let i = 0; i < 20; i++) {
+      const other = await addProduct(db, { name: `Нож ${i}` });
+      await db.prepare("INSERT INTO supplier_links (product_id, url, state) VALUES (?, 'https://supplier.test/b', 'in')").bind(other).run();
+    }
+    const good = vi.fn(answers(page('В наличност')));
+    await checkSupplier(db, good);
+    expect(good).toHaveBeenCalledTimes(21);
+    const down = vi.fn(answers('busy', 503));
+    await checkSupplier(db, down);
+    expect(down.mock.calls.length).toBeGreaterThanOrEqual(GIVE_UP_AFTER);
+    expect(down.mock.calls.length).toBeLessThan(21);
+  });
+
+  it('keeps a cancelled order’s piece off sale while the supplier has none', async () => {
+    const o = order([[variant, 1]]);
+    o.items[0].productId = id;
+    await insertOrder(db, o, {});
+    const orderId = (await db.prepare('SELECT MAX(id) AS id FROM orders').first<number>('id'))!;
+    await day(page('Изчерпан'));
+    await changeStatus(db, orderId, 'new', 'cancelled');
+    expect((await now()).stock).toBe(0);
+    await day(page('В наличност'));
+    expect((await now()).stock).toBe(1);
   });
 
   it('does not stand in the way of deleting a draft', async () => {
