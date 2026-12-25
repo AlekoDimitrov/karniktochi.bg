@@ -88,8 +88,9 @@ export function slugify(text: string, max = 80): string {
 export async function uniqueSlug(db: D1Database, name: string): Promise<string> {
   const base = slugify(name) || 'produkt';
   const rows = await db
-    .prepare(`SELECT id FROM products WHERE id = ? OR id LIKE ? ESCAPE '\\'`)
-    .bind(base, `${base.replace(/[\\%_]/g, '\\$&')}-%`)
+    // Not LIKE: D1 refuses patterns over 50 bytes, and a slug can be longer.
+    .prepare(`SELECT id FROM products WHERE id = ?1 OR substr(id, 1, length(?1) + 1) = ?1 || '-'`)
+    .bind(base)
     .all<{ id: string }>();
   // "new" is the admin's /admin/products/new/ page, so no product may take it.
   const taken = new Set(['new', ...rows.results.map((r) => r.id)]);

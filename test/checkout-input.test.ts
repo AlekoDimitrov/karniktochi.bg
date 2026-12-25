@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatBgPhone, normalizeBgPhone, parseCheckout } from '../src/lib/checkout-input';
+import { bg } from '../src/i18n/bg';
+import { formatBgPhone, MAX_ORDER_PIECES, normalizeBgPhone, parseCheckout } from '../src/lib/checkout-input';
 
 describe('normalizeBgPhone', () => {
   it.each([
@@ -53,5 +54,31 @@ describe('parseCheckout', () => {
   it('reports bad phone, email and items', () => {
     const r = parseCheckout({ ...valid, phone: '12345', email: 'x@', items: [{ id: 'a', qty: 0 }] }, { bankTransfer: false });
     expect(r).toEqual({ ok: false, errors: { phone: 'phone', email: 'email', items: 'items' } });
+  });
+
+  const errorsOf = (over: object) => {
+    const r = parseCheckout({ ...valid, ...over }, { bankTransfer: false });
+    return r.ok ? {} : r.errors;
+  };
+
+  it.each(['ivan@abv.bg,', 'ivan@abv..bg', '<a@b.bg>', 'a,b@c.bg', 'ivan@abv.bg.', '.ivan@abv.bg', 'ivan.@abv.bg', 'иван@abv.bg', 'a b@c.bg'])(
+    'refuses the address %s, which the mail service would refuse',
+    (email) => expect(errorsOf({ email })).toEqual({ email: 'email' }),
+  );
+  it.each(['ivan@abv.bg', 'Ivan.Ivanov+knives@mail.example.com', "o'neil_1@a-b.co.uk"])('accepts the address %s', (email) =>
+    expect(errorsOf({ email })).toEqual({}),
+  );
+
+  it('turns line breaks and control characters in one-line fields into spaces', () => {
+    const r = parseCheckout({ ...valid, name: 'Иван\r\n\r\nСпечелихте', city: 'София\u2028x', note: 'ред 1\nред 2' }, { bankTransfer: false });
+    expect(r.ok && r.value).toMatchObject({ customerName: 'Иван Спечелихте', city: 'София x', customerNote: 'ред 1\nред 2' });
+  });
+
+  it('takes at most 20 pieces in one order and never lowers a quantity silently', () => {
+    expect(bg.checkout.errors.tooMany).toContain(String(MAX_ORDER_PIECES));
+    expect(errorsOf({ items: [{ id: 'a', qty: 20 }] })).toEqual({});
+    expect(errorsOf({ items: [{ id: 'a', qty: 120 }] })).toEqual({ items: 'tooMany' });
+    expect(errorsOf({ items: [{ id: 'a', qty: 11 }, { id: 'a', qty: 10 }] })).toEqual({ items: 'tooMany' });
+    expect(errorsOf({ items: Array.from({ length: 51 }, (_, i) => ({ id: `v${i}`, qty: 1 })) })).toEqual({ items: 'tooMany' });
   });
 });

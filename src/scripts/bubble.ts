@@ -465,7 +465,6 @@ export function initBubble(bubble: HTMLElement, duck: HTMLElement, toggle?: HTML
   // wherever the duck is (calm pose or mid-glide) with a small random push.
   toggle?.addEventListener('click', () => {
     const pausing = phase === 'run';
-    toggle.setAttribute('aria-pressed', String(pausing));
     toggle.dataset.paused = String(pausing);
     toggle.setAttribute('aria-label', pausing ? (toggle.dataset.labelPlay ?? '') : (toggle.dataset.labelPause ?? ''));
     if (pausing) {

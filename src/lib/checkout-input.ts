@@ -33,15 +33,23 @@ export type CheckoutInput = {
   deliveryDetails: string;
   customerNote: string;
   paymentMethod: PaymentMethod;
+  /** The page's key for this checkout, sent with every attempt; null if missing. */
+  key: string | null;
+  /** The total the customer saw; null if missing. */
+  shownTotalCents: number | null;
   /** Cart lines by variant id. */
   items: { variantId: string; quantity: number }[];
 };
 
-export type FieldError = 'required' | 'phone' | 'email' | 'tooLong' | 'choice' | 'items';
+export type FieldError = 'required' | 'phone' | 'email' | 'tooLong' | 'choice' | 'items' | 'tooMany';
 export type CheckoutField = 'name' | 'phone' | 'email' | 'city' | 'deliveryMethod' | 'office' | 'address' | 'note' | 'paymentMethod' | 'items';
 
-const MAX_LINES = 50;
-const MAX_QTY = 99;
+/** The most pieces one order can have, all products together. Also limits what one fake order can reserve. */
+export const MAX_ORDER_PIECES = 20;
+
+/** An address our mail service accepts: Latin letters, no stray commas, brackets or dots. */
+const isEmail = (s: string) =>
+  s.length <= 200 && !s.includes('..') && /^[a-z0-9_%+'-][a-z0-9._%+'-]*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/i.test(s) && !s.includes('.@');
 
 export function parseCheckout(
   raw: unknown,
@@ -49,6 +57,8 @@ export function parseCheckout(
 ): { ok: true; value: CheckoutInput } | { ok: false; errors: Partial<Record<CheckoutField, FieldError>> } {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const str = (k: string) => (typeof r[k] === 'string' ? (r[k] as string).trim() : '');
+  // One-line fields: line breaks and other control characters become a space.
+  const line = (k: string) => str(k).replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').trim();
   const errors: Partial<Record<CheckoutField, FieldError>> = {};
 
   const text = (field: CheckoutField, value: string, max: number, required: boolean) => {
@@ -57,8 +67,8 @@ export function parseCheckout(
     return value;
   };
 
-  const customerName = text('name', str('name'), 100, true);
-  const city = text('city', str('city'), 80, true);
+  const customerName = text('name', line('name'), 100, true);
+  const city = text('city', line('city'), 80, true);
   const customerNote = text('note', str('note'), 1000, false);
 
   const phoneRaw = str('phone');
@@ -67,12 +77,12 @@ export function parseCheckout(
   else if (!phone) errors.phone = 'phone';
 
   const emailRaw = str('email');
-  if (emailRaw && (emailRaw.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw))) errors.email = 'email';
+  if (emailRaw && !isEmail(emailRaw)) errors.email = 'email';
 
   const deliveryMethod = str('deliveryMethod');
   let deliveryDetails = '';
-  if (deliveryMethod === 'office') deliveryDetails = text('office', str('office'), 300, true);
-  else if (deliveryMethod === 'address') deliveryDetails = text('address', str('address'), 300, true);
+  if (deliveryMethod === 'office') deliveryDetails = text('office', line('office'), 300, true);
+  else if (deliveryMethod === 'address') deliveryDetails = text('address', line('address'), 300, true);
   else errors.deliveryMethod = 'choice';
 
   const paymentMethod = str('paymentMethod') || 'cod';
@@ -81,19 +91,26 @@ export function parseCheckout(
   // Merge duplicate lines; reject anything that isn't a sane positive integer quantity.
   const qty = new Map<string, number>();
   const rawItems = Array.isArray(r.items) ? r.items : [];
-  let badItems = rawItems.length === 0 || rawItems.length > MAX_LINES;
-  for (const it of rawItems) {
+  let badItems = rawItems.length === 0;
+  let pieces = 0;
+  for (const it of rawItems.length > MAX_ORDER_PIECES ? [] : rawItems) {
     const id = (it as { id?: unknown })?.id;
     const q = (it as { qty?: unknown })?.qty;
     if (typeof id !== 'string' || !Number.isInteger(q) || (q as number) < 1) badItems = true;
-    else qty.set(id, Math.min((qty.get(id) ?? 0) + (q as number), MAX_QTY));
+    else {
+      qty.set(id, (qty.get(id) ?? 0) + (q as number));
+      pieces += q as number;
+    }
   }
   if (badItems) errors.items = 'items';
+  else if (rawItems.length > MAX_ORDER_PIECES || pieces > MAX_ORDER_PIECES) errors.items = 'tooMany';
 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
     value: {
+      key: /^[0-9a-f]{32}$/.test(str('key')) ? str('key') : null,
+      shownTotalCents: Number.isInteger(r.total) ? (r.total as number) : null,
       customerName,
       phone: phone!,
       email: emailRaw || null,

@@ -10,6 +10,7 @@ import { getOrderByPublicId, itemTitle } from '../../../lib/orders';
 export const prerender = false;
 
 const t = bg.thanks;
+const changed = { items: t.changedItems, details: t.changedDetails }[Astro.url.searchParams.get('promeneno') ?? ''];
 const id = Astro.url.searchParams.get('id') ?? '';
 const order = /^[0-9a-f]{32}$/.test(id) ? await getOrderByPublicId(env.DB, id) : null;
 if (!order) Astro.response.status = 404;
@@ -29,6 +30,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
             <div class="thanks__ref">{order.reference}</div>
           </div>
           <p>{t.accepted}</p>
+          {changed && <p><strong>{changed}</strong></p>}
           <p>{t.call.replace('{phone}', formatBgPhone(order.phone))}</p>
           {order.email && <p>{t.emailSent.replace('{email}', order.email)}</p>}
           <section class="checkout__box">

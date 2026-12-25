@@ -367,7 +367,7 @@ describe('quick edit from the list', () => {
     const id = await addProduct(db, { name: 'Гюто' }, sizes(['210 мм'], 10000, 5));
     const [v] = await variantIds(db, id);
     const before = (await load(id)).updatedAt;
-    expect(await quickEditVariant(db, v, { priceCents: 12990, stock: 7, stockWas: 5 })).toEqual({
+    expect(await quickEditVariant(db, v, { priceCents: 12990, priceWas: 10000, stock: 7, stockWas: 5 })).toEqual({
       ok: true,
       productId: id,
       category: 'gotvarski',
@@ -383,17 +383,17 @@ describe('quick edit from the list', () => {
     const id = await addProduct(db, { name: 'Гюто' }, sizes(['210 мм'], 10000, 5));
     const [v] = await variantIds(db, id);
     await insertOrder(db, order([[v, 2]]), {});
-    expect(await quickEditVariant(db, v, { priceCents: 20000, stock: 9, stockWas: 5 })).toEqual({ ok: false, reason: 'stock', now: 3 });
+    expect(await quickEditVariant(db, v, { priceCents: 20000, priceWas: 10000, stock: 9, stockWas: 5 })).toEqual({ ok: false, reason: 'stock', now: 3 });
     expect((await load(id)).variants[0]).toMatchObject({ priceCents: 10000, stock: 3 });
   });
 
   it('does nothing when nothing changed, and refuses unknown or archived sizes', async () => {
     const id = await addProduct(db, { name: 'Гюто' }, sizes(['210 мм'], 10000, 5));
     const [v] = await variantIds(db, id);
-    expect(await quickEditVariant(db, v, { priceCents: 10000, stock: 5, stockWas: 5 })).toMatchObject({ ok: true, priceChanged: false, stockChanged: false });
-    expect(await quickEditVariant(db, 'v_nope', { priceCents: 1, stock: 1, stockWas: 1 })).toEqual({ ok: false, reason: 'missing' });
+    expect(await quickEditVariant(db, v, { priceCents: 10000, priceWas: 10000, stock: 5, stockWas: 5 })).toMatchObject({ ok: true, priceChanged: false, stockChanged: false });
+    expect(await quickEditVariant(db, 'v_nope', { priceCents: 1, priceWas: 10000, stock: 1, stockWas: 1 })).toEqual({ ok: false, reason: 'missing' });
     await db.prepare(`UPDATE variants SET status = 'archived' WHERE id = ?`).bind(v).run();
-    expect(await quickEditVariant(db, v, { priceCents: 1, stock: 1, stockWas: 5 })).toEqual({ ok: false, reason: 'missing' });
+    expect(await quickEditVariant(db, v, { priceCents: 1, priceWas: 10000, stock: 1, stockWas: 5 })).toEqual({ ok: false, reason: 'missing' });
   });
 });
 
@@ -434,5 +434,90 @@ describe('purging everything', () => {
     expect(purgerFrom({ cache })).toBe(cache);
     expect(purgerFrom({ cache: {} })).toBeUndefined();
     expect(purgerFrom({})).toBeUndefined();
+  });
+});
+
+// Found by the reviews of 2026-12-25.
+describe('two admin tabs, long names and moments between a check and a save', () => {
+  /** The database, running `first` just before the next batch, as another tab or a customer would. */
+  const before = (first: () => Promise<unknown>) =>
+    new Proxy(db, {
+      get(t, k) {
+        if (k === 'batch') return async (s: D1PreparedStatement[]) => { await first(); return t.batch(s); };
+        const x = Reflect.get(t, k) as unknown;
+        return typeof x === 'function' ? x.bind(t) : x;
+      },
+    });
+  const count = async (sql: string, ...p: unknown[]) => (await db.prepare(sql).bind(...p).first<number>('n')) ?? 0;
+
+  it('creates and finds products with names longer than D1’s 50-byte LIKE limit', async () => {
+    const name = 'Гюто Такамура Хроматик 210 мм с дръжка от палисандър';
+    const make = () => createAdminProduct(db, formFor({ name }, [{ price: '10', stock: '1' }]));
+    const a = await make();
+    const b = await make();
+    expect(a.ok && b.ok && b.id).toBe(a.ok && `${a.id}-2`);
+    if (!a.ok) return;
+    expect((await listAdminProducts(db, { q: a.id })).total).toBe(2);
+    expect((await listAdminProducts(db, { q: 'я'.repeat(40) })).total).toBe(0);
+    expect((await listAdminProducts(db, { q: '%' })).total).toBe(0);
+  });
+
+  it('does not put back an old price when only the stock was edited in a stale tab', async () => {
+    const [v] = await variantIds(db, await addProduct(db, { name: 'Гюто' }));
+    await quickEditVariant(db, v, { priceCents: 12000, priceWas: 10000, stock: 1, stockWas: 1 });
+    expect(await quickEditVariant(db, v, { priceCents: 10000, priceWas: 10000, stock: 5, stockWas: 1 })).toMatchObject({ ok: true, priceChanged: false });
+    expect(await count('SELECT price_cents AS n FROM variants WHERE id = ?', v)).toBe(12000);
+  });
+
+  it('refuses a price typed over one that changed meanwhile, also at the last moment', async () => {
+    const [v] = await variantIds(db, await addProduct(db, { name: 'Гюто' }));
+    const change = () => db.prepare('UPDATE variants SET price_cents = 12000 WHERE id = ?').bind(v).run();
+    const edit = { priceCents: 9000, priceWas: 10000, stock: 1, stockWas: 1 };
+    expect(await quickEditVariant(before(change), v, edit)).toEqual({ ok: false, reason: 'price', now: 12000 });
+    expect(await quickEditVariant(db, v, edit)).toEqual({ ok: false, reason: 'price', now: 12000 });
+    expect(await count('SELECT price_cents AS n FROM variants WHERE id = ?', v)).toBe(12000);
+  });
+
+  it('accepts the same quick edit sent twice', async () => {
+    const [v] = await variantIds(db, await addProduct(db, { name: 'Гюто' }));
+    const edit = { priceCents: 9000, priceWas: 10000, stock: 5, stockWas: 1 };
+    await quickEditVariant(db, v, edit);
+    expect(await quickEditVariant(db, v, edit)).toMatchObject({ ok: true, priceChanged: false, stockChanged: false });
+  });
+
+  it('lets two sizes swap their SKUs in one save', async () => {
+    const id = await addProduct(db, { name: 'Гюто' }, [
+      { optionValue: 'a', sku: 'S1', priceCents: 1000, stock: 1 },
+      { optionValue: 'b', sku: 'S2', priceCents: 1000, stock: 1 },
+    ]);
+    const { product } = (await getAdminProduct(db, id))!;
+    const rows = product.variants.map((v, i) => ({ id: v.id, option: v.optionValue, sku: ['S2', 'S1'][i], price: '10', stock: '1', stock_was: '1' }));
+    expect(await saveAdminProduct(db, id, editForm(product, {}, rows))).toMatchObject({ ok: true });
+    expect((await getAdminProduct(db, id))!.product.variants.map((v) => v.sku)).toEqual(['S2', 'S1']);
+  });
+
+  it('archives a removed size that was ordered at the last moment, keeping its stock row', async () => {
+    const id = await addProduct(db, { name: 'Гюто' }, [
+      { optionValue: 'a', sku: null, priceCents: 1000, stock: 3 },
+      { optionValue: 'b', sku: null, priceCents: 1000, stock: 3 },
+    ]);
+    const loaded = (await getAdminProduct(db, id))!;
+    const [a, b] = loaded.product.variants;
+    const placed = await insertOrder(db, order([[a.id, 1]]), {});
+    const rows = [
+      { id: a.id, option: 'a', price: '10', stock: '3', stock_was: '3', remove: '1' },
+      { id: b.id, option: 'b', price: '10', stock: '3', stock_was: '3' },
+    ];
+    expect(await saveAdminProduct(db, id, editForm(loaded.product, {}, rows), loaded)).toMatchObject({ ok: true });
+    await changeStatus(db, placed.id, 'new', 'cancelled');
+    expect(await count(`SELECT COUNT(*) AS n FROM variants WHERE id = ? AND status = 'archived'`, a.id)).toBe(1);
+    expect(await count('SELECT quantity AS n FROM stock WHERE variant_id = ?', a.id)).toBe(3);
+  });
+
+  it('deletes nothing of a draft that was published at the last moment', async () => {
+    const id = await addProduct(db, { name: 'Гюто', status: 'draft' });
+    const publish = () => db.prepare(`UPDATE products SET status = 'published' WHERE id = ?`).bind(id).run();
+    expect(await deleteDraftProduct(before(publish), bucket, id)).toMatchObject({ ok: false });
+    expect(await count('SELECT COUNT(*) AS n FROM variants v JOIN stock s ON s.variant_id = v.id WHERE v.product_id = ?', id)).toBe(1);
   });
 });

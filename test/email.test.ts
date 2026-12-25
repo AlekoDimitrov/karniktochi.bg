@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { orderEmails } from '../src/lib/email';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { deliver, orderEmails } from '../src/lib/email';
 import { formatPrice } from '../src/lib/format';
 import type { Order } from '../src/lib/orders';
 
@@ -73,5 +73,43 @@ describe('order emails', () => {
 
   it('sends only the customer email when no shop address is set', () => {
     expect(orderEmails(order(), { ...cfg, notify: '' }, null).map((e) => e.to)).toEqual(['ivan@example.test']);
+  });
+
+  it('keeps a stranger’s advert out of the customer email, and shows it to the shop', () => {
+    const o = order({ customerName: 'СПЕЧЕЛИХТЕ https://evil.test/win', deliveryDetails: 'виж www.evil.test' });
+    const [shop, customer] = orderEmails(o, cfg, bank);
+    expect(customer.text + customer.html + customer.subject).not.toMatch(/evil|СПЕЧЕЛИХТЕ/);
+    expect(customer.text).toContain('Здравейте,\n');
+    expect(shop.text).toContain('виж www.evil.test');
+    const [, usual] = orderEmails(order({ customerName: 'Анна-Мария О’Нийл' }), cfg, bank);
+    expect(usual.text).toContain('Здравейте, Анна-Мария О’Нийл,');
+    expect(usual.text).toContain('ул. Морска 5, ет. 2');
+  });
+});
+
+describe('a refused email', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const refuse = (...statuses: number[]) => {
+    const spy = vi.fn(async (_url: string, _init: { body: string }) => {
+      const status = statuses.shift() ?? 200;
+      return Response.json({ name: 'validation_error', message: 'Bad address ivan@example.test' }, { status });
+    });
+    vi.stubGlobal('fetch', spy);
+    return () => spy.mock.calls.map((c) => JSON.parse(c[1].body) as { subject: string; reply_to?: string; to: string[] });
+  };
+
+  it('sends the shop’s email again without what the customer typed in its headers', async () => {
+    const sent = refuse(422);
+    await deliver('test', orderEmails(order(), cfg, bank)[0]);
+    expect(sent()).toHaveLength(2);
+    expect(sent()[1]).toMatchObject({ to: ['team@karniktochi.com'], subject: 'Нова поръчка KT-00007' });
+    expect(sent()[1].reply_to).toBeUndefined();
+  });
+
+  it('does not repeat the customer’s email, and keeps the address out of the error', async () => {
+    const sent = refuse(422);
+    const error = await deliver('test', orderEmails(order(), cfg, bank)[1]).catch((e: Error) => e.message);
+    expect(error).toBe('Resend 422: validation_error');
+    expect(sent()).toHaveLength(1);
   });
 });

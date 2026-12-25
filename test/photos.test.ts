@@ -113,6 +113,22 @@ describe('adding photos', () => {
     expect(await objects()).toEqual(objectKeysOf([first]).sort());
   });
 
+  it('keeps a picture added again while the old one’s files are still being deleted', async () => {
+    const id = await addProduct(db, { name: 'Гюто' });
+    const old = await add(id);
+    await db.prepare('DELETE FROM product_photos WHERE id = ?').bind(old.id).run();
+    const again = await add(id);
+    await bucket.delete(objectKeysOf([old])); // the slow delete arrives last
+    expect(await objects()).toEqual(objectKeysOf([again]).sort());
+  });
+
+  it('adds a picture only once when it is uploaded twice at the same time', async () => {
+    const id = await addProduct(db, { name: 'Гюто' });
+    const results = await Promise.all([1, 2].map(async () => addPhoto(db, bucket, await uploadOf(id))));
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(await objects()).toEqual(objectKeysOf(await listPhotos(db, id)).sort());
+  });
+
   it('gives the same photo on two products separate objects', async () => {
     const a = await addProduct(db, { name: 'Гюто' });
     const b = await addProduct(db, { name: 'Сантоку' });

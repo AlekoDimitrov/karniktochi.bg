@@ -32,5 +32,9 @@ const { title, active, toCall = await countOrders(env.DB, 'new') } = Astro.props
       </nav>
     </header>
     <main class="admin"><slot /></main>
+    <script>
+      import { guardForms } from '../scripts/admin-forms';
+      guardForms('.order__form, .quick-edit');
+    </script>
   </body>
 </html>

@@ -7,15 +7,15 @@ import { orderStatusLabel as statusLabel } from '../../lib/admin-labels';
 import { formatBgPhone } from '../../lib/checkout-input';
 import { parsePage } from '../../lib/catalog';
 import {
-  changeStatus,
   countOrders,
   getOrder,
   itemTitle,
   listOrdersPage,
+  NoteConflictError,
   ORDER_STATUSES,
   ORDERS_PAGE_SIZE,
   OutOfStockError,
-  setInternalNote,
+  saveOrderForm,
   StatusConflictError,
   type OrderStatus,
 } from '../../lib/orders';
@@ -27,7 +27,9 @@ const isStatus = (s: unknown): s is OrderStatus => ORDER_STATUSES.includes(s as 
 const filter = Astro.url.searchParams.get('status');
 const status = isStatus(filter) ? filter : undefined;
 
-// Save one order's status and note, then redirect back (so a refresh doesn't resubmit).
+// Save one order's status and note, then redirect back (so a refresh doesn't resubmit). If the save is refused, the
+// page is shown right away instead, with the typed note, so it isn't lost.
+let refused: { msg: string; id: number; reference: string; note: string } | null = null;
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const id = Number(form.get('id'));
@@ -40,27 +42,32 @@ if (Astro.request.method === 'POST') {
     msg = 'invalid';
   } else {
     try {
-      await changeStatus(env.DB, id, expected, next);
-      if (note !== order.internalNote) await setInternalNote(env.DB, id, note);
+      await saveOrderForm(env.DB, id, { expected, next, note, noteWas: String(form.get('note_was') ?? '') });
     } catch (e) {
-      if (e instanceof StatusConflictError) msg = 'conflict';
+      if (e instanceof NoteConflictError) msg = 'note';
+      else if (e instanceof StatusConflictError) msg = 'conflict';
       else if (e instanceof OutOfStockError) msg = 'stock';
       else throw e;
     }
   }
-  const back = new URL(Astro.url);
-  back.searchParams.set('msg', msg);
-  back.hash = `order-${id}`;
-  return Astro.redirect(back.pathname + back.search + back.hash, 303);
+  if (order && msg !== 'saved' && msg !== 'invalid') {
+    refused = { msg, id, reference: order.reference, note };
+  } else {
+    const back = new URL(Astro.url);
+    back.searchParams.set('msg', msg);
+    back.hash = `order-${id}`;
+    return Astro.redirect(back.pathname + back.search + back.hash, 303);
+  }
 }
 
 const messages: Record<string, string> = {
   saved: 'Saved.',
   invalid: 'Invalid request.',
   conflict: 'This order was changed in the meantime (for example in another tab). Nothing was saved; check its current status.',
+  note: 'The internal note was changed in the meantime (for example in another tab), so your note was not saved. The order below shows what is saved now.',
   stock: 'Not enough stock to move this order back to an active status. Nothing was saved.',
 };
-const msg = messages[Astro.url.searchParams.get('msg') ?? ''];
+const msg = messages[refused?.msg ?? Astro.url.searchParams.get('msg') ?? ''];
 
 // The list's own URL for page n, keeping the status filter. Page 1 has no ?page=.
 const pageHref = (n: number) => {
@@ -89,7 +96,12 @@ const when = formatSofiaDateTime;
       <a class="chip" href={`/admin/?status=${s}`} aria-current={status === s ? 'page' : undefined}>{statusLabel[s]}{s === 'new' && toCall > 0 && ` (${toCall})`}</a>
     ))}
   </nav>
-  {msg && <p class="admin-msg" role="status">{msg}</p>}
+  {msg && (
+    <div class="admin-msg" role="status">
+      {refused && <><a href={`#order-${refused.id}`}>{refused.reference}</a>: </>}{msg}
+      {refused?.note && <p style="white-space: pre-wrap; margin-top: 8px">Your note, to copy: {refused.note}</p>}
+    </div>
+  )}
   {orders.length === 0 && <p style="margin-top: 24px">No orders.</p>}
   {total > 0 && <p class="muted" style="margin-top: 16px">Showing {from}–{to} of {total}</p>}
   <ol class="orders">
@@ -114,9 +126,10 @@ const when = formatSofiaDateTime;
             {o.items.map((i) => <li>{i.quantity} × {itemTitle(i)} — {formatPrice(i.unitPriceCents * i.quantity)}</li>)}
           </ul>
         </div>
-        <form method="post" class="order__form">
+        <form method="post" class="order__form" data-name={o.reference}>
           <input type="hidden" name="id" value={o.id} />
           <input type="hidden" name="expected" value={o.status} />
+          <input type="hidden" name="note_was" value={o.internalNote} />
           <label>
             Status
             <select name="status">

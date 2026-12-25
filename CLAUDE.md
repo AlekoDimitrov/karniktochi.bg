@@ -11,7 +11,7 @@ See also @AGENTS.md (dev server usage and Astro docs links).
 - **No payment processor.** Bulgaria only. Cash on delivery (default) or bank transfer (switched by `ENABLE_BANK_TRANSFER` in `wrangler.jsonc`). An order is accepted when it is placed; every order is still phoned before shipping, to arrange delivery (admin status "To call" → "Called").
 - **Prices are in EUR.** Store amounts as integer cents; format for display only (`formatPrice()`).
 - **Cart** is client-side (`src/scripts/cart.ts`, localStorage). The server recomputes all prices from D1.
-- **Orders** live in **Cloudflare D1** (binding `DB`, schema in `migrations/`). `src/lib/orders.ts` holds the SQL; `createOrder()` in `src/lib/checkout.ts` is the single entry point for placing an order (add rate limiting/captcha there).
+- **Orders** live in **Cloudflare D1** (binding `DB`, schema in `migrations/`). `src/lib/orders.ts` holds the SQL; `createOrder()` in `src/lib/checkout.ts` is the single entry point for placing an order (rate limit `ORDER_LIMIT`; a captcha would go there).
 - **Stock**: the D1 `stock` table holds the live count per variant. Orders reserve stock; `cancelled`/`refused` release it. The CHECK constraints make overselling and stale status changes roll back.
 - **Emails** go through Resend (`src/lib/email.ts`, secret `RESEND_API_KEY`).
 - **/admin** is behind Cloudflare Access; `src/middleware.ts` also verifies the Access JWT (skipped in `astro dev`) and refuses non-GET admin requests from another origin (`src/lib/admin-origin.ts`). The admin is in English; everything customers see is Bulgarian. Product SQL for the admin is in `src/lib/admin-products.ts`, form parsing in `src/lib/admin-input.ts`.
@@ -45,6 +45,6 @@ Do not deploy unless explicitly asked.
 The steps, in order, and who does each one: **docs/LAUNCH.md** (the only launch checklist). In short: the site is hidden
 from search engines in three places: `public/_headers` (`X-Robots-Tag` on static assets), the Worker (`X-Robots-Tag` on
 every response it sends, `src/lib/robots.ts`) and the `<meta name="robots">` tag (`src/layouts/Layout.astro`). The last two
-go away only in a build with `LAUNCH=1`, which also hides the demo products; `public/_headers` has to be deleted. The top
+go away only in a build with `LAUNCH=1`, which also hides the demo products; the `X-Robots-Tag` line of `public/_headers` has to be removed (keep its other lines). The top
 level of `wrangler.jsonc` is production: its next deploy attaches karniktochi.com. `workers_dev` goes to `false` last.
 Legal pages are drafts until `draft: false` in `src/i18n/legal.ts`.

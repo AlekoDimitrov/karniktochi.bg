@@ -4,7 +4,27 @@ import { formatBgPhone } from './checkout-input';
 import { itemTitle, type Order } from './orders';
 import type { BankDetails } from './config';
 
-export type Email = { from: string; to: string; subject: string; text: string; html: string; replyTo?: string };
+export type Email = { from: string; to: string; subject: string; text: string; html: string; replyTo?: string; fallbackSubject?: string };
+
+/** The mail service refused an email. Holds only its status and error name: its message can repeat the customer's address. */
+export class EmailRefusedError extends Error {
+  constructor(public status: number, name: string) {
+    super(`Resend ${status}: ${name}`);
+  }
+}
+
+/**
+ * Sends an email. One with a `fallbackSubject` (the shop's) is tried again without anything the customer typed in its
+ * headers if the service refuses it, so a strange name or address can't cost the shop its notification.
+ */
+export async function deliver(apiKey: string, email: Email) {
+  try {
+    await sendEmail(apiKey, email);
+  } catch (e) {
+    if (!email.fallbackSubject || !(e instanceof EmailRefusedError) || (e.status !== 400 && e.status !== 422)) throw e;
+    await sendEmail(apiKey, { ...email, subject: email.fallbackSubject, replyTo: undefined });
+  }
+}
 
 export async function sendEmail(apiKey: string, email: Email) {
   const res = await fetch('https://api.resend.com/emails', {
@@ -19,7 +39,10 @@ export async function sendEmail(apiKey: string, email: Email) {
       reply_to: email.replyTo,
     }),
   });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { name?: unknown } | null;
+    throw new EmailRefusedError(res.status, typeof body?.name === 'string' ? body.name.slice(0, 60) : 'unknown error');
+  }
 }
 
 const esc = (s: string) =>
@@ -27,6 +50,14 @@ const esc = (s: string) =>
 
 const deliveryLine = (o: Order) =>
   `${o.deliveryMethod === 'office' ? 'До офис на куриер' : 'До адрес'}: ${o.city}, ${o.deliveryDetails}`;
+
+// The customer's email goes to whatever address was typed, so it must not carry a stranger's advert or link: a name
+// that isn't plainly a name is left out, and so are delivery details with a web address in them.
+const PLAIN_NAME = /^[\p{L}\p{M}\s.'’-]{1,60}$/u;
+const HAS_LINK = /:\/\/|www\.|[a-z0-9-]\.[a-z]{2,}|\.(бг|ею|рф)(?!\p{L})/iu;
+const greeting = (name: string) => (PLAIN_NAME.test(name) && !HAS_LINK.test(name) ? `Здравейте, ${name},` : 'Здравейте,');
+const customerDeliveryLine = (o: Order) =>
+  HAS_LINK.test(o.city + ' ' + o.deliveryDetails) ? `Доставка: ${o.deliveryMethod === 'office' ? 'до офис на куриер' : 'до адрес'}` : deliveryLine(o);
 const paymentLine = (o: Order) => (o.paymentMethod === 'cod' ? 'Наложен платеж' : 'Банков превод');
 const itemLines = (o: Order) =>
   o.items.map((i) => `${i.quantity} × ${itemTitle(i)} — ${formatPrice(i.unitPriceCents * i.quantity)}`);
@@ -46,11 +77,11 @@ function toHtml(paragraphs: string[][]) {
 
 export function customerEmail(o: Order, bank: BankDetails | null) {
   const paras = [
-    [`Здравейте, ${o.customerName},`],
+    [greeting(o.customerName)],
     [`Благодарим ви за поръчката! Тя е получена и приета. Номерът ѝ е ${o.reference}.`],
     [`Ще ви се обадим на ${formatBgPhone(o.phone)}, за да уточним доставката.`],
     ['Поръчани продукти:', ...itemLines(o), `Общо: ${formatPrice(o.totalCents)} (без доставката)`],
-    [deliveryLine(o), `Плащане: ${paymentLine(o)}`],
+    [customerDeliveryLine(o), `Плащане: ${paymentLine(o)}`],
     ...(o.paymentMethod === 'bank_transfer' && bank
       ? [['Моля, преведете сумата по сметката по-долу. Изпращаме поръчката, след като плащането постъпи.', ...bankLines(o, bank)]]
       : []),
@@ -90,6 +121,7 @@ export function ownerEmail(o: Order) {
     toHtml(paras) + `<p><a href="tel:${esc(o.phone)}">Обади се на ${esc(formatBgPhone(o.phone))}</a></p>`;
   return {
     subject: `Нова поръчка ${o.reference} — ${o.customerName}, ${formatPrice(o.totalCents)}`,
+    fallbackSubject: `Нова поръчка ${o.reference}`,
     text: paras.map((p) => p.join('\n')).join('\n\n'),
     html,
   };

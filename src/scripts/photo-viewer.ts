@@ -34,6 +34,8 @@ export function createViewer(dialog: HTMLDialogElement, photos: ViewerPhoto[]) {
     const img = document.createElement('img');
     img.alt = p.alt;
     img.draggable = false;
+    // A photo that didn't load is asked for again the next time it is shown.
+    img.addEventListener('error', () => { const s = slides.find((x) => x.img === img); if (s) s.loaded = 0; });
     el.appendChild(img);
     track.appendChild(el);
     return { el, img, fit: { width: 0, height: 0 }, loaded: 0 };
@@ -146,6 +148,8 @@ export function createViewer(dialog: HTMLDialogElement, photos: ViewerPhoto[]) {
   addEventListener('popstate', () => {
     if (dialog.open) dialog.close();
   });
+  // Reloading the page while the view was open leaves its history entry: step back over it.
+  if (history.state?.photoViewer) history.back();
   addEventListener('resize', () => dialog.open && layout());
 
   // ---- Buttons and keys ---------------------------------------------------------------------------------

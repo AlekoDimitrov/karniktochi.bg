@@ -21,6 +21,8 @@
 	"cache": {
 		"enabled": true
 	},
+	// At most 5 checkout submits a minute per visitor address (counted by Cloudflare, per data centre). src/lib/checkout.ts.
+	"ratelimits": [{ "name": "ORDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
 	"d1_databases": [
 		{
 			"binding": "DB",
@@ -74,6 +76,7 @@
 			// Cloudflare Access protects /admin only on staging.karniktochi.com.
 			"routes": [{ "pattern": "staging.karniktochi.com", "custom_domain": true }],
 			"workers_dev": false,
+			"ratelimits": [{ "name": "ORDER_LIMIT", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }],
 			"d1_databases": [
 				{
 					"binding": "DB",

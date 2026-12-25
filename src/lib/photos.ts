@@ -188,14 +188,18 @@ export function cleanAlt(value: string): string | null {
 /**
  * Adds a photo at the end of the product's photos: puts its renditions in R2, then inserts the row. The
  * insert itself checks again that the product exists and has room, so two uploads at once can't pass the
- * cap; if it refuses, the objects just put are deleted (unless an existing photo of the product uses them).
+ * cap or both add the same picture; if it refuses, the objects just put are deleted. The key ends in a random part, so
+ * no other photo ever shares them: a picture removed and added again can't lose its new files to the old delete.
  */
 export async function addPhoto(db: D1Database, bucket: R2Bucket, upload: PhotoUpload): Promise<PhotoResult> {
-  const key = photoKey(upload.productId, upload.hash);
+  const picture = `${photoKey(upload.productId, upload.hash)}-`;
+  const key = picture + randomId();
+  // Photos from before the random part have the bare key.
+  const samePicture = (keyParam: string) => `substr(key || '-', 1, length(${keyParam})) = ${keyParam}`;
   const [product, count, duplicate] = await db.batch([
     db.prepare('SELECT 1 AS yes FROM products WHERE id = ?').bind(upload.productId),
     db.prepare('SELECT COUNT(*) AS n FROM product_photos WHERE product_id = ?').bind(upload.productId),
-    db.prepare('SELECT 1 AS yes FROM product_photos WHERE product_id = ? AND key = ?').bind(upload.productId, key),
+    db.prepare(`SELECT 1 AS yes FROM product_photos WHERE product_id = ?1 AND ${samePicture('?2')}`).bind(upload.productId, picture),
   ]);
   if (!product.results.length) return { ok: false, error: NO_PRODUCT };
   if ((count.results[0] as { n: number }).n >= MAX_PHOTOS) return { ok: false, error: FULL };
@@ -211,44 +215,35 @@ export async function addPhoto(db: D1Database, bucket: R2Bucket, upload: PhotoUp
   const id = newPhotoId();
   const sizes = upload.renditions.map((r) => r.side).join(',');
   let position: number | null = null;
-  let error = FULL;
   try {
     const result = await db
       .prepare(
         `INSERT INTO product_photos (id, product_id, position, key, format, sizes, alt, width, height)
          SELECT ?1, p.id, (SELECT COUNT(*) FROM product_photos WHERE product_id = p.id), ?2, ?8, ?3, ?4, ?5, ?6
          FROM products p WHERE p.id = ?7 AND (SELECT COUNT(*) FROM product_photos WHERE product_id = p.id) < ${MAX_PHOTOS}
+           AND NOT EXISTS (SELECT 1 FROM product_photos WHERE product_id = p.id AND ${samePicture('?9')})
          RETURNING position`,
       )
-      .bind(id, key, sizes, upload.alt, upload.width, upload.height, upload.productId, upload.format)
+      .bind(id, key, sizes, upload.alt, upload.width, upload.height, upload.productId, upload.format, picture)
       .all<{ position: number }>();
     position = result.results[0]?.position ?? null;
   } catch (e) {
-    if (!/UNIQUE constraint failed: product_photos\.product_id, product_photos\.key/.test(String((e as Error)?.message ?? e))) {
-      await deleteObjectsUnlessUsed(db, bucket, upload.productId, key, objectKeys);
-      throw e;
-    }
-    error = DUPLICATE;
+    await deleteObjects(bucket, objectKeys);
+    throw e;
   }
   if (position === null) {
-    await deleteObjectsUnlessUsed(db, bucket, upload.productId, key, objectKeys);
-    if (error !== DUPLICATE) {
-      const exists = await db.prepare('SELECT 1 AS yes FROM products WHERE id = ?').bind(upload.productId).first('yes');
-      if (!exists) error = NO_PRODUCT;
-    }
+    await deleteObjects(bucket, objectKeys);
+    const [exists, same] = await db.batch([
+      db.prepare('SELECT 1 AS yes FROM products WHERE id = ?').bind(upload.productId),
+      db.prepare(`SELECT 1 AS yes FROM product_photos WHERE product_id = ?1 AND ${samePicture('?2')}`).bind(upload.productId, picture),
+    ]);
+    const error = !exists.results.length ? NO_PRODUCT : same.results.length ? DUPLICATE : FULL;
     return { ok: false, error };
   }
   return {
     ok: true,
     photo: { id, productId: upload.productId, position, key, format: upload.format, sizes: upload.renditions.map((r) => r.side), alt: upload.alt, width: upload.width, height: upload.height },
   };
-}
-
-// The same picture uploaded twice at once gives the same keys: the upload that lost must not delete the objects
-// of the one that won.
-async function deleteObjectsUnlessUsed(db: D1Database, bucket: R2Bucket, productId: string, key: string, objectKeys: string[]) {
-  const used = await db.prepare('SELECT 1 AS yes FROM product_photos WHERE product_id = ? AND key = ?').bind(productId, key).first('yes');
-  if (!used) await deleteObjects(bucket, objectKeys);
 }
 
 /** Deletes R2 objects. A failure is logged, never thrown: nothing links to them any more. */

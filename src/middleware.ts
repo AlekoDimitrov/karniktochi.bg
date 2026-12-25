@@ -4,6 +4,7 @@ import { verifyAccess } from './lib/access';
 import { isSameOriginRequest } from './lib/admin-origin';
 import { cacheControlFor } from './lib/cache-policy';
 import { NOINDEX, robotsHeaders } from './lib/robots';
+import { SECURITY_HEADERS } from './lib/security-headers';
 
 // No X-Robots-Tag once the site is built with LAUNCH=1 (src/lib/robots.ts).
 const robots = robotsHeaders(import.meta.env.LAUNCH);
@@ -29,12 +30,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
       status: res.status,
       setsCookie: res.headers.has('Set-Cookie'),
     });
-    return setHeaders(res, { 'Cache-Control': cacheControl, ...robots });
+    return setHeaders(res, { 'Cache-Control': cacheControl, ...SECURITY_HEADERS, ...robots });
   }
 
   // Admin responses are never cached anywhere. The cache key doesn't include the host, so this matters
   // even though Cloudflare Access only protects /admin.
-  const adminHeaders = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': NOINDEX };
+  const adminHeaders = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': NOINDEX, ...SECURITY_HEADERS };
   // Local dev has no Cloudflare Access in front of it.
   if (!import.meta.env.DEV) {
     const user = await verifyAccess(context.request, env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD);

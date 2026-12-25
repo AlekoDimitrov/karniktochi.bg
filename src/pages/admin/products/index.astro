@@ -78,7 +78,9 @@ if (Astro.request.method === 'POST') {
     if (!result.ok && result.reason === 'missing') return back({ msg: 'missing' });
     if (!result.ok) {
       return back(
-        { err: variantId, shown: String(edit.stockWas), now: String(result.now), tp: String(form.get('price') ?? '').slice(0, 30), ts: String(edit.stock) },
+        result.reason === 'price'
+          ? { err: variantId, pshown: String(edit.priceWas), pnow: String(result.now), ts: String(edit.stock) }
+          : { err: variantId, shown: String(edit.stockWas), now: String(result.now), tp: String(form.get('price') ?? '').slice(0, 30), ts: String(edit.stock) },
         `#v-${variantId}`,
       );
     }
@@ -101,6 +103,7 @@ const errors = errId
       price: PRICE_ERRORS[params.get('ep') as keyof typeof PRICE_ERRORS] ?? undefined,
       stock: params.get('es') === '1' ? STOCK_ERROR : undefined,
       changed: params.has('now') ? { shown: params.get('shown'), now: params.get('now') } : undefined,
+      priceChanged: /^\d{1,9}$/.test(params.get('pnow') ?? '') ? { shown: Number(params.get('pshown')), now: Number(params.get('pnow')) } : undefined,
       typedPrice: params.get('tp') ?? '',
       typedStock: params.get('ts') ?? '',
     }
@@ -207,10 +210,11 @@ const filtered = Boolean(q || category || status);
           const name = v.optionValue ? `${p.name}, ${v.optionValue}` : p.name;
           const e = errId === v.id ? errors : null;
           return (
-            <form method="post" class="quick-edit" id={`v-${v.id}`}>
+            <form method="post" class="quick-edit" id={`v-${v.id}`} data-name={name}>
               <input type="hidden" name="action" value="quick" />
               <input type="hidden" name="id" value={v.id} />
               <input type="hidden" name="stock_was" value={v.stock} />
+              <input type="hidden" name="price_was" value={v.priceCents} />
               <span class="quick-edit__size">{label}</span>
               <label>
                 Price (€)
@@ -219,10 +223,10 @@ const filtered = Boolean(q || category || status);
                   name="price"
                   inputmode="decimal"
                   required
-                  value={e ? e.typedPrice : centsToInput(v.priceCents)}
+                  value={e && !e.priceChanged ? e.typedPrice : centsToInput(v.priceCents)}
                   aria-label={`Price in euros for ${name}`}
-                  aria-invalid={e?.price ? 'true' : undefined}
-                  aria-describedby={e?.price ? `vp-${v.id}` : undefined}
+                  aria-invalid={e?.price || e?.priceChanged ? 'true' : undefined}
+                  aria-describedby={e?.price || e?.priceChanged ? `vp-${v.id}` : undefined}
                 />
               </label>
               <label>
@@ -243,6 +247,11 @@ const filtered = Boolean(q || category || status);
               <button class="btn btn--accent" type="submit">Save<span class="visually-hidden"> {name}</span></button>
               {savedId === v.id && <span class="quick-edit__ok" role="status">Saved.</span>}
               {e?.price && <span class="form-error" id={`vp-${v.id}`} role="alert">Not saved. {e.price}</span>}
+              {e?.priceChanged && (
+                <span class="form-error" id={`vp-${v.id}`} role="alert">
+                  Not saved: the price was changed from {formatPrice(e.priceChanged.shown)} to {formatPrice(e.priceChanged.now)} while the page was open. The field now shows the current price; check both fields and save again.
+                </span>
+              )}
               {e?.stock && <span class="form-error" id={`vs-${v.id}`} role="alert">Not saved. {e.stock}</span>}
               {e?.changed && (
                 <span class="form-error" id={`vs-${v.id}`} role="alert">

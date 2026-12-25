@@ -89,7 +89,7 @@ const variantData = d.variants.map((v) => ({
     <div class="pdp__info">
       <span class="pdp__brand">{d.brand.toUpperCase()}</span>
       <h1>{d.name}</h1>
-      <div class="pdp__price">
+      <div class="pdp__price" role="status">
         <strong data-price>{selected ? formatPrice(selected.priceCents) : '—'}</strong>
         <span>
           {bg.product.vatIncluded} ·
@@ -134,8 +134,8 @@ const variantData = d.variants.map((v) => ({
             {preview ? 'Preview: adding to the cart is off' : inStock ? bg.product.add : bg.product.outOfStock}
           </button>
         )}
-        <p class="pdp__added" data-added hidden role="status">
-          {bg.product.added} <a href="/kolichka/">{bg.product.toCart}</a>
+        <p class="pdp__added" data-added data-text={bg.product.added} hidden role="status">
+          <span></span> <a href="/kolichka/">{bg.product.toCart}</a>
         </p>
         <p class="pdp__added" data-max data-text={bg.product.maxInCart} hidden role="status">
           <span></span> <a href="/kolichka/">{bg.product.toCart}</a>
@@ -262,8 +262,12 @@ const variantData = d.variants.map((v) => ({
       const before = readCart().find((l) => l.id === current.id)?.qty ?? 0;
       const after = addToCart(current.id, 1, current.stock, current.title);
       // At the stock cap nothing is added; say so instead of doing nothing.
-      const atCap = after === before;
-      if (added) added.hidden = atCap;
+      const atCap = after <= before;
+      if (added) {
+        const text = added.querySelector('span');
+        if (text) text.textContent = (added.dataset.text ?? '').replace('{n}', String(after));
+        added.hidden = atCap;
+      }
       if (maxed) {
         maxed.querySelector('span')!.textContent = (maxed.dataset.text ?? '').replace('{n}', String(after));
         maxed.hidden = !atCap;

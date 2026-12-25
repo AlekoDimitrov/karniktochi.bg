@@ -1,6 +1,7 @@
 // Checks the cart against stock. Pure: shared by the cart page, the checkout page and the tests.
 // This only guides the customer; the server re-checks stock in D1 when the order is placed.
 import type { CartLine } from '../scripts/cart';
+import { MAX_ORDER_PIECES } from './checkout-input';
 
 export type CartProblem =
   | { id: string; kind: 'unavailable'; qty: number } // product no longer exists
@@ -21,6 +22,9 @@ export function cartProblems(lines: CartLine[], stock: Record<string, number>): 
   }
   return problems;
 }
+
+/** Whether the cart holds more pieces than one order may have. */
+export const tooManyPieces = (lines: CartLine[]) => lines.reduce((n, l) => n + l.qty, 0) > MAX_ORDER_PIECES;
 
 /** Removes lines that can't be bought and lowers quantities to the stock. Returns the new lines and what changed. */
 export function fixCart(lines: CartLine[], stock: Record<string, number>): { lines: CartLine[]; fixed: CartProblem[] } {

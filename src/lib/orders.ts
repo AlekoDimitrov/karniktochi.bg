@@ -62,6 +62,9 @@ export class OutOfStockError extends Error {
 /** Thrown when the order changed status in the meantime (e.g. two admin tabs). */
 export class StatusConflictError extends Error {}
 
+/** Thrown when the internal note changed in the meantime. */
+export class NoteConflictError extends Error {}
+
 /** Human-readable order number, used on the phone, in emails and as the bank transfer reference. */
 export const orderReference = (id: number) => `KT-${String(id).padStart(5, '0')}`;
 
@@ -75,14 +78,15 @@ function randomId() {
 /**
  * Inserts the order and reserves its stock in one transaction.
  * `initialStock` gives the starting stock for variants that have no stock row yet (variants created
- * through the catalog always have one).
+ * through the catalog always have one). `publicId` is the checkout's order key: it is UNIQUE, so the same checkout
+ * can't be saved twice.
  */
 export async function insertOrder(
   db: D1Database,
   order: NewOrder,
   initialStock: Record<string, number>,
+  publicId = randomId(),
 ): Promise<{ id: number; publicId: string; reference: string; totalCents: number }> {
-  const publicId = randomId();
   const totalCents = order.items.reduce((sum, i) => sum + i.unitPriceCents * i.quantity, 0);
 
   const stmts: D1PreparedStatement[] = [];
@@ -187,6 +191,30 @@ export async function changeStatus(db: D1Database, id: number, expected: OrderSt
     throw e;
   }
   if (results[0].meta.changes === 0) throw new Error(`Order ${id} not found`);
+}
+
+/**
+ * Saves the admin's form for one order: status and internal note, each only if the form changed it. `expected` and
+ * `noteWas` are what the form showed; if either is no longer so, the matching conflict error is thrown.
+ */
+export async function saveOrderForm(
+  db: D1Database,
+  id: number,
+  form: { expected: OrderStatus; next: OrderStatus; note: string; noteWas: string },
+) {
+  // Browsers send line breaks in form fields as CRLF.
+  const lf = (s: string) => s.replace(/\r\n/g, '\n');
+  const note = lf(form.note);
+  const stored = (await db.prepare('SELECT internal_note AS n FROM orders WHERE id = ?').bind(id).first<string>('n')) ?? '';
+  const noteChanged = note !== lf(form.noteWas) && note !== lf(stored);
+  if (noteChanged && lf(stored) !== lf(form.noteWas)) throw new NoteConflictError();
+  await changeStatus(db, id, form.expected, form.next);
+  if (!noteChanged) return;
+  const saved = await db
+    .prepare(`UPDATE orders SET internal_note = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE id = ? AND internal_note = ?`)
+    .bind(note, id, stored)
+    .run();
+  if (saved.meta.changes === 0) throw new NoteConflictError();
 }
 
 export async function setInternalNote(db: D1Database, id: number, note: string) {
@@ -303,6 +331,19 @@ async function getOrderWhere(db: D1Database, column: 'id' | 'public_id', value: 
 
 export const getOrder = (db: D1Database, id: number) => getOrderWhere(db, 'id', id);
 export const getOrderByPublicId = (db: D1Database, publicId: string) => getOrderWhere(db, 'public_id', publicId);
+
+/** How many orders with this email address were placed in the last 24 hours (looks at the newest 200 orders only). */
+export async function recentOrdersByEmail(db: D1Database, email: string): Promise<number> {
+  return (
+    (await db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM (SELECT email, created_at FROM orders ORDER BY id DESC LIMIT 200)
+         WHERE lower(email) = lower(?) AND created_at > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day')`,
+      )
+      .bind(email)
+      .first<number>('n')) ?? 0
+  );
+}
 
 /** Live stock per variant: the stock row if there is one, else the starting stock in `initialStock`. */
 export async function getStockLevels(db: D1Database, initialStock: Record<string, number>) {

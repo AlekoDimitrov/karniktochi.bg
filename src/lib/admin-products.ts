@@ -32,7 +32,6 @@ export const SEARCH_MAX = 100;
 // updated_at with milliseconds, so two saves in the same second still differ.
 const NOW = `strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`;
 
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, '\\$&');
 
 /** Most words of the search text used: each one adds bound parameters, and D1 allows 100 per query. */
 const SEARCH_WORDS = 8;
@@ -63,10 +62,11 @@ export async function listAdminProducts(db: D1Database, filter: AdminListFilter 
   // Every word must be found somewhere, in any order and in any of its spellings.
   for (const word of q.split(/\s+/).filter(Boolean).slice(0, SEARCH_WORDS)) {
     const any = searchForms(word).map((form) => {
-      const like = `?${params.push(`%${escapeLike(form)}%`)}`;
+      const at = `lower(?${params.push(form)})) > 0`;
       // The slug is the name in Latin letters, so "takamura" finds "Петти Такамура".
-      return `p.name LIKE ${like} ESCAPE '\\' OR p.brand LIKE ${like} ESCAPE '\\' OR p.id LIKE ${like} ESCAPE '\\'
-        OR EXISTS (SELECT 1 FROM variants sv WHERE sv.product_id = p.id AND sv.sku LIKE ${like} ESCAPE '\\')`;
+      // Not LIKE: D1 refuses patterns over 50 bytes. lower() only knows Latin letters; searchForms has the rest.
+      return `instr(lower(p.name), ${at} OR instr(lower(p.brand), ${at} OR instr(p.id, ${at}
+        OR EXISTS (SELECT 1 FROM variants sv WHERE sv.product_id = p.id AND instr(lower(sv.sku), ${at})`;
     });
     where.push(`(${any.join(' OR ')})`);
   }
@@ -152,7 +152,7 @@ const SKU_TAKEN = 'Another product or size already uses this SKU.';
 
 /**
  * Field errors for SKUs in the form that another size already uses, in any product and any status (archived
- * sizes keep theirs). `freed` are sizes this save deletes: their SKUs can be reused in the same save.
+ * sizes keep theirs). `freed` are sizes this save deletes or gives a new SKU: theirs can be reused in the same save.
  */
 async function skuErrors(db: D1Database, form: ProductForm, freed: ReadonlySet<string>): Promise<FieldErrors> {
   const skus = form.variants.map((v) => v.sku).filter((s): s is string => !!s);
@@ -177,16 +177,20 @@ const isCheck = (e: unknown) => /CHECK constraint failed/.test(String((e as Erro
 export async function createAdminProduct(db: D1Database, form: ProductForm): Promise<SaveResult> {
   const errors = await skuErrors(db, form, new Set());
   if (Object.keys(errors).length) return { ok: false, reason: 'fields', errors };
-  try {
-    const id = await createProduct(db, {
-      ...form.fields,
-      isDemo: false,
-      variants: form.variants.map((v) => ({ optionValue: v.optionValue, sku: v.sku, priceCents: v.priceCents, stock: v.stock })),
-    });
-    return { ok: true, id, previousCategory: null };
-  } catch (e) {
-    if (isUniqueSku(e)) return { ok: false, reason: 'fields', errors: { variants: SKU_TAKEN } };
-    throw e;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const id = await createProduct(db, {
+        ...form.fields,
+        isDemo: false,
+        variants: form.variants.map((v) => ({ optionValue: v.optionValue, sku: v.sku, priceCents: v.priceCents, stock: v.stock })),
+      });
+      return { ok: true, id, previousCategory: null };
+    } catch (e) {
+      if (isUniqueSku(e)) return { ok: false, reason: 'fields', errors: { variants: SKU_TAKEN } };
+      // Another product took the same slug a moment ago: the next attempt picks the next free one.
+      if (attempt < 3 && /UNIQUE constraint failed: products\.id/.test(String((e as Error)?.message ?? e))) continue;
+      throw e;
+    }
   }
 }
 
@@ -227,7 +231,8 @@ export async function saveAdminProduct(
   if (product.updatedAt !== form.expectedUpdatedAt) return { ok: false, reason: 'conflict' };
 
   const deleted = new Set(form.removed.filter((v) => !orderedVariantIds.has(v)));
-  const errors = await skuErrors(db, form, deleted);
+  const kept = form.variants.map((v) => v.id).filter((v): v is string => !!v);
+  const errors = await skuErrors(db, form, new Set([...deleted, ...kept]));
   if (Object.keys(errors).length) return { ok: false, reason: 'fields', errors };
 
   const f = form.fields;
@@ -252,10 +257,20 @@ export async function saveAdminProduct(
     if (!deleted.has(removedId)) {
       stmts.push(db.prepare(`UPDATE variants SET status = 'archived' WHERE id = ? AND product_id = ?`).bind(removedId, id));
     } else {
+      // Checked again here: if an order for the size arrived since the form was read, it is archived instead.
+      const ordered = 'EXISTS (SELECT 1 FROM order_items WHERE variant_id = ?1)';
       stmts.push(
-        db.prepare('DELETE FROM stock WHERE variant_id = ?').bind(removedId),
-        db.prepare('DELETE FROM variants WHERE id = ? AND product_id = ?').bind(removedId, id),
+        db.prepare(`UPDATE variants SET status = 'archived' WHERE id = ?1 AND product_id = ?2 AND ${ordered}`).bind(removedId, id),
+        db.prepare(`DELETE FROM stock WHERE variant_id = ?1 AND NOT ${ordered}`).bind(removedId),
+        db.prepare(`DELETE FROM variants WHERE id = ?1 AND product_id = ?2 AND NOT ${ordered}`).bind(removedId, id),
       );
+    }
+  }
+  // Clear the SKUs that change first, so two sizes can swap theirs.
+  const skuWas = new Map(product.variants.map((v) => [v.id, v.sku]));
+  for (const v of form.variants) {
+    if (v.id && skuWas.get(v.id) && skuWas.get(v.id) !== v.sku) {
+      stmts.push(db.prepare('UPDATE variants SET sku = NULL WHERE id = ? AND product_id = ?').bind(v.id, id));
     }
   }
 
@@ -351,13 +366,16 @@ export async function deleteDraftProduct(db: D1Database, bucket: R2Bucket, produ
   if (product.status !== 'draft') return { ok: false, error: 'Only drafts can be deleted. Archive this product instead.' };
   if (await productHasOrders(db, productId)) return { ok: false, error: 'This product has orders, so it can’t be deleted. Archive it instead.' };
   const photos = await listPhotos(db, productId);
-  // Drafts aren't public, so no order can arrive between the check and the delete.
-  await db.batch([
-    db.prepare('DELETE FROM product_photos WHERE product_id = ?').bind(productId),
-    db.prepare('DELETE FROM stock WHERE variant_id IN (SELECT id FROM variants WHERE product_id = ?)').bind(productId),
-    db.prepare('DELETE FROM variants WHERE product_id = ?').bind(productId),
-    db.prepare(`DELETE FROM products WHERE id = ? AND status = 'draft'`).bind(productId),
+  // Drafts aren't public, so no order can arrive between the check and the delete. Every statement checks the
+  // status again, in case the product was published in another tab in between.
+  const draft = `EXISTS (SELECT 1 FROM products WHERE id = ?1 AND status = 'draft')`;
+  const results = await db.batch([
+    db.prepare(`DELETE FROM product_photos WHERE product_id = ?1 AND ${draft}`).bind(productId),
+    db.prepare(`DELETE FROM stock WHERE variant_id IN (SELECT id FROM variants WHERE product_id = ?1) AND ${draft}`).bind(productId),
+    db.prepare(`DELETE FROM variants WHERE product_id = ?1 AND ${draft}`).bind(productId),
+    db.prepare(`DELETE FROM products WHERE id = ?1 AND status = 'draft'`).bind(productId),
   ]);
+  if (results[3].meta.changes === 0) return { ok: false, error: 'This product was changed in the meantime. Nothing was deleted; reload the page.' };
   await deleteObjects(bucket, objectKeysOf(photos));
   return { ok: true, productId, category: product.category };
 }
@@ -377,17 +395,17 @@ export async function archiveAllDemos(db: D1Database): Promise<number> {
 
 // ---- Quick edit ----------------------------------------------------------------------------------
 
-export type QuickEdit = { priceCents: number; stock: number; stockWas: number };
+export type QuickEdit = { priceCents: number; priceWas: number; stock: number; stockWas: number };
 
 export type QuickEditResult =
   | { ok: true; productId: string; category: Category; priceChanged: boolean; stockChanged: boolean }
   | { ok: false; reason: 'missing' }
-  | { ok: false; reason: 'stock'; now: number };
+  | { ok: false; reason: 'stock' | 'price'; now: number };
 
 /**
- * Sets one active size's price and stock from the products list. The stock is saved only if it is still
- * `stockWas` (the count that was shown); if an order changed it, nothing is saved. Either change marks the
- * product as updated, so an edit form open in another tab won't overwrite it.
+ * Sets one active size's price and stock from the products list, each only if the form changed it and it is still
+ * what the form showed (`priceWas`, `stockWas`); if an order or another tab changed it, nothing is saved. Either
+ * change marks the product as updated, so an edit form open in another tab won't overwrite it.
  */
 export async function quickEditVariant(db: D1Database, variantId: string, edit: QuickEdit): Promise<QuickEditResult> {
   const row = await db
@@ -399,19 +417,29 @@ export async function quickEditVariant(db: D1Database, variantId: string, edit: 
     .bind(variantId)
     .first<{ product_id: string; price_cents: number; stock: number; category: Category }>();
   if (!row) return { ok: false, reason: 'missing' };
-  const priceChanged = edit.priceCents !== row.price_cents;
-  const stockChanged = edit.stock !== edit.stockWas;
+  // A value that is already stored needs no change (the same form sent twice).
+  const priceChanged = edit.priceCents !== edit.priceWas && edit.priceCents !== row.price_cents;
+  const stockChanged = edit.stock !== edit.stockWas && edit.stock !== row.stock;
+  if (priceChanged && row.price_cents !== edit.priceWas) return { ok: false, reason: 'price', now: row.price_cents };
   if (!priceChanged && !stockChanged) return { ok: true, productId: row.product_id, category: row.category, priceChanged, stockChanged };
   const stmts: D1PreparedStatement[] = [];
-  if (priceChanged) stmts.push(db.prepare('UPDATE variants SET price_cents = ? WHERE id = ?').bind(edit.priceCents, variantId));
+  if (priceChanged) {
+    // A price changed since the read above becomes -1, which fails the CHECK and rolls back the batch.
+    stmts.push(db.prepare('UPDATE variants SET price_cents = CASE WHEN price_cents = ? THEN ? ELSE -1 END WHERE id = ?').bind(edit.priceWas, edit.priceCents, variantId));
+  }
   if (stockChanged) stmts.push(...guardedStockUpdate(db, variantId, edit.stockWas, edit.stock));
   stmts.push(db.prepare(`UPDATE products SET updated_at = ${NOW} WHERE id = ?`).bind(row.product_id));
   try {
     await db.batch(stmts);
   } catch (e) {
     if (!isCheck(e)) throw e;
-    const now = await db.prepare('SELECT COALESCE((SELECT quantity FROM stock WHERE variant_id = ?), 0) AS n').bind(variantId).first<number>('n');
-    return { ok: false, reason: 'stock', now: now ?? 0 };
+    const now = await db
+      .prepare('SELECT price_cents, COALESCE((SELECT quantity FROM stock WHERE variant_id = v.id), 0) AS stock FROM variants v WHERE id = ?')
+      .bind(variantId)
+      .first<{ price_cents: number; stock: number }>();
+    if (!now) return { ok: false, reason: 'missing' };
+    if (priceChanged && now.price_cents !== edit.priceWas) return { ok: false, reason: 'price', now: now.price_cents };
+    return { ok: false, reason: 'stock', now: now.stock };
   }
   return { ok: true, productId: row.product_id, category: row.category, priceChanged, stockChanged };
 }

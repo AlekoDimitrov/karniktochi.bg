@@ -96,15 +96,18 @@ const bankEnabled = bankTransfer() !== null;
 </Layout>
 
 <script>
-  import { clearCart, readCart } from '../../scripts/cart';
+  import { readCart, removeFromCart, type CartLine } from '../../scripts/cart';
   import { fetchCartLines, type CartLines } from '../../scripts/cart-lines';
-  import { cartProblems } from '../../lib/cart-stock';
+  import { cartProblems, tooManyPieces } from '../../lib/cart-stock';
   import { formatPrice } from '../../lib/format';
 
   const { t } = JSON.parse(document.getElementById('checkout-data')!.textContent!) as {
     t: Record<string, string> & { errors: Record<string, string> };
   };
   let catalog: CartLines = {};
+  // What the summary shows. Exactly this is ordered, whatever other tabs do to the cart meanwhile.
+  let shown: CartLine[] = [];
+  let total = 0;
   const form = document.querySelector<HTMLFormElement>('[data-checkout]')!;
   const formError = document.querySelector<HTMLElement>('[data-form-error]')!;
   const submit = document.querySelector<HTMLButtonElement>('[data-submit]')!;
@@ -126,17 +129,19 @@ const bankEnabled = bankTransfer() !== null;
     }
     catalog = got;
     const stock = Object.fromEntries(Object.values(catalog).map((p) => [p.id, p.stock]));
-    if (cartProblems(lines, stock).length > 0) {
+    if (cartProblems(lines, stock).length > 0 || tooManyPieces(lines)) {
       location.replace('/kolichka/');
       return;
     }
     showSummary(lines);
   }
 
-  function showSummary(lines: ReturnType<typeof readCart>) {
+  function showSummary(lines: CartLine[]) {
     form.hidden = false;
+    shown = lines;
     const list = document.querySelector<HTMLElement>('[data-summary]')!;
-    let total = 0;
+    list.replaceChildren();
+    total = 0;
     for (const l of lines) {
       const p = catalog[l.id];
       const li = document.createElement('li');
@@ -153,6 +158,31 @@ const bankEnabled = bankTransfer() !== null;
   }
   checkCart();
 
+  // One key per checkout, kept over reloads of this tab: if an answer gets lost and the customer sends the order
+  // again, the server recognises it instead of placing a second one.
+  const KEY = 'kt-order-key';
+  let orderKey = '';
+  const getOrderKey = () => {
+    try {
+      orderKey ||= sessionStorage.getItem(KEY) ?? '';
+    } catch {
+      // Storage blocked: the key lasts as long as the page.
+    }
+    orderKey ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+    try {
+      sessionStorage.setItem(KEY, orderKey);
+    } catch {}
+    return orderKey;
+  };
+  const forgetOrderKey = () => {
+    orderKey = '';
+    try {
+      sessionStorage.removeItem(KEY);
+    } catch {}
+  };
+  // Back after placing an order can bring this page back as it was; draw it again from the cart as it is now.
+  addEventListener('pageshow', (e) => e.persisted && location.reload());
+
   // Show only the office or the address field, depending on the delivery choice.
   const syncDelivery = () => {
     const method = new FormData(form).get('deliveryMethod');
@@ -166,7 +196,12 @@ const bankEnabled = bankTransfer() !== null;
 
   const clearErrors = () => {
     form.querySelectorAll('.field-error').forEach((el) => el.remove());
-    form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    form.querySelectorAll('[aria-invalid]').forEach((el) => {
+      el.removeAttribute('aria-invalid');
+      const hint = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((id) => id && !id.startsWith('err-'));
+      if (hint.length) el.setAttribute('aria-describedby', hint.join(' '));
+      else el.removeAttribute('aria-describedby');
+    });
     formError.hidden = true;
   };
 
@@ -178,50 +213,72 @@ const bankEnabled = bankTransfer() !== null;
     const input = form.querySelector<HTMLInputElement>(`[name="${field}"]:not([type=radio])`);
     if (input) {
       input.setAttribute('aria-invalid', 'true');
-      input.setAttribute('aria-errormessage', msg.id);
+      input.setAttribute('aria-describedby', [msg.id, input.getAttribute('aria-describedby')].filter(Boolean).join(' '));
       input.insertAdjacentElement('afterend', msg);
     } else {
       (form.querySelector(`[data-field="${field}"]`) ?? formError).insertAdjacentElement('afterend', msg);
     }
   };
 
+  let sending = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sending) return;
+    sending = true;
     clearErrors();
     const data = Object.fromEntries(new FormData(form));
-    submit.disabled = true;
+    // aria-disabled, not disabled: a disabled button would lose the keyboard focus.
+    submit.setAttribute('aria-disabled', 'true');
     submit.textContent = t.sending;
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, items: readCart() }),
+        body: JSON.stringify({ ...data, key: getOrderKey(), total, items: shown.map(({ id, qty }) => ({ id, qty })) }),
       });
       const result = (await res.json()) as {
         ok: boolean;
         publicId?: string;
+        changed?: 'items' | 'details';
+        priceChanged?: boolean;
+        tooManyRequests?: boolean;
         outOfStock?: string[];
         errors?: Record<string, string>;
       };
       if (result.ok) {
-        clearCart();
-        location.href = `/porachka/blagodarim/?id=${encodeURIComponent(result.publicId!)}`;
+        forgetOrderKey();
+        // Only what was ordered leaves the cart.
+        if (result.changed !== 'items') shown.forEach((l) => removeFromCart(l.id));
+        location.href = `/porachka/blagodarim/?id=${encodeURIComponent(result.publicId!)}${result.changed ? `&promeneno=${result.changed}` : ''}`;
         return;
       }
-      if (result.outOfStock) {
+      if (result.priceChanged) {
+        const lines = shown;
+        const got = await fetchCartLines(lines.map((l) => l.id));
+        if (!got || lines.some((l) => !got[l.id])) {
+          location.replace('/kolichka/');
+          return;
+        }
+        catalog = got;
+        showSummary(lines);
+        formError.textContent = t.priceChanged;
+      } else if (result.tooManyRequests) {
+        formError.textContent = t.tooManyRequests;
+      } else if (result.outOfStock) {
         formError.textContent = t.outOfStock + result.outOfStock.join(', ');
       } else {
         for (const [field, code] of Object.entries(result.errors ?? {})) {
           if (field !== 'items') showError(field, code);
         }
-        formError.textContent = result.errors?.items ? t.errors.items : t.fixErrors;
+        formError.textContent = result.errors?.items ? (t.errors[result.errors.items] ?? t.errors.items) : t.fixErrors;
         form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       }
     } catch {
       formError.textContent = t.failed;
     }
     formError.hidden = false;
-    submit.disabled = false;
+    submit.removeAttribute('aria-disabled');
+    sending = false;
     submit.textContent = t.submit;
   });
 </script>

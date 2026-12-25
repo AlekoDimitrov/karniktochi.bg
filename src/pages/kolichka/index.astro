@@ -17,6 +17,7 @@ const t = bg.cart;
         {t.empty} <a class="link-orange" href="/produkti/">{t.browse} →</a>
       </p>
       <ul class="cart-lines" data-cart-lines></ul>
+      <p class="visually-hidden" role="status" data-cart-live></p>
       <div class="cart-total" data-cart-summary hidden>
         <div class="cart-total__row"><span>{t.total}</span><strong data-cart-total></strong></div>
         <small>{t.shippingNote}</small>
@@ -55,7 +56,8 @@ const t = bg.cart;
 <script>
   import { onCartChange, readCart, removeFromCart, setCart, setQty, type CartLine } from '../../scripts/cart';
   import { fetchCartLines, type CartLines } from '../../scripts/cart-lines';
-  import { cartProblems, cartScreen, fixCart, limitQty } from '../../lib/cart-stock';
+  import { cartProblems, cartScreen, fixCart, limitQty, tooManyPieces } from '../../lib/cart-stock';
+  import { MAX_ORDER_PIECES } from '../../lib/checkout-input';
   import { formatPrice } from '../../lib/format';
 
   // Details for the variants in the cart, with live stock. Filled from /api/cart-lines.
@@ -77,7 +79,10 @@ const t = bg.cart;
     const s = cartScreen(lineCount, load);
     errorEl.hidden = !s.error;
     list.hidden = !s.lines;
-    if (!s.lines) list.replaceChildren();
+    if (!s.lines) {
+      list.replaceChildren();
+      rows.clear();
+    }
     summary.hidden = !s.summary;
     empty.hidden = !s.empty;
   };
@@ -98,64 +103,93 @@ const t = bg.cart;
     if (checkoutLink.getAttribute('aria-disabled') === 'true') e.preventDefault();
   });
 
+  // One element per line, kept while the line is in the cart: redrawing it in place keeps the keyboard focus and
+  // doesn't swallow a tap on a button right after typing a quantity.
+  const rows = new Map<string, HTMLElement>();
+  const removeRow = (id: string, li: HTMLElement) => {
+    rows.delete(id);
+    const next = (li.nextElementSibling ?? li.previousElementSibling)?.querySelector<HTMLElement>('[data-remove]');
+    const hadFocus = li.contains(document.activeElement);
+    li.remove();
+    if (hadFocus) focusAfterDraw = next ?? $('[data-cart-empty] a');
+  };
+  let focusAfterDraw: HTMLElement | null = null;
+
+  const newRow = (id: string) => {
+    const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    li.querySelector('[data-remove]')!.addEventListener('click', () => removeFromCart(id));
+    li.querySelector('[data-warn]')!.id = `warn-${id}`;
+    const qty = li.querySelector<HTMLInputElement>('[data-qty]')!;
+    qty.addEventListener('change', () => {
+      const n = Math.floor(Number(qty.value));
+      lowered.delete(id);
+      if (n > 0) {
+        const limited = limitQty(n, catalog[id]?.stock ?? 0);
+        if (limited.lowered) lowered.set(id, limited.qty);
+        setQty(id, limited.qty);
+      } else removeFromCart(id);
+    });
+    return li;
+  };
+
+  let drawn = false;
   const render = (lines: CartLine[]) => {
-    list.replaceChildren();
     const problems = new Map(cartProblems(lines, stock()).map((p) => [p.id, p]));
+    for (const [id, li] of [...rows]) if (!lines.some((l) => l.id === id)) removeRow(id, li);
     let total = 0;
     for (const line of lines) {
       const p = catalog[line.id];
       const problem = problems.get(line.id);
-      const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      const li = rows.get(line.id) ?? newRow(line.id);
+      if (!rows.has(line.id)) {
+        rows.set(line.id, li);
+        list.appendChild(li);
+      }
       const q = <T extends Element>(s: string) => li.querySelector<T>(s)!;
       const img = q<HTMLImageElement>('img');
       const warn = q<HTMLElement>('[data-warn]');
       const qty = q<HTMLInputElement>('[data-qty]');
-      q<HTMLButtonElement>('[data-remove]').addEventListener('click', () => removeFromCart(line.id));
-      if (!p) {
-        img.remove();
-        q('[data-name]').textContent = nameOf(line);
-        warn.textContent = t.unavailable;
-        warn.hidden = false;
-        qty.closest('label')!.remove();
-        list.appendChild(li);
-        continue;
-      }
-      if (p.photo) {
-        img.src = p.photo;
-        img.parentElement!.classList.add('has-photo');
-      } else img.remove();
-      q('[data-brand]').textContent = p.brand.toUpperCase();
       const name = q<HTMLAnchorElement>('[data-name]');
-      name.textContent = p.name;
-      name.href = p.url;
       const option = q<HTMLElement>('[data-option]');
-      option.textContent = p.option;
-      option.hidden = !p.option;
-      q('[data-price]').textContent = formatPrice(p.priceCents * line.qty);
-      qty.value = String(line.qty);
-      if (p.stock > 0) qty.max = String(p.stock);
-      else qty.disabled = true;
-      if (problem?.kind === 'soldOut') warn.textContent = t.soldOut;
-      if (problem?.kind === 'over') warn.textContent = t.overStock.replace('{n}', String(problem.available));
-      if (!problem && lowered.has(line.id)) warn.textContent = t.lowered.replaceAll('{n}', String(lowered.get(line.id)));
+      qty.setAttribute('aria-label', `${t.qty}: ${nameOf(line)}`);
+      q('[data-remove]').setAttribute('aria-label', `${t.remove}: ${nameOf(line)}`);
+      name.textContent = p ? p.name : nameOf(line);
+      if (p) name.href = p.url;
+      q('[data-brand]').textContent = p ? p.brand.toUpperCase() : '';
+      option.textContent = p?.option ?? '';
+      option.hidden = !p?.option;
+      img.hidden = !p?.photo;
+      if (p?.photo && img.getAttribute('src') !== p.photo) img.src = p.photo;
+      img.parentElement!.classList.toggle('has-photo', Boolean(p?.photo));
+      q('[data-price]').textContent = p ? formatPrice(p.priceCents * line.qty) : '';
+      qty.closest('label')!.hidden = !p;
+      if (qty.value !== String(line.qty)) qty.value = String(line.qty);
+      if (p && p.stock > 0) qty.max = String(p.stock);
+      qty.disabled = !p || p.stock <= 0;
+      warn.textContent = !p
+        ? t.unavailable
+        : problem?.kind === 'soldOut'
+          ? t.soldOut
+          : problem?.kind === 'over'
+            ? t.overStock.replace('{n}', String(problem.available))
+            : lowered.has(line.id)
+              ? t.lowered.replaceAll('{n}', String(lowered.get(line.id)))
+              : '';
       warn.hidden = !warn.textContent;
-      qty.addEventListener('change', () => {
-        const n = Math.floor(Number(qty.value));
-        lowered.delete(line.id);
-        if (n > 0) {
-          const limited = limitQty(n, p.stock);
-          if (limited.lowered) lowered.set(line.id, limited.qty);
-          setQty(line.id, limited.qty);
-        } else removeFromCart(line.id);
-      });
-      total += p.priceCents * line.qty;
-      list.appendChild(li);
+      if (warn.hidden) qty.removeAttribute('aria-describedby');
+      else qty.setAttribute('aria-describedby', warn.id);
+      if (problem) qty.setAttribute('aria-invalid', 'true');
+      else qty.removeAttribute('aria-invalid');
+      total += p ? p.priceCents * line.qty : 0;
     }
     show(lines.length, 'loaded');
     totalEl.textContent = formatPrice(total);
 
-    const isBlocked = problems.size > 0;
+    const tooMany = tooManyPieces(lines);
+    const isBlocked = problems.size > 0 || tooMany;
     blocked.hidden = !isBlocked;
+    $('#cart-blocked-msg').textContent = problems.size > 0 ? t.blocked : t.tooMany.replace('{n}', String(MAX_ORDER_PIECES));
+    $('[data-cart-fix]').hidden = problems.size === 0;
     if (isBlocked) {
       checkoutLink.setAttribute('aria-disabled', 'true');
       checkoutLink.setAttribute('aria-describedby', 'cart-blocked-msg');
@@ -163,6 +197,14 @@ const t = bg.cart;
       checkoutLink.removeAttribute('aria-disabled');
       checkoutLink.removeAttribute('aria-describedby');
     }
+    focusAfterDraw?.focus();
+    focusAfterDraw = null;
+    // Screen readers hear what a change did; the first drawing is the page itself.
+    if (drawn && lines.length) {
+      const said = [...lowered].map(([id, n]) => `${nameOf({ id, qty: n })}: ${t.lowered.replaceAll('{n}', String(n))}`);
+      $('[data-cart-live]').textContent = [...said, `${t.total}: ${formatPrice(total)}`].join(' ');
+    }
+    drawn = true;
   };
 
   $('[data-cart-fix]').addEventListener('click', () => {
