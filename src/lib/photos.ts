@@ -260,14 +260,14 @@ export async function deleteObjects(bucket: R2Bucket, keys: string[]): Promise<v
 export const objectKeysOf = (photos: Pick<Photo, 'key' | 'format' | 'sizes'>[]) =>
   photos.flatMap((p) => p.sizes.map((s) => renditionKey(p.key, s, p.format)));
 
-// Renumbers a product's photos 0..n-1 in their current order (closes the gap a removed photo leaves).
+// Renumbers a product's photos 0..n-1 in their current order (closes the gap a removed photo leaves). The new numbers
+// are all worked out before any row changes: counting per row would read numbers this same UPDATE already changed.
 const renumber = (db: D1Database, productId: string) =>
   db
     .prepare(
-      `UPDATE product_photos SET position = (
-         SELECT COUNT(*) FROM product_photos q WHERE q.product_id = product_photos.product_id
-           AND (q.position < product_photos.position OR (q.position = product_photos.position AND q.id < product_photos.id)))
-       WHERE product_id = ?`,
+      `UPDATE product_photos SET position = n.place
+       FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY position, id) - 1 AS place FROM product_photos WHERE product_id = ?1) AS n
+       WHERE product_photos.id = n.id`,
     )
     .bind(productId);
 

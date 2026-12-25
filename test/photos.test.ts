@@ -213,6 +213,20 @@ describe('removing several photos and reordering (slice 4)', () => {
     expect(await objects()).toEqual(objectKeysOf([p0, p1, p2, p3]).sort());
   });
 
+  it('keeps the order when the photos left were stored in another order than they are shown', async () => {
+    const id = await addProduct(db, { name: 'Global G-2' });
+    const row = (photo: string, position: number) =>
+      db
+        .prepare("INSERT INTO product_photos (id, product_id, position, key, format, sizes, width, height) VALUES (?1, ?2, ?3, ?1, 'webp', '400', 320, 400)")
+        .bind(photo, id, position);
+    // Renumbering row by row gave both a and b position 1 here: a is changed first, and b then counted it as before itself.
+    await db.batch([row('ph_a', 2), row('ph_b', 1), row('ph_c', 3), row('ph_main', 0)]);
+    await removePhotoRows(db, id, ['ph_main']);
+    expect((await listPhotos(db, id)).map((p) => p.id)).toEqual(['ph_b', 'ph_a', 'ph_c']);
+    const { results } = await db.prepare('SELECT position FROM product_photos ORDER BY position').all();
+    expect(results.map((r) => r.position)).toEqual([0, 1, 2]);
+  });
+
   it('skips ids already gone or on another product, so the same request can arrive twice', async () => {
     const id = await addProduct(db, { name: 'Гюто' });
     const other = await addProduct(db, { name: 'Санто' });
