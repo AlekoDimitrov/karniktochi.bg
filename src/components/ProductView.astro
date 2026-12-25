@@ -9,6 +9,7 @@ import { mediaBase } from '../lib/media-base';
 import { jsonForScript } from '../lib/json-script';
 import { galleryPhotos } from '../lib/photos';
 import { formatPrice } from '../lib/format';
+import { careNotes } from '../lib/care';
 import { brandLine, hasChoices, optionText, specRows, splitDeliveryNote, splitSpecs, type ProductPageData } from '../lib/catalog';
 
 const { bg } = Astro.locals;
@@ -25,10 +26,11 @@ const choices = hasChoices(d);
 // Lines such as "Твърдост: 63 HRC." in the description join the table; the rest of it stays text above.
 const described = splitSpecs(d.description);
 const names = bg.product.specs;
+const care = careNotes(d).map((note) => bg.product.care[note]).filter(Boolean);
 const specs = specRows(
   {
     type: [names.type, d.type],
-    steel: [names.steel, d.steel],
+    edge: [names.edge, d.steel],
     rest: [
       [names.blade, d.bladeLengthMm ? `${d.bladeLengthMm} мм` : ''],
       [names.handle, d.handle],
@@ -161,10 +163,11 @@ const variantData = d.variants.map((v) => ({
           </dl>
         )
       }
-      {bg.product.careText && (
+      {care.length > 0 && (
         <div class="care">
           <strong>{bg.product.careTitle}</strong>
-          <span>{bg.product.careText}</span>
+          {care.map((text) => <span>{text}</span>)}
+          {bg.product.care.sharpening && <a class="link-orange" href="/zatochvane/">{bg.product.care.sharpening}</a>}
         </div>
       )}
       <div class="pdp__facts">

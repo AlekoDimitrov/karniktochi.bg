@@ -16,13 +16,23 @@ it('takes the specification lines out of a description and leaves its sentences'
   expect(splitSpecs('')).toEqual({ text: '', rows: [] });
 });
 
-it('merges them with the product fields, each fact once', () => {
-  const fields = { type: ['Вид', 'Сантоку'], steel: ['Стомана', 'VG10, 61 HRC'], rest: [['Дължина на острието', '165 мм'], ['Дръжка', 'Микарта, черна'], ['Тегло', '']] } as Parameters<typeof specRows>[0];
-  expect(specRows(fields, splitSpecs(description).rows)).toEqual([
-    ['Вид', 'Сантоку'], ['Стомана', 'VG10'], ['Твърдост', '61 HRC'], ['Острие', '69 слоя, сърцевина от VG10'], ['Дължина на острието', '165 мм'],
+const fields = (steel: string) =>
+  ({ type: ['Вид', 'Сантоку'], edge: ['Острие', steel], rest: [['Дължина на острието', '165 мм'], ['Дръжка', 'Микарта, черна'], ['Тегло', '']] }) as Parameters<typeof specRows>[0];
+
+it('merges them with the product fields, each fact once and all about the blade in one row', () => {
+  expect(specRows(fields('VG10, 61 HRC'), splitSpecs(description).rows)).toEqual([
+    ['Вид', 'Сантоку'], ['Острие', '69 слоя, сърцевина от VG10, 61 HRC'], ['Дължина на острието', '165 мм'],
     ['Дръжка', 'Микарта (ленено платно и смола), черна'], ['В комплекта', 'Дървен калъф'], ['Произход', 'Япония'],
   ]);
-  expect(specRows(fields, [])).toContainEqual(['Стомана', 'VG10, 61 HRC']);
+});
+
+it('names the steel in the blade row when the description does not', () => {
+  const edge = (steel: string, text = '') => new Map(specRows(fields(steel), splitSpecs(text).rows)).get('Острие');
+  expect(edge('CROMOVA 18, 56–58 HRC', 'Стомана: CROMOVA 18.\nТвърдост: 56–58 HRC.\nОстрие: с алвеоли.')).toBe('Стомана CROMOVA 18, с алвеоли, 56–58 HRC');
+  expect(edge('VG10, 61 HRC')).toBe('Стомана VG10, 61 HRC');
+  expect(edge('Неръждаема, с DLC покритие', 'Стомана: неръждаема, с DLC покритие.')).toBe('Неръждаема стомана, с DLC покритие');
+  expect(edge('Молибден-ванадиева', 'Острие: гъвкаво, от молибден-ванадиева неръждаема стомана.')).toBe('Гъвкаво, от молибден-ванадиева неръждаема стомана');
+  expect(edge('')).toBeUndefined();
 });
 
 it('keeps the cards of a half-empty last row the size of the others', () => {

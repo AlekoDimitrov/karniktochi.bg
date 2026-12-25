@@ -24,7 +24,7 @@ export const LOCKED = new Set(['checkout.submit']);
 const MAY_BE_EMPTY = new Set([
   'shipping.freeOver', 'reviews.rating', ...bg.reviews.items.map((_, i) => `reviews.items.${i}`),
   'home.workshopEyebrow', 'home.workshopText', 'home.workshopCaption', 'home.workshopPostmarkYear', 'home.sharpeningText',
-  'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.careText',
+  'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.care.all', 'product.care.wood', 'product.care.carbon', 'product.care.sharpening',
   'product.returns', 'product.shipsFrom', 'footer.about', 'email.questions', 'company.returnsAddress',
 ]);
 
@@ -139,6 +139,7 @@ const LABELS: Record<string, string> = {
   'reviews.title': 'Title', 'reviews.rating': 'Rating, always in view (empty = left out)', 'reviews.link': 'Link to Google',
   ...Object.fromEntries(bg.reviews.items.map((_, i) => [`reviews.items.${i}`, `Text ${i + 1} (empty = left out; all empty = no bar)`])),
   'shipping.freeOver': 'Free shipping for orders above (€). Changes the cart and new orders; write it in the legal pages yourself. Empty = no free shipping',
+  'product.care.all': 'Care: every knife', 'product.care.wood': 'Care: knives with a wooden handle', 'product.care.carbon': 'Care: carbon steel knives', 'product.care.sharpening': 'Care: link to the sharpening page',
   'product.shipsFrom': 'Delivery time after shipping',
   defaultTitle: 'Title in Google', defaultDescription: 'Description in Google', siteName: 'Name of the shop',
   'hero.eyebrow': 'Small line above the title', 'home.workshopEyebrow': 'Workshop: small line above the title', 'shop.eyebrow': 'Small line above the title',

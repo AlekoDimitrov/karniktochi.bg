@@ -1,0 +1,18 @@
+// Which care notes a knife's page shows, from its handle and steel as written in the admin. The words are in
+// bg.product.care. No Astro imports, so tests can run it.
+export type CareNote = 'all' | 'wood' | 'carbon';
+
+// Pakkawood is wood too (veneers pressed with resin); micarta and steel are not.
+const WOOD = /дърв|пакауд|хоноки|магнолия|бук(?!\p{L})|дъб(?!\p{L})|орех|ясен(?!\p{L})|абанос|палисандър|кестен|wood|walnut|oak/iu;
+// Steels that rust by their nature, whatever they are clad with.
+const CARBON_STEEL = /(?:shiro|ao)gami|(?:широ|ао)гами|(?:white|blue) (?:steel|paper|#?\d)|(?:бяла|синя) (?:стомана|хартия)/iu;
+// "Въглеродна" alone is carbon steel; "високовъглеродна неръждаема" is not.
+const CARBON_WORD = /карбон|въглерод|carbon/iu;
+const STAINLESS = /неръжд|stainless/iu;
+
+export function careNotes(product: { category: string; steel: string; handle: string }): CareNote[] {
+  if (product.category !== 'gotvarski' && product.category !== 'malki') return [];
+  const { steel, handle } = product;
+  const carbon = CARBON_STEEL.test(steel) || (CARBON_WORD.test(steel) && !STAINLESS.test(steel));
+  return ['all', ...(WOOD.test(handle) ? (['wood'] as const) : []), ...(carbon ? (['carbon'] as const) : [])];
+}

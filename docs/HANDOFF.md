@@ -20,6 +20,10 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
   admin show the supplier's last answer per item. A cancelled order can leave a stock of 2: harmless while all goods are theirs.
   New products need a row in `supplier_links` (product_id, url). The table has to be copied to production with the products at launch.
 
+- **Care notes** on product pages depend on the knife (`src/lib/care.ts`): every knife, wooden handle (also pakkawood), carbon steel. Read from the
+  Steel and Handle fields. No carbon steel knife is in the shop yet. Texts in Texts → Shop and product pages.
+- **Specs table**: no "Стомана" or "Твърдост" row; the steel, layers and hardness are in the one row "Острие" (`specRows`).
+
 ## Before that: search, menu groups, reviews bar (user's request, 2026-12-25)
 
 - **Search**: /tarsene/?q=… (`src/lib/search.ts`), the field is in the header. Cyrillic or Latin, model numbers with or without a dash. Not cached.
@@ -35,7 +39,7 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
 - Cards in a half-empty last row keep their size (`.grid` is a CSS grid).
 - The user confirmed: stock 1 per product is the real number for launch; the gamaelit.bg photo permission covers Yaxell.
 - After a deploy, new addresses can answer 404 for some minutes while the old version is still being replaced; seen on staging.
-- Open: the shop intro ("ASDLASDSAADS") and the care note in brackets, both in /admin/texts/.
+- Open: the shop intro ("ASDLASDSAADS") in /admin/texts/.
 
 ## Before that: Yaxell knives and the hover photo (user's request, 2026-12-25)
 
