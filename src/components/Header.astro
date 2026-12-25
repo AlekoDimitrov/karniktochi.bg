@@ -29,8 +29,8 @@ const here = Astro.url.pathname;
   <div class="site-header__inner">
     <a class="logo" href="/">
       <img src="/images/logo.webp" alt={`${bg.siteName} — начало`} width="150" height="150" />
-      {/* Only in the slim bar, where the logo's lettering would be too small to read; loaded when first shown. */}
-      <img class="logo__duck" src="/images/duck.webp" alt={`${bg.siteName} — начало`} width="600" height="600" loading="lazy" decoding="async" />
+      {/* In the slim bar the logo's lettering would be too small to read, so the name stands there instead. */}
+      <span class="logo__name">{bg.siteName}</span>
     </a>
     <div class="site-header__side">
       <form class="search" action="/tarsene/" role="search">
