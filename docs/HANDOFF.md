@@ -1,10 +1,28 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-25, after the launch run: texts can be edited in the admin (/admin/texts/). Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-25, after the Yaxell import. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: Global knives (user's request, 2026-12-25)
+## Latest task: Yaxell knives and the hover photo (user's request, 2026-12-25)
+
+- 100 Yaxell products on **staging**, published, stock 1 each (placeholder, as for Global). Same rules as the Global import below: price before
+  the discount, own texts, white photos. 27 have the 30-day delivery sentence. SQL as imported: ~/karniktochi-backups/yaxell-products-2026-12-25.sql.
+- Left out of the source list (108 entries): a pot, a soap dispenser, a cheese knife, three Movax Blue Breeze items, a Global knife (G-77)
+  and a double entry of the Kiritsuke YL-37234.
+- "Yaxell Ran 69 нож на готвача 25,5 см" has no model number: its page on gamaelit.bg couldn't be opened, so name, price and delivery time come
+  from the list there. The year 1932 in the company story is from gamaelit.bg only.
+- 203 photos, from gamaelit.bg; the user's permission was given for the Global photos and is taken to cover these (DECISIONS).
+- The sets have a `created_at` one hour earlier than the single knives, so the shop doesn't open with a page of sets.
+- Product cards show the second photo while the mouse is over them (`.card__second`); not on touch screens, and only where there is a second photo.
+- The longer delivery time on a card is a strip under the photo (`.card__delivery`), because Yaxell knives point the other way and the
+  old corner label would have covered the handles.
+- Removing a photo could leave two photos with the same position: fixed (`renumber` in `src/lib/photos.ts`), data repaired.
+- 45 replaced photo files of the Yaxell sets are still in the staging bucket; nothing links to them.
+- Open: real stock counts; the shop intro on /produkti/ reads "ASDLASDSAADS" and the care note on product pages is still a placeholder in brackets
+  (both in /admin/texts/).
+
+## Before that: Global knives (user's request, 2026-12-25)
 
 - 114 Global products on **staging**, published at the user's request, stock 1 each (a placeholder the user chose "for now"). Sizes, model numbers and
   the price before discount are from gamaelit.bg. 50 have "Доставка до 30 работни дни." in the summary.
@@ -19,7 +37,6 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 - Phones show two products per row (`.grid`, max-width 640 px).
 - Main photos are on white again for all 114. Coloured paper was tried twice and dropped (DECISIONS); only GZ-80, which the user liked, keeps
   its paper photo, as the second one. Scripts and finished pictures: ~/karniktochi-backups/photo-paper-tool on the user's computer.
-- Product cards show the longer delivery time on the photo (`.card__delivery`).
 - The returns page on staging now says team@karniktochi.com (was teams@).
 - Open: real stock counts.
 - For launch: copy the products from staging to production (LAUNCH step 11).

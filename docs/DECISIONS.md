@@ -204,3 +204,11 @@ result looks real; otherwise the white photo stays. The background is ours, the 
 **2026-12-25: Main product photos stay on white; coloured paper is dropped (replaces the entry above).** The user found the quality poor and
 left the choice to Claude. Many originals are small pictures enlarged to 3000 px, which a dark, detailed background shows and white
 hides. It needs sharp original photos, best taken on real paper.
+
+**2026-12-25: The Yaxell products are published on staging with stock 1 and photos from gamaelit.bg.** Made by Claude: the user's choices for
+Global (stock 1 "for now", permission for the photos, price before the discount) are taken to cover Yaxell, from the same shop.
+
+**2026-12-25: The longer delivery time on product cards is a strip under the photo.** Knives point in both directions, so no corner is always
+free.
+
+**2026-12-25: Product cards show the second photo on hover, only with a mouse.** The user's wish. Touch screens don't load the extra photo.
