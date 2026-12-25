@@ -177,3 +177,6 @@ Reason: the user's answers to the plan's decisions (2026-11-26).
 - Company details are typed once and filled into the legal pages. The user marks a legal page as final there, once nothing in [brackets] is left.
 - The order button's wording can't be edited. Reason: the law prescribes that it names the obligation to pay.
 - The legal pages are rendered per request and cached like the others. Reason: as fixed files they couldn't show a change.
+
+**2026-12-25: Finished, checked changes go to staging without asking.** The user's choice: they review on staging. Production still
+needs an explicit request each time.

@@ -33,7 +33,9 @@ See also @AGENTS.md (dev server usage and Astro docs links).
 - `node scripts/reset-db.mjs staging`: empty the staging database and apply all migrations (refuses if texts were edited there, unless `--delete-texts`). `production` is only for the user, at launch; never run it
 - Local secrets and var overrides go in `.dev.vars` (gitignored; see `.dev.vars.example`)
 
-Do not deploy unless explicitly asked.
+Deploying: finished changes that pass all checks may be deployed to **staging** without asking (the user's standing permission,
+2026-12-25), including new migrations on the staging database. Never deploy to **production** (Worker `karniktochi`, its database or
+bucket) unless the user explicitly asks for that deploy.
 
 ## Working rules
 
