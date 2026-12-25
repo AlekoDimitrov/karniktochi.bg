@@ -63,6 +63,7 @@ h1, h2, h3, p { margin: 0; }
 .btn--add { min-height: 56px; font-size: 18px; background: var(--accent); border-color: var(--ink); color: var(--ink); }
 
 /* Header */
+.top-bar { margin: 0; padding: 8px 16px; background: var(--green); color: var(--cream); font-size: 15px; font-weight: 500; line-height: 1.4; text-align: center; }
 .site-header { border-bottom: 1px solid rgba(23, 35, 31, 0.15); }
 .site-header__inner {
   max-width: var(--maxw); margin: 0 auto; padding: 12px var(--pad);

@@ -62,6 +62,12 @@ describe('site texts', () => {
     expect(await save('shop', { 'shop.intro': '' })).toEqual({ ok: true });
   });
 
+  it('let the bar above the menu be changed, or emptied to hide it', async () => {
+    expect(siteTexts(await readTexts(db)).nav.topBar).toBe('Безплатна доставка при поръчка над 120 €');
+    expect(await save('site', { 'nav.topBar': '' })).toEqual({ ok: true });
+    expect(siteTexts(await readTexts(db)).nav.topBar).toBe('');
+  });
+
   it('are not overwritten from a tab opened before another change', async () => {
     const old = await filled(group('home'), { 'hero.title': 'Старо' });
     await save('home', { 'hero.title': 'Ново' });

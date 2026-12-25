@@ -180,3 +180,6 @@ Reason: the user's answers to the plan's decisions (2026-11-26).
 
 **2026-12-25: Finished, checked changes go to staging without asking.** The user's choice: they review on staging. Production still
 needs an explicit request each time.
+
+**2026-12-25: Free shipping for orders over 120 EUR, announced in a bar above the menu.** The user's choice. It changes the 2026-10-29
+decision (the customer always pays the courier); the other texts and the order flow don't reflect it yet.

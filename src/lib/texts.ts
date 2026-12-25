@@ -22,6 +22,7 @@ export const LOCKED = new Set(['checkout.submit']);
 
 /** Texts that may be left empty; the page then shows nothing there. Buttons, titles and labels can't be. */
 const MAY_BE_EMPTY = new Set([
+  'nav.topBar',
   'home.workshopEyebrow', 'home.workshopText', 'home.workshopCaption', 'home.workshopPostmarkYear', 'home.sharpeningText',
   'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.careText',
   'product.returns', 'product.shipsFrom', 'footer.about', 'email.questions', 'company.returnsAddress',
@@ -131,6 +132,7 @@ const words = (key: string) => {
 const LABELS: Record<string, string> = {
   'company.name': 'Company name', 'company.eik': 'ЕИК', 'company.address': 'Registered address (седалище)', 'company.returnsAddress': 'Address for returned goods',
   'footer.street': 'Shop address: street', 'footer.city': 'Shop address: city', 'footer.postalCode': 'Shop address: postal code',
+  'nav.topBar': 'Bar above the menu (leave empty to hide it)',
   defaultTitle: 'Title in Google', defaultDescription: 'Description in Google', siteName: 'Name of the shop',
   'hero.eyebrow': 'Small line above the title', 'home.workshopEyebrow': 'Workshop: small line above the title', 'shop.eyebrow': 'Small line above the title',
   'home.trust.0': 'Promise 1', 'home.trust.1': 'Promise 2', 'home.trust.2': 'Promise 3',

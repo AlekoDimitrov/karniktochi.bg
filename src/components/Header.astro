@@ -4,6 +4,7 @@ interface Props { active?: 'home' | 'shop' | 'cart' }
 const { active } = Astro.props;
 ---
 <header class="site-header">
+  {bg.nav.topBar && <p class="top-bar">{bg.nav.topBar}</p>}
   <div class="site-header__inner">
     <a class="logo" href="/">
       <img src="/images/logo.webp" alt={`${bg.siteName} — начало`} width="150" height="150" />

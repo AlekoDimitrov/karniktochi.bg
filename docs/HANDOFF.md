@@ -4,7 +4,13 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: texts in the admin (user's request, 2026-12-25)
+## Latest task: bar above the menu (user's request, 2026-12-25)
+
+- "Безплатна доставка при поръчка над 120 €" on every shop page; editable in Texts → Menu, footer and contacts, empty hides it.
+- Open, asked the user: the cart/checkout note, the terms (section 6), /dostavka/, and the order emails still say the customer always pays
+  the courier (DECISIONS 2026-10-29), and the admin doesn't mark orders whose shipping the shop pays. Must agree before launch.
+
+## Before that: texts in the admin (user's request, 2026-12-25)
 
 - /admin/texts/: company details, the four legal pages (one plain text box each), home, menu/footer/contacts, shop, cart/checkout, the
   customer's email. Changes are in D1 (`texts`, migration 0004); the files hold the originals. Tried locally on desktop and at 390 px.
