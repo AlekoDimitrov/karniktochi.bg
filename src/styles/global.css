@@ -168,10 +168,14 @@ h1, h2, h3, p { margin: 0; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card__second { transition: opacity 0.2s ease; }
 }
-/* A longer delivery time, on the photo's free corner (the knives lie from top left to bottom right). */
+/* A longer delivery time: a strip along the bottom of the photo. The photos end above it, so it never covers a knife. */
+.card__photo { --strip: 0px; }
+.card__photo.has-delivery { --strip: 32px; }
+.card__photo img { height: calc(100% - var(--strip)); }
 .card__delivery {
-  position: absolute; left: 10px; bottom: 10px; z-index: 2; max-width: 128px; padding: 6px 10px; border-radius: 8px;
-  background: var(--orange); color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.25; text-align: left;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: var(--strip); padding: 0 6px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--orange); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.15;
 }
 .sold-out { color: var(--muted); font-weight: 500; }
 
@@ -366,7 +370,8 @@ h1, h2, h3, p { margin: 0; }
   .card { flex: 0 0 calc(50% - 6px); gap: 10px; }
   .card__name { font-size: 15px; line-height: 1.35; }
   .card__price { font-size: 15px; }
-  .card__delivery { left: 6px; bottom: 6px; max-width: 104px; padding: 3px 6px; border-radius: 6px; font-size: 10.5px; }
+  .card__photo.has-delivery { --strip: 34px; }
+  .card__delivery { font-size: 12px; }
   .ribbon { top: 8px; left: 8px; font-size: 10px; padding: 3px 8px; }
 }
 
