@@ -194,3 +194,6 @@ brand line is hidden for such names, so the brand shows once.
 
 **2026-12-25: The Global products use the photos from gamaelit.bg.** The user states that they have permission to use them. They are
 cropped, turned and cleaned for a consistent look, not to hide where they come from; logos on the knives stay.
+
+**2026-12-25: A longer delivery time is written in the product's summary, not in its own field.** The product page finds "Доставка до N
+работни дни" there and shows it in a highlighted box. No new column or admin field for something 50 products already have in their text.

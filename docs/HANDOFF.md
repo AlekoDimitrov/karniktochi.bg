@@ -6,15 +6,21 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 
 ## Latest task: Global knives (user's request, 2026-12-25)
 
-- 114 Global products on **staging**, published at the user's request, stock 0 (shown as "Изчерпан"). Sizes, model numbers and
+- 114 Global products on **staging**, published at the user's request, stock 1 each (a placeholder the user chose "for now"). Sizes, model numbers and
   the price before discount are from gamaelit.bg. 50 have "Доставка до 30 работни дни." in the summary.
 - Names start with the brand; "нож" only in "нож за/на …"; "алвеоли". Descriptions: series, specifications, company story; never what the
   knife does (user's wish). A name that starts with the brand isn't preceded by it again (`brandLine` in `src/lib/catalog.ts`).
 - Photos: 168 on staging (a main photo for all 114, extras for some), from the product pages on gamaelit.bg. The user confirmed on
   2026-12-25 that they have permission; no written confirmation has been seen (the user was advised to keep one). Main photos were brought to one style (white, same
   angle, 4:5); extras only where the photo shows that exact knife. The files are in the staging bucket only.
-- Open: stock counts. /dostavka/ says "Изпращаме до 3 работни дни", which the 30-day products contradict. gamaelit.bg calls the GF-32 a meat
-  knife, the manufacturer a chef's knife.
+- GF-32 is a small chef's knife (the user), renamed to "малък нож на готвача"; its address changed with it.
+- "Доставка до N работни дни" in a summary is shown in an orange box above the buy button (`splitDeliveryNote`); /dostavka/ has a section
+  about it, in the file and in the text saved on staging (backup in ~/karniktochi-backups).
+- Phones show two products per row (`.grid`, max-width 640 px).
+- Open: main photos on coloured paper, like knifewear.com and sharpedgeshop.com. Two samples on staging: G-2 (red paper) and SAI-01 (yellow
+  panel on dark green); the white photo is kept as the second one. The user chooses a style before the rest are made. The originals with a
+  baked-in shadow (e.g. GF-32) need extra work to cut out.
+- Open: real stock counts; the returns page on staging says teams@karniktochi.com, everywhere else team@.
 - For launch: copy the products from staging to production (LAUNCH step 11).
 
 ## Before that: free shipping above 120 € (user's request, 2026-12-25)
