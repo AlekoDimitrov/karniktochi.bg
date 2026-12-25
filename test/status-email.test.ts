@@ -14,33 +14,26 @@ afterEach(() => {
   return dispose();
 });
 
-it('sends nothing on any status change or note', async () => {
-  const newOrder = () =>
-    insertOrder(
-      db,
-      {
-        customerName: 'Иван', phone: '+359888123456', email: 'ivan@example.test', city: 'София', deliveryMethod: 'office',
-        deliveryDetails: 'Еконт', customerNote: '', paymentMethod: 'cod',
-        items: [{ variantId: 'v', productId: 'v', name: 'Нож', optionLabel: '', unitPriceCents: 100, quantity: 1 }],
-      },
-      { v: 50 },
-    );
-  // One order per starting status, so every pair of statuses is tried and the orders can run side by side.
-  const orders = await Promise.all(ORDER_STATUSES.map(async (from) => ({ from, id: (await newOrder()).id })));
+it.each(ORDER_STATUSES)('sends nothing when an order leaves the status %s for any other, or gets a note', async (from) => {
+  const { id } = await insertOrder(
+    db,
+    {
+      customerName: 'Иван', phone: '+359888123456', email: 'ivan@example.test', city: 'София', deliveryMethod: 'office',
+      deliveryDetails: 'Еконт', customerNote: '', paymentMethod: 'cod',
+      items: [{ variantId: 'v', productId: 'v', name: 'Нож', optionLabel: '', unitPriceCents: 100, quantity: 1 }],
+    },
+    { v: 5 },
+  );
   // Emails go out through fetch (src/lib/email.ts).
   const fetchSpy = vi.fn(async () => new Response('{}'));
   vi.stubGlobal('fetch', fetchSpy);
-  await Promise.all(
-    orders.map(async ({ from, id }) => {
-      let now: OrderStatus = 'new';
-      for (const to of ORDER_STATUSES) {
-        await changeStatus(db, id, now, from);
-        await changeStatus(db, id, from, to);
-        now = to;
-      }
-      await setInternalNote(db, id, 'Обадих се');
-    }),
-  );
+  let now: OrderStatus = 'new';
+  for (const to of ORDER_STATUSES) {
+    await changeStatus(db, id, now, from);
+    await changeStatus(db, id, from, to);
+    now = to;
+  }
+  await setInternalNote(db, id, 'Обадих се');
   expect(fetchSpy).not.toHaveBeenCalled();
 });
 
