@@ -155,3 +155,18 @@ Reason: the user's answers to the plan's decisions (2026-11-26).
 - Production is the top level of `wrangler.jsonc`, with the karniktochi.com domain in it. The runbook makes the first production
   deploy still hidden (no LAUNCH=1), so products can be entered in the real admin before the shop is public.
 - `scripts/reset-db.mjs production` works only for a person typing in a terminal, after a backup. Reason: it deletes everything.
+
+**2026-12-25: Choices made alone while fixing the three reviews' findings.** Each can be changed.
+- At most 20 pieces in one order, all products together (`MAX_ORDER_PIECES`), and at most 5 order attempts a minute per visitor
+  address (`ORDER_LIMIT`). Reason: before, one fake request could reserve the whole shop's stock. If the limit itself fails, orders go through.
+- No captcha yet. Reason: it needs a Turnstile key from the dashboard (LAUNCH.md step 7).
+- One customer address gets at most 3 order emails in 24 hours; further orders are saved and the shop is told, only the customer's
+  copy is left out. Names that aren't plainly names and delivery details with web addresses are left out of the customer's email.
+  Reason: otherwise strangers could send adverts from our address.
+- A checkout carries a random key. The same checkout sent again returns the order already placed, with a note if something was
+  changed in between. Reason: a lost answer must never mean two orders.
+- If a price changed while the checkout was open, the order is refused and the new total shown. Reason: the customer agreed to the other one.
+- Quick edit writes only the field that was changed, and refuses if it changed elsewhere meanwhile. The same for the internal note.
+- The site can be shown in a frame only by itself. Reason: another site could trick a signed-in admin into clicking.
+- `public/_headers` stays after launch; only its X-Robots-Tag line goes.
+- The "Виж услугата заточване" button on the home page is removed. Reason: it led to its own section; it can return when there is a page for it.

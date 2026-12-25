@@ -1,35 +1,87 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-25, autonomous launch run, work items 1–6 done.
-**Next step:** work item 7 (three reviews; fix every confirmed finding with a test that fails first), then 8 (staging).
-Older detail: docs/HISTORY.md.
+Rewritten at the end of every task. Last updated: 2026-12-25, autonomous launch run finished: work items 1–8 done, except the
+staging admin checks, which need the user's login. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
-## Autonomous launch run (user's brief of 2026-12-24)
+**Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-Goal: products-in-d1 is launch-ready: built, tested and verified on staging, with only the user's own steps left.
+## State
 
-| # | Work item | State |
-|---|---|---|
-| 1 | Slice 4 stop 1: admin photos click-through | done 2026-12-24 |
-| 2 | Slice 4 items 1 (zoom) and 4 ("order accepted", "To call") with click-throughs | done 2026-12-25 |
-| 3 | Open code points: site address, Organization data, sitemap, README, cart first-load failure, known bugs | done |
-| 4 | Legal pages as drafts, footer links | done |
-| 5 | docs/content-proposals.md | done |
-| 6 | Production config, reset script (never run), docs/LAUNCH.md | done |
-| 7 | Reviews by separate subagents: (a) security, (b) checkout and admin correctness, (c) accessibility and 390 px. Fix every confirmed finding, each with a test that fails before the fix; the rest, with reasons, goes here | in progress |
-| 8 | Staging: deploy to staging only, reset its database, rerun the whole staging checklist (headers, cache MISS→HIT and purge, Access redirects, photo upload/zoom/removal and R2 files, a test order to orders@ and team@ only, "To call", wrangler tail CPU, robots.txt, favicon), then archive all test data | open |
+- Branch `products-in-d1`, pushed. Not merged into main.
+- https://staging.karniktochi.com runs this branch (deployed 2026-12-25), with an emptied database: one cancelled test order,
+  the 6 demo products archived, no photos. So the shop there is empty until a product is published.
+- Checks: `astro check` 0 errors, 419 tests pass, build and `check:admin-paths` pass.
+- CPU, local, 1,000 sizes: every customer page 3–8 ms, placing an order 9.5 ms. On staging single first requests took up to 16 ms
+  (Workers Paid is on; most page views come from the cache and use none).
 
-Rules of the run:
-- No questions: take the option safest for customers and data, record it in DECISIONS, go on.
-- Allowed: anything local; commits; pushing products-in-d1; staging deploys; the staging database and bucket; wrangler tail;
-  read-only Cloudflare checks.
-- Forbidden: deploying the production Worker `karniktochi`; touching the production database or a production bucket; merging
-  into or pushing main; deleting any Cloudflare resource; dashboard, DNS, Access, Email Routing or billing changes; creating,
-  reading or printing secrets; email to anyone but orders@ and team@karniktochi.com; load tests or anything near the $10
-  limit; weakening, skipping or deleting a test to make it pass.
-- Before each commit: `npx astro check`, `npm test`, `npm run build`, `npm run check:admin-paths` (they run side by side in about 25 s with
-  `npx vitest run --maxWorkers=5`). Browser check on desktop and 390 px. Each new safety check is shown once to fail. Customer
-  pages under 10 ms CPU locally. No layout shift.
-- Commit after each small step, push and rewrite this file after each work item.
-- Final report for a non-programmer: what was done, staging address, results; NEEDS ME, numbered; a click list of at most 10 items
-  with a real phone; every review finding and what happened to it; every decision made alone.
+## Needs me
+
+1. Real products, prices and photos.
+2. Choose the texts in docs/content-proposals.md.
+3. A lawyer's review of the four legal pages, and the company details. Ask also about: the online "withdraw from the contract"
+   function (Directive (EU) 2023/2673, required since June 2026; the site has none), who pays the delivery cost of a returned order,
+   and VAT registration.
+4. The accountant's answer on receipts for cash on delivery.
+5. The dashboard steps in docs/LAUNCH.md, part A (photo bucket, admin login, email key, DNS, and the recommended Turnstile check against
+   fake orders).
+6. The click list below, on staging.
+7. The launch itself: LAUNCH.md parts B and C.
+
+## Click list for staging (with a real phone where it says so)
+
+1. Log in at https://staging.karniktochi.com/admin/products/ and publish "ДЕМО продукт 1". It should show in the shop at once.
+2. Add three photos to it from the phone, one of them large (over 2,100 px).
+3. Drag the photos into another order on the phone; reload; the order stays.
+4. On the phone, open the product, tap the photo, swipe, pinch and double-tap; Back closes the photo.
+5. Order it with the email orders@karniktochi.com. The thank-you page shows the number.
+6. Both emails arrive (orders@ and team@).
+7. In /admin/ the order is under "To call"; set it to "Called" and write a note.
+8. Set the order to "Cancelled"; the stock goes back up.
+9. Remove one photo; it disappears from the shop.
+10. Archive the product again.
+
+## Not verified
+
+- Anything in the staging admin after this deploy, including emptying the cache after a save and removing photo files from storage: it needs
+  the user's login (items 1, 7–10 above). The same code was clicked through locally.
+- Real phones and real screen readers. That the two test-order emails arrived: no send error was logged, but the mailbox wasn't seen.
+- The cart's in-place redraw, the admin's double-submit and unsaved-typing guard, and the photo view fixes were checked in the
+  browser or by reading, but have no automated test (the project has no browser tests).
+
+## Review findings (three separate reviewers, 2026-12-25) and what happened
+
+Security:
+- One request could reserve all stock, no limit on orders: **reduced** (20 pieces an order, 5 attempts a minute per address). Someone determined
+  can still place fake orders; Turnstile is the real answer (LAUNCH.md step 7).
+- Order emails could be used to spam strangers: **fixed** (3 a day per address, no links or adverts from the form).
+- A strange name or address could stop the shop's own email: **fixed** (strict address check; the shop's email is retried without them).
+- Admin could be shown inside another site: **fixed** by headers. The cookie setting "SameSite: Lax" is the user's (LAUNCH.md step 4).
+- No size limit on the order request; missing protective headers; email errors could log addresses: **fixed**.
+- Staging's checkout is public and sends real email: **not changed**; the same limits apply now. Access on all of staging would be a dashboard step.
+- HSTS: **later**, LAUNCH.md part D.
+
+Checkout and admin:
+- A lost answer led to a second order: **fixed**. Order at a price the customer didn't see, or with items from another tab: **fixed**.
+- Names over about 48 letters couldn't be created or searched: **fixed**.
+- A stale tab put back an old price or erased a note: **fixed**. Typing in other rows lost on save: **warned about**.
+- Quantity silently cut to 99: **fixed** (clear limit of 20). Adding to the cart could lower the quantity and say "added": **fixed**.
+- Double submits; SKUs couldn't be swapped; two split-second admin races; a photo removed and added again could break: **fixed**.
+- Photo view: a photo that failed to load stayed blank; dead Back step after a reload: **fixed**.
+- An order placed between the backup and the typed confirmation of the production reset isn't in the backup: **won't fix**, the reset is
+  only for before the launch.
+
+Accessibility and phone:
+- Cart lost the keyboard focus and swallowed a tap; footer focus invisible: **fixed**.
+- Cart controls without product names, messages not announced, checkout errors not tied to fields, focus lost after a failed send, faint field
+  borders: **fixed**.
+- Faint current-page mark, contradictory pause button, silent price and "added" changes, dead "Виж услугата заточване" button (removed), long
+  words with doubled text size, small footer and cart links: **fixed**.
+
+All decisions made alone: docs/DECISIONS.md, the two entries of 2026-12-25.
+
+## Good to know
+
+- While testing, two requests with made-up data and a made-up key reached Resend from this computer and were refused (401). The test was fixed.
+- Three photo files of an earlier test (`products/demo-1/9e31149e91ecaaae-*`) are still in the staging bucket. Nothing links to them.
+- Local wrangler and `astro dev` also apply the order limit: the 6th order in a minute gets 429. For `scripts/profile.mjs storefront` raise it in
+  the built `dist/server/wrangler.json` and give `pv-0750` enough stock.
