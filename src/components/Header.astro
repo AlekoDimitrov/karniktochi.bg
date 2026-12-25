@@ -1,13 +1,12 @@
 ---
+import ReviewsBar from './ReviewsBar.astro';
+
 const { bg } = Astro.locals;
 interface Props { active?: 'home' | 'shop' | 'cart' }
 const { active } = Astro.props;
-// A bar that names the free shipping amount has nothing to say while free shipping is off.
-const { freeOver } = bg.shipping;
-const topBar = !freeOver && bg.nav.topBar.includes('{amount}') ? '' : bg.nav.topBar.replaceAll('{amount}', freeOver);
 ---
 <header class="site-header">
-  {topBar && <p class="top-bar">{topBar}</p>}
+  <ReviewsBar />
   <div class="site-header__inner">
     <a class="logo" href="/">
       <img src="/images/logo.webp" alt={`${bg.siteName} — начало`} width="150" height="150" />

@@ -63,7 +63,23 @@ h1, h2, h3, p { margin: 0; }
 .btn--add { min-height: 56px; font-size: 18px; background: var(--accent); border-color: var(--ink); color: var(--ink); }
 
 /* Header */
-.top-bar { margin: 0; padding: 8px 16px; background: var(--green); color: var(--cream); font-size: 15px; font-weight: 500; line-height: 1.4; text-align: center; }
+.reviews { display: flex; align-items: center; gap: 16px; padding: 0 8px 0 16px; background: var(--green); color: var(--cream); font-size: 15px; line-height: 1.4; }
+.reviews__title { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accent); }
+.reviews__window { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.reviews__track { display: flex; width: max-content; animation: reviews 45s linear infinite; }
+.reviews ul { flex: 0 0 auto; list-style: none; display: flex; margin: 0; padding: 0; }
+.reviews li { white-space: nowrap; padding-right: 48px; }
+.reviews__window:hover .reviews__track, .reviews[data-paused] .reviews__track { animation-play-state: paused; }
+.reviews__pause { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.reviews .icon-play, .reviews[data-paused] .icon-pause { display: none; }
+.reviews[data-paused] .icon-play { display: block; }
+@keyframes reviews { to { transform: translateX(-50%); } }
+/* Less motion: the texts stand still and can be scrolled sideways. */
+@media (prefers-reduced-motion: reduce) {
+  .reviews__window { overflow-x: auto; }
+  .reviews__track { animation: none; }
+  .reviews__copy, .reviews .reviews__pause { display: none; }
+}
 .site-header { border-bottom: 1px solid rgba(23, 35, 31, 0.15); }
 .site-header__inner {
   max-width: var(--maxw); margin: 0 auto; padding: 12px var(--pad);

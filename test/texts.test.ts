@@ -62,10 +62,9 @@ describe('site texts', () => {
     expect(await save('shop', { 'shop.intro': '' })).toEqual({ ok: true });
   });
 
-  it('let the bar above the menu be changed, or emptied to hide it', async () => {
-    expect(siteTexts(await readTexts(db)).nav.topBar).toBe('Безплатна доставка при поръчка над {amount} €');
-    expect(await save('site', { 'nav.topBar': '' })).toEqual({ ok: true });
-    expect(siteTexts(await readTexts(db)).nav.topBar).toBe('');
+  it('let each text of the reviews bar be changed or left out', async () => {
+    expect(await save('site', { 'reviews.items.0': '★ 4,9 от 5', 'reviews.items.1': '' })).toEqual({ ok: true });
+    expect(siteTexts(await readTexts(db)).reviews.items.slice(0, 2)).toEqual(['★ 4,9 от 5', '']);
   });
 
   it('are not overwritten from a tab opened before another change', async () => {
@@ -96,10 +95,11 @@ describe('legal pages', () => {
     expect(unfilled(group('company'), saved)).toBe(0);
   });
 
-  it('name the free shipping amount set in the admin', async () => {
-    expect(JSON.stringify(legalPage(await readTexts(db), 'delivery'))).toContain('При поръчка над 120 € доставката е безплатна');
+  it('promise no free shipping by default, and can name the amount set in the admin', async () => {
+    for (const id of legalIds) expect(JSON.stringify(legalPage(await readTexts(db), id))).not.toMatch(/безплатна/i);
     expect(await save('site', { 'shipping.freeOver': '150' })).toEqual({ ok: true });
-    for (const id of ['terms', 'delivery'] as const) expect(JSON.stringify(legalPage(await readTexts(db), id))).toContain('При поръчка над 150 € доставката е безплатна');
+    const saved = new Map([...(await readTexts(db)), ['legal.delivery', 'Над {безплатна доставка над} € доставката е безплатна.']]);
+    expect(JSON.stringify(legalPage(saved, 'delivery'))).toContain('Над 150 € доставката е безплатна.');
     for (const bad of ['120 €', '99.90', '0', '-5']) expect(await save('site', { 'shipping.freeOver': bad })).toMatchObject({ ok: false });
     expect(await save('site', { 'shipping.freeOver': '' })).toEqual({ ok: true });
   });

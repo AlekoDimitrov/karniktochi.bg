@@ -6,16 +6,32 @@ export const bg = {
   defaultTitle: "Карник Точи — японски ножове и заточване в София от 1939 г.",
   defaultDescription:
     "Японски кухненски ножове от третото поколение на семейна работилница за заточване в София. Доставка в цяла България.",
-  // Orders above this many euro ship free (src/lib/shipping.ts); {amount} in topBar is this number.
+  // Orders above this many euro ship free (src/lib/shipping.ts). Empty: no free shipping (the owner's choice, 2026-12-25).
   shipping: {
-    freeOver: "120",
+    freeOver: "",
   },
   nav: {
-    topBar: "Безплатна доставка при поръчка над {amount} €",
     knives: "Ножове",
     sharpening: "Заточване",
     about: "За нас",
     cart: "Количка",
+  },
+  // The bar moving above the menu. A summary, in our words, of the Google reviews as read on 2026-12-25 (4.8 of 5 from
+  // 52 reviews); not quotes. Keep it true to them when changing it.
+  reviews: {
+    title: "Клиентите за Карник Точи",
+    items: [
+      "★ 4,8 от 5 в Google от 52 отзива",
+      "Бързо и качествено заточване",
+      "Любезно и лично отношение",
+      "Професионална работа с внимание към детайла",
+      "Майстор от старата школа",
+      "Справя се и с нестандартни инструменти",
+      "Препоръчват ни на близки и приятели",
+    ],
+    link: "Отзивите в Google",
+    pause: "Спри движението",
+    play: "Пусни движението",
   },
   categories: {
     gotvarski: "Готварски ножове",

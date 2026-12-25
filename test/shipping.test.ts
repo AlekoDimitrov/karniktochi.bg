@@ -29,6 +29,7 @@ describe('a placed order', () => {
         { optionValue: '240', sku: null, priceCents: 12001, stock: 10 },
       ]),
     );
+    await db.prepare("INSERT INTO texts (key, value) VALUES ('shipping.freeOver', '120')").run();
     // No RESEND_API_KEY: nothing is sent.
     Object.assign(h.env, { DB: db, ENABLE_BANK_TRANSFER: 'false', EMAIL_FROM: 'a@example.test', SHOP_NOTIFY_EMAIL: '', RESEND_API_KEY: '', ORDER_LIMIT: { limit: async () => ({ success: true }) } });
     waiting = [];
@@ -56,9 +57,14 @@ describe('a placed order', () => {
     expect(ownerEmail(free).text).toContain('куриера плаща магазинът');
   });
 
+  it('never ships free by default: the owner switched it off', async () => {
+    await db.prepare("DELETE FROM texts WHERE key = 'shipping.freeOver'").run();
+    expect((await place(ids[1], 12001)).freeShipping).toBe(false);
+  });
+
   it('keeps what it was promised when the amount changes later', async () => {
     const before = await place(ids[1], 12001);
-    await db.prepare("INSERT INTO texts (key, value) VALUES ('shipping.freeOver', '200')").run();
+    await db.prepare("UPDATE texts SET value = '200' WHERE key = 'shipping.freeOver'").run();
     expect((await place(ids[1], 12001)).freeShipping).toBe(false);
     expect((await getOrderByPublicId(db, before.publicId))!.freeShipping).toBe(true);
   });

@@ -1,0 +1,45 @@
+---
+// What customers say, moving from right to left above the menu. The texts are a summary of the Google reviews
+// (src/i18n/bg.ts, `reviews`). The list is there twice so the movement has no gap; the copy is hidden from screen
+// readers. It stops under the mouse, with the button, and for people who ask for less motion.
+import { googleReviews } from '../config/site';
+
+const { bg } = Astro.locals;
+const t = bg.reviews;
+const items = t.items.filter(Boolean);
+---
+{items.length > 0 && (
+  <section class="reviews on-dark" aria-label={t.title} data-reviews>
+    <a class="reviews__title" href={googleReviews} target="_blank" rel="noopener" title={t.link}>{t.title}<span class="visually-hidden">: {t.link}</span></a>
+    <div class="reviews__window">
+      <div class="reviews__track">
+        <ul>{items.map((text) => <li>{text}</li>)}</ul>
+        <ul class="reviews__copy" aria-hidden="true">{items.map((text) => <li>{text}</li>)}</ul>
+      </div>
+    </div>
+    <button type="button" class="reviews__pause" aria-label={t.pause} data-label-pause={t.pause} data-label-play={t.play}>
+      <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+      <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>
+    </button>
+  </section>
+)}
+
+<script>
+  // The choice holds for the visit, so the bar doesn't start again on every page.
+  const bar = document.querySelector<HTMLElement>('[data-reviews]');
+  const button = bar?.querySelector<HTMLButtonElement>('.reviews__pause');
+  const KEY = 'reviews-paused';
+  const read = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
+  const show = (paused: boolean) => {
+    bar!.toggleAttribute('data-paused', paused);
+    button!.setAttribute('aria-label', (paused ? button!.dataset.labelPlay : button!.dataset.labelPause)!);
+  };
+  if (bar && button) {
+    show(read());
+    button.addEventListener('click', () => {
+      const paused = !bar.hasAttribute('data-paused');
+      show(paused);
+      try { sessionStorage.setItem(KEY, paused ? '1' : '0'); } catch { /* private mode: only this page */ }
+    });
+  }
+</script>
