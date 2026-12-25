@@ -191,3 +191,6 @@ the photos on the source site belong to someone else.
 
 **2026-12-25: Product names start with the brand ("Global G-2 нож на готвача 20 см").** The user's choice, for search engines. The separate
 brand line is hidden for such names, so the brand shows once.
+
+**2026-12-25: The Global products use the photos from gamaelit.bg.** The user states that they have permission to use them. They are
+cropped, turned and cleaned for a consistent look, not to hide where they come from; logos on the knives stay.

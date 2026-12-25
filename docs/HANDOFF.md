@@ -6,12 +6,13 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 
 ## Latest task: Global knives (user's request, 2026-12-25)
 
-- 114 Global products on **staging**, published at the user's request, stock 0 (shown as "Изчерпан"), no photos. Sizes, model numbers and
+- 114 Global products on **staging**, published at the user's request, stock 0 (shown as "Изчерпан"). Sizes, model numbers and
   the price before discount are from gamaelit.bg. 50 have "Доставка до 30 работни дни." in the summary.
 - Names start with the brand; "нож" only in "нож за/на …"; "алвеоли". Descriptions: series, specifications, company story; never what the
   knife does (user's wish). A name that starts with the brand isn't preceded by it again (`brandLine` in `src/lib/catalog.ts`).
-- Photos: Global's images are licensed to retailers with an agreement only, and no freely licensed ones were found. Waiting for the user to
-  get permission from the supplier. Altering another shop's photos to hide the source was refused.
+- Photos: 168 on staging (a main photo for all 114, extras for some), from the product pages on gamaelit.bg. The user confirmed on
+  2026-12-25 that they have permission; the written confirmation is with the user. Main photos were brought to one style (white, same
+  angle, 4:5); extras only where the photo shows that exact knife. The files are in the staging bucket only.
 - Open: stock counts. /dostavka/ says "Изпращаме до 3 работни дни", which the 30-day products contradict. gamaelit.bg calls the GF-32 a meat
   knife, the manufacturer a chef's knife.
 - For launch: copy the products from staging to production (LAUNCH step 11).
