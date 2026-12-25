@@ -123,6 +123,10 @@ html { scroll-padding-top: 80px; }
 .is-stuck .nav { flex: 0 0 auto; flex-wrap: nowrap; }
 .is-stuck .nav a, .is-stuck .menu summary { white-space: nowrap; }
 .is-stuck .menu__panel { --side: max(var(--pad), calc((100% - var(--maxw)) / 2 + var(--pad))); left: var(--side); right: var(--side); top: 100%; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
+/* Tablets: the search field would cover the name. */
+@media (max-width: 1040px) {
+  .is-stuck .search { display: none; }
+}
 
 /* Hero */
 .hero { background: var(--green); color: var(--cream); }

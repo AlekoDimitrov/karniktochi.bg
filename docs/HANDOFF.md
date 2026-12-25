@@ -20,7 +20,7 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
   admin show the supplier's last answer per item. A cancelled order can leave a stock of 2: harmless while all goods are theirs.
   New products need a row in `supplier_links` (product_id, url). The table has to be copied to production with the products at launch.
 
-- **Sticky menu**: past the header, `.is-stuck` turns it into a slim fixed bar (script in `Header.astro`); on phones without the search field.
+- **Sticky menu**: past the header, `.is-stuck` turns it into a slim fixed bar (script in `Header.astro`) with the shop's name instead of the logo; up to 1040 px without the search field, on phones also without the name.
 - **Care notes** on product pages depend on the knife (`src/lib/care.ts`): every knife, dishwasher, wooden handle (also pakkawood), carbon steel. Read from the
   Steel and Handle fields. No carbon steel knife is in the shop yet. Texts in Texts → Shop and product pages.
 - **Specs table**: "Стомана", "Твърдост" and "Острие" are separate rows. One merged row was tried on 2026-12-25 and the user preferred them apart.

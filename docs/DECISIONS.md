@@ -263,3 +263,6 @@ repeated each other. Putting the hardness there too was my reading of it.
 
 **2026-12-25: Care texts: no dishwasher for wooden handles and carbon steel; other knives only so that nothing touches them.** The user's rules. The
 text says "if you wash it in a dishwasher", not that it is recommended. No advice on blocks or magnets.
+
+**2026-12-25: The slim menu bar shows the name "Карник Точи" in the heading font, not the logo.** The round logo was too small to read there and the
+user didn't like the duck alone. Phones have no room for the name, so it is left out there.
