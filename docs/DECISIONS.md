@@ -271,3 +271,6 @@ user didn't like the duck alone. Phones have no room for the name, so it is left
 месо". They stay in the group "За месо", their page addresses are unchanged, and the quiz no longer suggests them for meat.
 
 **2026-12-25: The workshop postcard on the home page doesn't move on hover or tap.** The user's wish.
+
+**2026-12-25: Staging is deployed only with `scripts/deploy-staging.sh`.** A bare `wrangler deploy` after an ordinary build published to production by
+mistake that day.
