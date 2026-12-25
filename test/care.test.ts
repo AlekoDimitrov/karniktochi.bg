@@ -6,18 +6,18 @@ const notes = (steel: string, handle: string, category = 'gotvarski') => careNot
 
 it('warns about the dishwasher for wooden handles only', () => {
   for (const wood of ['Дърво хоноки', 'Пакауд, черна', 'Черен бук', 'Орех']) expect(notes('VG10', wood), wood).toEqual(['all', 'wood']);
-  for (const other of ['Микарта, черна', 'Неръждаема стомана', '']) expect(notes('VG10', other), other).toEqual(['all']);
+  for (const other of ['Микарта, черна', 'Неръждаема стомана', '']) expect(notes('VG10', other), other).toEqual(['all', 'dishwasher']);
 });
 
 it('explains rust and patina for carbon steel only', () => {
   for (const carbon of ['Карбонова', 'Въглеродна стомана, 62 HRC', 'Aogami Super', 'Shirogami #2, облечена с неръждаема стомана', 'Синя стомана', 'White #2'])
     expect(notes(carbon, 'Микарта'), carbon).toEqual(['all', 'carbon']);
   for (const stainless of ['CROMOVA 18, 56–58 HRC', 'VG10, 61 HRC', 'SG2, 63 HRC', 'Movax, 58 HRC', 'Високовъглеродна неръждаема', 'Молибден-ванадиева', ''])
-    expect(notes(stainless, 'Микарта'), stainless).toEqual(['all']);
+    expect(notes(stainless, 'Микарта'), stainless).toEqual(['all', 'dishwasher']);
   expect(notes('Карбонова', 'Магнолия')).toEqual(['all', 'wood', 'carbon']);
 });
 
 it('has words for each note, and none for stones', () => {
-  for (const n of ['all', 'wood', 'carbon'] as const) expect(bg.product.care[n]).not.toMatch(/\[|^$/);
+  for (const n of ['all', 'dishwasher', 'wood', 'carbon'] as const) expect(bg.product.care[n]).not.toMatch(/\[|^$/);
   expect(notes('', 'Дърво', 'kamani')).toEqual([]);
 });

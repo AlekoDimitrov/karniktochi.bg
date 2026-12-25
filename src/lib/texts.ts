@@ -24,7 +24,7 @@ export const LOCKED = new Set(['checkout.submit']);
 const MAY_BE_EMPTY = new Set([
   'shipping.freeOver', 'reviews.rating', ...bg.reviews.items.map((_, i) => `reviews.items.${i}`),
   'home.workshopEyebrow', 'home.workshopText', 'home.workshopCaption', 'home.workshopPostmarkYear', 'home.sharpeningText',
-  'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.care.all', 'product.care.wood', 'product.care.carbon', 'product.care.sharpening',
+  'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.care.all', 'product.care.dishwasher', 'product.care.wood', 'product.care.carbon', 'product.care.sharpening',
   'product.returns', 'footer.about', 'email.questions', 'company.returnsAddress',
 ]);
 
@@ -139,7 +139,7 @@ const LABELS: Record<string, string> = {
   'reviews.title': 'Title', 'reviews.rating': 'Rating, always in view (empty = left out)', 'reviews.link': 'Link to Google',
   ...Object.fromEntries(bg.reviews.items.map((_, i) => [`reviews.items.${i}`, `Text ${i + 1} (empty = left out; all empty = no bar)`])),
   'shipping.freeOver': 'Free shipping for orders above (€). Changes the cart and new orders; write it in the legal pages yourself. Empty = no free shipping',
-  'product.care.all': 'Care: every knife', 'product.care.wood': 'Care: knives with a wooden handle', 'product.care.carbon': 'Care: carbon steel knives', 'product.care.sharpening': 'Care: link to the sharpening page',
+  'product.care.all': 'Care: every knife', 'product.care.dishwasher': 'Care: dishwasher (not shown for wood and carbon steel)', 'product.care.wood': 'Care: knives with a wooden handle', 'product.care.carbon': 'Care: carbon steel knives', 'product.care.sharpening': 'Care: link to the sharpening page',
   defaultTitle: 'Title in Google', defaultDescription: 'Description in Google', siteName: 'Name of the shop',
   'hero.eyebrow': 'Small line above the title', 'home.workshopEyebrow': 'Workshop: small line above the title', 'shop.eyebrow': 'Small line above the title',
   'home.trust.0': 'Promise 1', 'home.trust.1': 'Promise 2', 'home.trust.2': 'Promise 3',
