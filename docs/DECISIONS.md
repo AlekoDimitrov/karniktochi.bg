@@ -227,3 +227,14 @@ mislead customers.
 **2026-12-25: The reviews bar moves slowly, not at all still, for visitors who ask for less motion.** Same as the duck; the button stops it.
 
 **2026-12-25: Stock 1 per product is the real number for launch, and the permission for the gamaelit.bg photos covers Yaxell.** Confirmed by the user.
+
+**2026-12-25: Petty is up to 12 cm, Utility above that and under 16 cm.** The user wants every small knife to be one or the other; the length
+where they part was my choice. Knives with a job of their own (Santoku, Deba, bread, cheese, steak, filleting, boning) keep it.
+
+**2026-12-25: The knife quiz uses fixed rules, not AI.** Free, instant, and it can only suggest knives that are in stock. AI would cost money per
+visitor, need a key and could invent products.
+
+**2026-12-25: The supplier check changes delivery time and stock by itself, never prices.** Only when their page changed since the last check, so
+what the owner sets by hand stays. A page that can't be read or understood changes nothing; a missing page counts after two days in a row.
+
+**2026-12-25: The old sharpening prices (2020, in leva) are not published.** They would mislead customers.

@@ -1,10 +1,23 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-25, after search, the menu groups and the reviews bar. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-25, after the categories, sharpening page, quiz and daily supplier check. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: search, menu groups, reviews bar (user's request, 2026-12-25)
+## Latest task: categories, sharpening page, quiz, daily supplier check (user's requests, 2026-12-25)
+
+- **Types**: Nakiri, Usuba, Deba and Yanagiba are separate menu groups; "Сашими" is gone (its two knives are Янаги). Knives under 16 cm are
+  Petty (up to 12 cm) or Utility. Kept their own type: small Santoku, Deba 12, bread, cheese, steak, filleting and boning knives, sets.
+  Filleting and boning are one group. Changed with SQL on staging; undo file: ~/karniktochi-backups/staging-product-types-before-petty-utility-2026-12-25.sql.
+  Product names still say "нож за белене" and "универсален нож" (asked the user).
+- **/zatochvane/** (`src/pages/zatochvane.astro`, texts in Texts → Sharpening page). Facts from nojovete.bg (same company) and its 2020 page in the
+  web archive. For the user to confirm: the list of tools; prices, opening hours and return courier cost are not on the page because only old ones were found.
+- **Quiz** beside the duck and at /izberi-nozh/ (`src/lib/quiz.ts`, `Quiz.astro`, texts in Texts → Knife quiz). Fixed rules, no AI, only products in stock.
+- **Supplier check** (`src/lib/supplier.ts`, tables of `migrations/0006_supplier.sql`, page /admin/supplier/): a cron trigger every 10 minutes reads a
+  few gamaelit.bg product pages, each once a day. It changes the 30-day note and the stock (0 while they have none); prices are only reported.
+  New products need a row in `supplier_links` (product_id, url). The table has to be copied to production with the products at launch.
+
+## Before that: search, menu groups, reviews bar (user's request, 2026-12-25)
 
 - **Search**: /tarsene/?q=… (`src/lib/search.ts`), the field is in the header. Cyrillic or Latin, model numbers with or without a dash. Not cached.
 - **Menu "Ножове"**: shop (all kitchen knives, new, best-selling, sets), by brand (/marka/{brand}/, from the products), by type and by use
