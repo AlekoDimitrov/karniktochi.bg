@@ -269,3 +269,5 @@ user didn't like the duck alone. Phones have no room for the name, so it is left
 
 **2026-12-25: Global G-28 and GF-27 are "нож за дране" (skinning knives), type "Нож за дране".** The user's correction; the supplier calls them "нож за
 месо". They stay in the group "За месо", their page addresses are unchanged, and the quiz no longer suggests them for meat.
+
+**2026-12-25: The workshop postcard on the home page doesn't move on hover or tap.** The user's wish.

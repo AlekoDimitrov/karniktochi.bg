@@ -292,9 +292,8 @@ html { scroll-padding-top: 80px; }
   position: relative; margin: 0; padding: 12px 12px 52px; border-radius: 2px;
   background: #f4ecd8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.06'/%3E%3C/svg%3E");
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 14px 30px rgba(0, 0, 0, 0.35);
-  transform: rotate(var(--tilt)); transition: transform 200ms ease;
+  transform: rotate(var(--tilt));
 }
-.print:hover { transform: translateY(-3px) rotate(calc(var(--tilt) * 0.5)); }
 .print__photo { position: relative; }
 .print__photo img {
   display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover;
@@ -335,10 +334,6 @@ html { scroll-padding-top: 80px; }
 .postmark {
   position: absolute; top: 40px; right: -50px; z-index: 3; width: 180px; height: 92px;
   rotate: -12deg; color: rgba(30, 20, 50, 0.55); pointer-events: none; overflow: visible;
-}
-@media (prefers-reduced-motion: reduce) {
-  .print { transition: none; }
-  .print:hover { transform: rotate(var(--tilt)); }
 }
 .band__copy { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .band__copy h2 { font-weight: 700; font-size: clamp(28px, 3.2vw, 40px); }
