@@ -1,7 +1,7 @@
 // Adding photos in the admin Photos section (src/components/admin/PhotoManager.astro).
 //
 // For each picked or dropped file, one at a time and in order:
-//   decode (createImageBitmap applies the EXIF rotation) → resize to 400 / 900 / 1800 px on the long side,
+//   decode (createImageBitmap applies the EXIF rotation) → resize to 400 / 900 / 1800 / 2400 px on the long side,
 //   never upscaling → encode as WebP 0.82, or JPEG 0.85 where the browser can't encode WebP (Safari) →
 //   upload the renditions and get the new photo back.
 // The canvas holds only pixels, so EXIF data and GPS position never leave the browser.
@@ -11,6 +11,7 @@ import {
   FORMAT_MIME,
   JPEG_QUALITY,
   MAX_PHOTOS,
+  PAGE_MAX_SIDE,
   WEBP_QUALITY,
   renditionMaxBytes,
   renditionSides,
@@ -97,6 +98,8 @@ async function process(file: File, setState: (s: string) => void): Promise<{ for
       const blob = await toBlob(resize(bitmap, size.width, size.height, format), format);
       if (blob.type !== FORMAT_MIME[format]) throw new PhotoError('The browser couldn’t encode this photo.');
       if (blob.size > renditionMaxBytes(side)) {
+        // The zoom size is a bonus: without it the photo is still complete, so it is left out, not refused.
+        if (side > PAGE_MAX_SIDE) continue;
         throw new PhotoError(`The ${side} px version is ${Math.round(blob.size / 1024)} KB, over the ${renditionMaxBytes(side) / 1024} KB limit.`);
       }
       files.push(new File([blob], `${side}.${format === 'webp' ? 'webp' : 'jpg'}`, { type: blob.type }));

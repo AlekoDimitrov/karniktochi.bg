@@ -7,6 +7,7 @@ import { env } from 'cloudflare:workers';
 import { bg } from '../i18n/bg';
 import { mediaBase } from '../lib/media-base';
 import { photoSide, photoSrcset, photoUrl, renditionSize, type Photo } from '../lib/photos';
+import { PAGE_MAX_SIDE } from '../lib/photo-sizes';
 import type { Product } from '../lib/catalog';
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
   index?: number;
   /** The `sizes` attribute: how wide the frame is drawn. */
   sizes: string;
-  /** Largest rendition to offer. */
+  /** Largest rendition to offer; at most 1800, the zoom size is only for the fullscreen view. */
   maxSide?: number;
   /** Above the fold: load at once, with high priority for the first one. */
   eager?: boolean;
@@ -25,7 +26,7 @@ interface Props {
   id?: string;
 }
 
-const { product, photo, index = 0, sizes, maxSide = Infinity, eager = false, priority = false, id } = Astro.props;
+const { product, photo, index = 0, sizes, maxSide = PAGE_MAX_SIDE, eager = false, priority = false, id } = Astro.props;
 const base = mediaBase(env);
 const alt = photo?.alt || (index > 0 ? `${product.name}, ${bg.product.photoN.replace('{n}', String(index + 1))}` : product.name);
 const side = photo ? photoSide(photo, maxSide) : 0;

@@ -4,7 +4,7 @@
 
 import { productPurgeTags, purgeTags, type Purger } from './cache-purge';
 import { imageInfo, type ImageInfo } from './image-info';
-import { MAX_PHOTOS, UPLOAD_MAX_BYTES, renditionMaxBytes, renditionSides, scaledSize, type PhotoFormat } from './photo-sizes';
+import { MAX_PHOTOS, MAX_RENDITIONS, UPLOAD_MAX_BYTES, renditionMaxBytes, renditionSides, scaledSize, type PhotoFormat } from './photo-sizes';
 import {
   addPhoto,
   cleanAlt,
@@ -34,12 +34,12 @@ export type UploadCheck = { ok: true; value: CheckedUpload } | { ok: false; erro
 const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
 /**
- * Checks the posted renditions (form field `rendition`, 1–3 files) and alt text. Formats and sizes come from
+ * Checks the posted renditions (form field `rendition`, 1–4 files) and alt text. Formats and sizes come from
  * the files' bytes, never from their names or the types the browser claims.
  */
 export async function checkUpload(form: FormData): Promise<UploadCheck> {
   const files = form.getAll('rendition').filter((f): f is File => typeof f !== 'string');
-  if (files.length < 1 || files.length > 3) return { ok: false, error: 'Send 1 to 3 renditions of one photo.' };
+  if (files.length < 1 || files.length > MAX_RENDITIONS) return { ok: false, error: `Send 1 to ${MAX_RENDITIONS} renditions of one photo.` };
   const total = files.reduce((n, f) => n + f.size, 0);
   if (total > UPLOAD_MAX_BYTES) return { ok: false, error: `The upload is ${kb(total)}; the most is ${kb(UPLOAD_MAX_BYTES)}.` };
 
@@ -96,7 +96,7 @@ export const productRef = (db: D1Database, id: string) =>
   db.prepare('SELECT id, category FROM products WHERE id = ?').bind(id).first<ProductRef>();
 
 /**
- * Handles an upload: the product exists, the request is at most 3 MB (by Content-Length, before reading it),
+ * Handles an upload: the product exists, the request is at most 5 MB (by Content-Length, before reading it),
  * the renditions pass checkUpload, then addPhoto (cap and duplicate checks, R2 then D1). Purges the product's
  * pages after a successful upload.
  */

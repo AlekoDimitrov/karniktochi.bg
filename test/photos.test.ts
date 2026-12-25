@@ -7,6 +7,7 @@ import { insertOrder } from '../src/lib/orders';
 import {
   PHOTO_CACHE_CONTROL,
   addPhoto,
+  galleryPhotos,
   listPhotos,
   movePhoto,
   objectKeysOf,
@@ -73,7 +74,7 @@ describe('adding photos', () => {
     const first = await add(id);
     const second = await add(id, { width: 1200, height: 600, seed: 1, alt: 'Гюто отблизо' });
     expect([first.position, second.position]).toEqual([0, 1]);
-    expect(first.sizes).toEqual([400, 900, 1800]);
+    expect(first.sizes).toEqual([400, 900, 1800, 2400]);
     expect(second).toMatchObject({ sizes: [400, 900, 1200], width: 1200, height: 600, alt: 'Гюто отблизо', format: 'webp' });
     expect(await objects()).toEqual(objectKeysOf([first, second]).sort());
     const head = await bucket.head(objectKeysOf([first])[0]);
@@ -292,6 +293,7 @@ describe('URLs and srcset', () => {
       height: 900,
     });
     expect(ogImage('https://m.example', photo([400, 600], 480, 600, 'jpeg'))).toEqual({ url: 'https://m.example/products/guto/abc-600.jpg', width: 480, height: 600 });
+    expect(ogImage('https://m.example', photo([400, 900, 1800, 2400], 2400, 1200))).toEqual({ url: 'https://m.example/products/guto/abc-1800.webp', width: 1800, height: 900 });
     expect(ogImage('/dev-media', photo([400], 400, 300))).toBeUndefined();
     expect(ogImage('https://m.example', undefined)).toBeUndefined();
   });
@@ -303,5 +305,28 @@ describe('URLs and srcset', () => {
     expect(photoSrcset('/m', photo([400], 400, 300), 900)).toBe('/m/products/guto/abc-400.webp 400w');
     expect(photoSide(tall, 1000)).toBe(900);
     expect(photoSide(photo([500], 500, 500), 400)).toBe(500);
+  });
+
+  it('never gives the normal page the zoom size; the fullscreen view gets every size', () => {
+    const zoomable = photo([400, 900, 1800, 2400], 2400, 1200);
+    const old = { ...photo([400, 900, 1800], 1800, 900), key: 'products/guto/old', alt: 'Отблизо' };
+    expect(photoSrcset('/m', zoomable)).not.toContain('2400');
+    const { page, viewer } = galleryPhotos('/m', [zoomable, old], (i) => `Гюто ${i + 1}`);
+    expect(JSON.stringify(page)).not.toContain('2400');
+    expect(page[0]).toEqual({
+      alt: 'Гюто 1',
+      href: '/m/products/guto/abc-1800.webp',
+      thumb: { src: '/m/products/guto/abc-400.webp', width: 400, height: 200 },
+      main: {
+        src: '/m/products/guto/abc-900.webp',
+        srcset: '/m/products/guto/abc-400.webp 400w, /m/products/guto/abc-900.webp 900w, /m/products/guto/abc-1800.webp 1800w',
+        width: 900,
+        height: 450,
+      },
+    });
+    expect(viewer[0].sizes.map((s) => s.width)).toEqual([400, 900, 1800, 2400]);
+    expect(viewer[0].sizes[3].src).toBe('/m/products/guto/abc-2400.webp');
+    expect(viewer[1]).toMatchObject({ alt: 'Отблизо' });
+    expect(viewer[1].sizes.map((s) => s.width)).toEqual([400, 900, 1800]);
   });
 });

@@ -6,7 +6,7 @@ import ProductCard from './ProductCard.astro';
 import ProductPhoto from './ProductPhoto.astro';
 import { env } from 'cloudflare:workers';
 import { mediaBase } from '../lib/media-base';
-import { photoSide, photoSrcset, photoUrl, renditionSize } from '../lib/photos';
+import { galleryPhotos } from '../lib/photos';
 import { bg } from '../i18n/bg';
 import { formatPrice } from '../lib/format';
 import { hasChoices, optionText, type ProductPageData } from '../lib/catalog';
@@ -33,21 +33,10 @@ const inStock = Boolean(selected && selected.stock > 0);
 // The gallery: the main photo large; with more than one photo, thumbnails that swap it (links to the large
 // rendition without JavaScript).
 const photos = d.photos;
-const base = mediaBase(env);
 const mainSizes = '(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(100vw - 64px), 560px';
-const thumbs = photos.map((p, i) => {
-  const large = photoSide(p, 1800);
-  const thumb = photoSide(p, 400);
-  return {
-    href: photoUrl(base, p, large),
-    thumb: photoUrl(base, p, thumb),
-    thumbSize: renditionSize(p, thumb),
-    src: photoUrl(base, p, photoSide(p, 900)),
-    srcset: photoSrcset(base, p),
-    size: renditionSize(p, photoSide(p, 900)),
-    alt: p.alt || (i > 0 ? `${d.name}, ${bg.product.photoN.replace('{n}', String(i + 1))}` : d.name),
-  };
-});
+const gallery = galleryPhotos(mediaBase(env), photos, (i) =>
+  i > 0 ? `${d.name}, ${bg.product.photoN.replace('{n}', String(i + 1))}` : d.name,
+);
 // `title` is kept with the cart line, to name it if the variant is later removed from sale.
 const variantData = d.variants.map((v) => ({
   id: v.id,
@@ -67,19 +56,19 @@ const variantData = d.variants.map((v) => ({
       </div>
       {photos.length > 1 && (
         <ul class="thumbs" data-thumbs>
-          {thumbs.map((t, i) => (
+          {gallery.page.map((t, i) => (
             <li>
               <a
                 class="photo thumb has-photo"
                 href={t.href}
-                data-src={t.src}
-                data-srcset={t.srcset}
-                data-width={t.size.width}
-                data-height={t.size.height}
+                data-src={t.main.src}
+                data-srcset={t.main.srcset}
+                data-width={t.main.width}
+                data-height={t.main.height}
                 data-alt={t.alt}
                 aria-current={i === 0 ? 'true' : undefined}
               >
-                <img src={t.thumb} width={t.thumbSize.width} height={t.thumbSize.height} alt="" loading="lazy" decoding="async" />
+                <img src={t.thumb.src} width={t.thumb.width} height={t.thumb.height} alt="" loading="lazy" decoding="async" />
                 <span class="visually-hidden">{bg.product.showPhoto.replace('{n}', String(i + 1))}</span>
               </a>
             </li>

@@ -10,7 +10,7 @@
 // - Objects are put before the row is inserted and deleted after the row is gone (best-effort: a failed R2
 //   delete never fails the request; the leftover keys are logged). Orphans are harmless: nothing links to them.
 
-import { ALT_MAX, FORMAT_EXTENSION, FORMAT_MIME, MAX_PHOTOS, scaledSize, type PhotoFormat } from './photo-sizes';
+import { ALT_MAX, FORMAT_EXTENSION, FORMAT_MIME, MAX_PHOTOS, PAGE_MAX_SIDE, scaledSize, type PhotoFormat } from './photo-sizes';
 
 export type Photo = {
   id: string;
@@ -73,8 +73,11 @@ export async function photoHash(bytes: Uint8Array<ArrayBuffer>): Promise<string>
 export const photoUrl = (base: string, photo: Pick<Photo, 'key' | 'format'>, side: number) =>
   `${base.replace(/\/+$/, '')}/${renditionKey(photo.key, side, photo.format)}`;
 
-/** `srcset` for the photo's stored renditions, at most `maxSide` (each with its real width). */
-export function photoSrcset(base: string, photo: Photo, maxSide = Infinity): string {
+/**
+ * `srcset` for the photo's stored renditions, at most `maxSide` (each with its real width). Never offers the zoom
+ * rendition unless asked: only the fullscreen view may load that.
+ */
+export function photoSrcset(base: string, photo: Photo, maxSide = PAGE_MAX_SIDE): string {
   const sides = photo.sizes.filter((s) => s <= maxSide);
   return (sides.length ? sides : photo.sizes.slice(0, 1))
     .map((side) => `${photoUrl(base, photo, side)} ${scaledSize(photo.width, photo.height, side).width}w`)
@@ -95,8 +98,39 @@ export const renditionSize = (photo: Photo, side: number) => scaledSize(photo.wi
  */
 export function ogImage(base: string, photo: Photo | undefined): { url: string; width: number; height: number } | undefined {
   if (!photo || !/^https?:\/\//.test(base)) return undefined;
-  const side = photoSide(photo, 1800);
+  const side = photoSide(photo, PAGE_MAX_SIDE);
   return { url: photoUrl(base, photo, side), ...renditionSize(photo, side) };
+}
+
+/** One photo as the product page's gallery shows it. */
+export type GalleryPhoto = {
+  alt: string;
+  /** The link's target without JavaScript: the largest page rendition. */
+  href: string;
+  /** The thumbnail. */
+  thumb: { src: string; width: number; height: number };
+  /** The large photo. */
+  main: { src: string; srcset: string; width: number; height: number };
+};
+/** One photo as the fullscreen view gets it: every stored rendition, smallest first, zoom size included. */
+export type ViewerPhoto = { alt: string; sizes: { src: string; width: number; height: number }[] };
+
+/**
+ * A product's photos for its page: what the normal page may load (`page`, never above 1800 px) and what only the
+ * fullscreen view may load (`viewer`). `altOf` names a photo that has no alt text of its own.
+ */
+export function galleryPhotos(base: string, photos: Photo[], altOf: (index: number) => string): { page: GalleryPhoto[]; viewer: ViewerPhoto[] } {
+  const at = (p: Photo, side: number) => ({ src: photoUrl(base, p, side), ...renditionSize(p, side) });
+  const alts = photos.map((p, i) => p.alt || altOf(i));
+  return {
+    page: photos.map((p, i) => ({
+      alt: alts[i],
+      href: photoUrl(base, p, photoSide(p, PAGE_MAX_SIDE)),
+      thumb: at(p, photoSide(p, 400)),
+      main: { ...at(p, photoSide(p, 900)), srcset: photoSrcset(base, p) },
+    })),
+    viewer: photos.map((p, i) => ({ alt: alts[i], sizes: p.sizes.map((side) => at(p, side)) })),
+  };
 }
 
 // ---- Reading ------------------------------------------------------------------------------------

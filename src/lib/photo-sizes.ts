@@ -1,8 +1,16 @@
 // Photo sizes and limits, shared by the admin's upload script (in the browser) and the server's checks.
 // No imports, so the browser bundle stays small. See docs/slice-3-plan.md.
 
-/** Long sides, in pixels, of the renditions made from each photo. */
+/** Long sides, in pixels, of the renditions made from each photo for the normal pages. */
 export const RENDITION_SIDES = [400, 900, 1800] as const;
+/** The largest rendition a normal page may load (cards, product page, cart, og:image). */
+export const PAGE_MAX_SIDE = 1800;
+/** Long side of the extra rendition that only the fullscreen photo view loads (docs/slice-4-plan.md, item 1). */
+export const ZOOM_SIDE = 2400;
+/** Photos with a shorter long side get no zoom rendition: it would add too little over 1800. */
+export const ZOOM_MIN_SIDE = 2100;
+/** Most renditions one photo can have. */
+export const MAX_RENDITIONS = RENDITION_SIDES.length + 1;
 /** Photos with a shorter long side are refused. */
 export const MIN_LONG_SIDE = 400;
 /** WebP quality used by the browser's encoder. */
@@ -20,20 +28,23 @@ export const MAX_PHOTOS = 12;
 /** Longest alt text. */
 export const ALT_MAX = 200;
 /** Largest upload request (all renditions and the alt text). */
-export const UPLOAD_MAX_BYTES = 3 * 1024 * 1024;
+export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
-/** Largest file for a rendition with this long side: up to 400 → 200 KB, up to 900 → 600 KB, else 1.5 MB. */
-export const renditionMaxBytes = (side: number) => (side <= 400 ? 200 : side <= 900 ? 600 : 1536) * 1024;
+/** Largest file for a rendition with this long side: up to 400 → 200 KB, 900 → 600 KB, 1800 → 1.5 MB, zoom → 2.5 MB. */
+export const renditionMaxBytes = (side: number) =>
+  (side <= 400 ? 200 : side <= 900 ? 600 : side <= PAGE_MAX_SIDE ? 1536 : 2560) * 1024;
 
 /**
  * The long sides to make for a photo whose long side is `longSide`, smallest first, never upscaling: every
- * standard side below it, then the photo's own side capped at 1800 (1,200 → 400, 900, 1,200). Null if the
- * photo is too small.
+ * standard side below it, then the photo's own side capped at 1800 (1,200 → 400, 900, 1,200), and for photos of
+ * at least 2100 px the zoom rendition, capped at 2400 (2,200 → 400, 900, 1800, 2,200). Null if the photo is too
+ * small.
  */
 export function renditionSides(longSide: number): number[] | null {
   if (longSide < MIN_LONG_SIDE) return null;
-  const top = Math.min(longSide, RENDITION_SIDES[RENDITION_SIDES.length - 1]);
-  return [...RENDITION_SIDES.filter((s) => s < top), top];
+  const top = Math.min(longSide, PAGE_MAX_SIDE);
+  const sides = [...RENDITION_SIDES.filter((s) => s < top), top];
+  return longSide >= ZOOM_MIN_SIDE ? [...sides, Math.min(longSide, ZOOM_SIDE)] : sides;
 }
 
 /** Width and height of a `width` × `height` photo scaled so its long side is `side`. */

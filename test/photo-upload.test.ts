@@ -36,11 +36,20 @@ const webpSet = (width = 2400, height = 1200, seed = 0) => renditionsOf(width, h
 const jpegSet = (width = 2400, height = 1200, seed = 0) => renditionsOf(width, height, seed, 'jpeg').map((r) => r.bytes);
 
 describe('checkUpload', () => {
-  it('accepts 3 WebP renditions in any order, sorted smallest first, with sizes from their headers', async () => {
-    const [a, b, c] = webpSet();
-    const r = await checkUpload(formOf([c, a, b], '  Гюто  отблизо '));
-    expect(r).toMatchObject({ ok: true, value: { format: 'webp', width: 1800, height: 900, alt: 'Гюто отблизо' } });
-    if (r.ok) expect(r.value.renditions.map((x) => x.side)).toEqual([400, 900, 1800]);
+  it('accepts 4 WebP renditions in any order, sorted smallest first, with sizes from their headers', async () => {
+    const [a, b, c, zoom] = webpSet();
+    const r = await checkUpload(formOf([c, zoom, a, b], '  Гюто  отблизо '));
+    expect(r).toMatchObject({ ok: true, value: { format: 'webp', width: 2400, height: 1200, alt: 'Гюто отблизо' } });
+    if (r.ok) expect(r.value.renditions.map((x) => x.side)).toEqual([400, 900, 1800, 2400]);
+  });
+
+  it('accepts a photo without the zoom size, but not the zoom size without the others', async () => {
+    const [a, b, c, zoom] = webpSet();
+    expect(await checkUpload(formOf([a, b, c]))).toMatchObject({ ok: true, value: { width: 1800, height: 900 } });
+    expect(await checkUpload(formOf([a, b, zoom]))).toEqual({
+      ok: false,
+      error: 'Expected renditions with long sides 400, 900, 1800, 2400 px; got 400, 900, 2400 px.',
+    });
   });
 
   it('accepts JPEG renditions (the Safari fallback) and a small photo with fewer renditions', async () => {
@@ -49,8 +58,8 @@ describe('checkUpload', () => {
     expect(await checkUpload(formOf(webpSet(400, 400)))).toMatchObject({ ok: true, value: { width: 400 } });
   });
 
-  it('refuses 0 or 4 files, a PNG, mixed formats and a JPEG with EXIF', async () => {
-    expect(await checkUpload(formOf([]))).toEqual({ ok: false, error: 'Send 1 to 3 renditions of one photo.' });
+  it('refuses 0 or 5 files, a PNG, mixed formats and a JPEG with EXIF', async () => {
+    expect(await checkUpload(formOf([]))).toEqual({ ok: false, error: 'Send 1 to 4 renditions of one photo.' });
     expect(await checkUpload(formOf([...webpSet(), fakeWebp(400, 200)]))).toMatchObject({ ok: false });
     const png = new Uint8Array(readFileSync('test/fixtures/png-20x10.png'));
     expect(await checkUpload(formOf([png]))).toEqual({ ok: false, error: 'Only WebP and JPEG files can be uploaded.' });
@@ -65,7 +74,7 @@ describe('checkUpload', () => {
 
   it('refuses photos under 400 px, missing or extra sizes, and different proportions', async () => {
     expect(await checkUpload(formOf([fakeWebp(399, 300)]))).toEqual({ ok: false, error: 'Photo too small (at least 400 px on the long side).' });
-    const [a, , c] = webpSet();
+    const [a, , c] = webpSet(1800, 900);
     expect(await checkUpload(formOf([a, c]))).toEqual({ ok: false, error: 'Expected renditions with long sides 400, 900, 1800 px; got 400, 1800 px.' });
     expect(await checkUpload(formOf([fakeWebp(500, 250), fakeWebp(900, 450), fakeWebp(1800, 900)]))).toMatchObject({ ok: false });
     // Right long sides, but the 900 rendition is 3:2 while the others are 2:1.
@@ -75,15 +84,24 @@ describe('checkUpload', () => {
     });
   });
 
-  it('refuses a rendition over its file cap (200 KB / 600 KB / 1.5 MB) and an upload over 3 MB', async () => {
+  it('refuses a rendition over its file cap (200 KB / 600 KB / 1.5 MB / 2.5 MB) and an upload over 5 MB', async () => {
     const big400 = fakeWebp(400, 200, 200 * KB + 2);
     expect(await checkUpload(formOf([big400, fakeWebp(900, 450), fakeWebp(1800, 900)]))).toEqual({
       ok: false,
       error: 'The 400 px rendition is 200 KB; the most is 200 KB.',
     });
     expect(await checkUpload(formOf([fakeWebp(400, 200, 200 * KB), fakeWebp(900, 450, 600 * KB), fakeWebp(1800, 900, 1536 * KB)]))).toMatchObject({ ok: true });
-    expect(await checkUpload(formOf([fakeWebp(1800, 900, 1536 * KB + 2)]))).toMatchObject({ ok: false });
-    expect(await checkUpload(formOf([fakeWebp(1800, 900, 3 * 1024 * KB + 2)]))).toMatchObject({ ok: false, error: expect.stringContaining('the most is 3072 KB') });
+    expect(await checkUpload(formOf([fakeWebp(400, 200), fakeWebp(900, 450), fakeWebp(1800, 900, 1536 * KB + 2)]))).toEqual({
+      ok: false,
+      error: 'The 1800 px rendition is 1536 KB; the most is 1536 KB.',
+    });
+    const upTo1800 = [fakeWebp(400, 200), fakeWebp(900, 450), fakeWebp(1800, 900)];
+    expect(await checkUpload(formOf([...upTo1800, fakeWebp(2400, 1200, 2560 * KB)]))).toMatchObject({ ok: true });
+    expect(await checkUpload(formOf([...upTo1800, fakeWebp(2400, 1200, 2560 * KB + 2)]))).toEqual({
+      ok: false,
+      error: 'The 2400 px rendition is 2560 KB; the most is 2560 KB.',
+    });
+    expect(await checkUpload(formOf([fakeWebp(1800, 900, 5 * 1024 * KB + 2)]))).toMatchObject({ ok: false, error: expect.stringContaining('the most is 5120 KB') });
   });
 
   it('refuses alt text over 200 characters', async () => {
@@ -96,15 +114,15 @@ describe('handleUpload', () => {
     const id = await addProduct(db, { name: 'Гюто', category: 'gotvarski' });
     const r = await handleUpload(db, bucket, purger, id, requestOf(formOf(webpSet(), 'Гюто')));
     expect(r.status).toBe(201);
-    expect(r.body).toMatchObject({ ok: true, photo: { position: 0, alt: 'Гюто', sizes: [400, 900, 1800] } });
-    expect(await objects()).toHaveLength(3);
+    expect(r.body).toMatchObject({ ok: true, photo: { position: 0, alt: 'Гюто', sizes: [400, 900, 1800, 2400] } });
+    expect(await objects()).toHaveLength(4);
     expect(purger.purge).toHaveBeenCalledWith({ tags: productPurgeTags({ id, category: 'gotvarski' }) });
   });
 
-  it('answers 404 for a missing product and 413 for a body over 3 MB, before reading it', async () => {
+  it('answers 404 for a missing product and 413 for a body over 5 MB, before reading it', async () => {
     expect((await handleUpload(db, bucket, purger, 'nyama', requestOf(formOf(webpSet())))).status).toBe(404);
     const id = await addProduct(db, { name: 'Гюто' });
-    const big = await handleUpload(db, bucket, purger, id, requestOf(formOf(webpSet()), { 'Content-Length': String(4 * 1024 * KB) }));
+    const big = await handleUpload(db, bucket, purger, id, requestOf(formOf(webpSet()), { 'Content-Length': String(6 * 1024 * KB) }));
     expect(big.status).toBe(413);
     expect(purger.purge).not.toHaveBeenCalled();
   });
