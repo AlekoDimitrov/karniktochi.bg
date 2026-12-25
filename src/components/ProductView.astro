@@ -30,7 +30,7 @@ const care = careNotes(d).map((note) => bg.product.care[note]).filter(Boolean);
 const specs = specRows(
   {
     type: [names.type, d.type],
-    edge: [names.edge, d.steel],
+    steel: [names.steel, d.steel],
     rest: [
       [names.blade, d.bladeLengthMm ? `${d.bladeLengthMm} мм` : ''],
       [names.handle, d.handle],

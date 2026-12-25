@@ -258,3 +258,5 @@ Pakkawood counts as wood.
 repeated each other. Putting the hardness there too was my reading of it.
 
 **2026-12-25: Product pages name only the 14 days for returns, no shipping place or delivery time.** The user's choice. The 30-day note stays.
+
+**2026-12-25: "Стомана", "Твърдост" and "Острие" are separate rows again (undoes the entry above).** The user saw the merged row and preferred them apart.

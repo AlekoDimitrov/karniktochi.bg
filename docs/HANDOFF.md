@@ -23,7 +23,7 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
 - **Sticky menu**: past the header, `.is-stuck` turns it into a slim fixed bar (script in `Header.astro`); on phones without the search field.
 - **Care notes** on product pages depend on the knife (`src/lib/care.ts`): every knife, wooden handle (also pakkawood), carbon steel. Read from the
   Steel and Handle fields. No carbon steel knife is in the shop yet. Texts in Texts → Shop and product pages.
-- **Specs table**: no "Стомана" or "Твърдост" row; the steel, layers and hardness are in the one row "Острие" (`specRows`).
+- **Specs table**: "Стомана", "Твърдост" and "Острие" are separate rows. One merged row was tried on 2026-12-25 and the user preferred them apart.
 
 ## Before that: search, menu groups, reviews bar (user's request, 2026-12-25)
 

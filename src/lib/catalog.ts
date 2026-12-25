@@ -254,36 +254,22 @@ export function splitSpecs(description: string): { text: string; rows: [string, 
 
 /**
  * The rows of the table on a product page: the product's own fields with the description's rows put in. A row in the
- * description replaces the field with the same label. Everything about the blade is one row: its steel (unless the
- * description's "Острие" already names it), what the description says of it, and the hardness.
+ * description replaces the field with the same label, and a hardness row takes the hardness out of the steel.
  */
-export function specRows(fields: { type: [string, string]; edge: [string, string]; rest: [string, string][] }, described: [string, string][]): [string, string][] {
+export function specRows(fields: { type: [string, string]; steel: [string, string]; rest: [string, string][] }, described: [string, string][]): [string, string][] {
   const extra = new Map(described);
-  const [edgeLabel, steelField] = fields.edge;
-  const hrc = /,?\s*([\d–-]+ HRC)/;
-  const steel = (extra.get('Стомана') ?? steelField).replace(hrc, '').trim();
-  const about = extra.get('Острие') ?? '';
-  const [name] = steel.split(/[\s,]/, 1);
-  const parts = [
-    name && !about.toLowerCase().includes(name.toLowerCase()) ? steelText(steel) : '',
-    about,
-    extra.get('Твърдост') ?? hrc.exec(steelField)?.[1] ?? '',
-  ].filter(Boolean);
-  const edge = parts.map((p, i) => (i ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(', ');
-  const rows: [string, string][] = [fields.type, [edgeLabel, edge], ...fields.rest];
-  const known = new Set([...rows.map(([label]) => label), 'Стомана', 'Твърдост', 'Острие']);
-  return [
-    ...rows.map(([label, value]): [string, string] => [label, label === edgeLabel ? value : (extra.get(label) ?? value)]),
-    ...described.filter(([label]) => !known.has(label)),
-  ].filter(([, value]) => value);
+  const [steelLabel, steel] = fields.steel;
+  const hardness = extra.get('Твърдост');
+  const rows: [string, string][] = [
+    fields.type,
+    [steelLabel, hardness ? steel.replace(/,?\s*[\d–-]+ HRC/, '') : steel],
+    ['Твърдост', hardness ?? ''],
+    ['Острие', extra.get('Острие') ?? ''],
+    ...fields.rest,
+  ];
+  const known = new Set(rows.map(([label]) => label));
+  return [...rows.map(([label, value]): [string, string] => [label, extra.get(label) ?? value]), ...described.filter(([label]) => !known.has(label))].filter(([, value]) => value);
 }
-
-/** "VG10" → "Стомана VG10", "Неръждаема, с покритие" → "Неръждаема стомана, с покритие". */
-const steelText = (steel: string) => {
-  if (/стомана/i.test(steel)) return steel;
-  const text = /^[а-я]/i.test(steel) ? steel.replace(/^[^\s,]+/, '$& стомана') : `Стомана ${steel}`;
-  return text.charAt(0).toUpperCase() + text.slice(1);
-};
 
 /** Related products on a product page (same category, other series). */
 export const RELATED_LIMIT = 4;
