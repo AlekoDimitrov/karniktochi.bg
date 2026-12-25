@@ -43,6 +43,7 @@ describe('the knife quiz', () => {
     expect(ids({ razmer: 'golyam' })).toEqual(['long']);
     expect(ids({ razmer: 'malak' })).not.toContain('long');
     expect(ids({ srok: 'sega' })).not.toContain('later');
+    for (const srok of ['chakam', 'vseedno'] as const) expect(ids({ srok, byudzhet: 'do100' })).toContain('later');
   });
 
   it('gives up the size before the budget, and says so', () => {

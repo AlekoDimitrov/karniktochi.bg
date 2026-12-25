@@ -238,3 +238,8 @@ visitor, need a key and could invent products.
 what the owner sets by hand stays. A page that can't be read or understood changes nothing; a missing page counts after two days in a row.
 
 **2026-12-25: The old sharpening prices (2020, in leva) are not published.** They would mislead customers.
+
+**2026-12-25: Petty and Utility are one category; shorter knives (up to 10 cm) are Paring (replaces the Petty/Utility entry above).** The user's
+definition: paring 7–10 cm, petty/utility about 12–15 cm. The few 10.5–11 cm knives went to Petty / Utility (my choice).
+
+**2026-12-25: While all goods come from Gama Elit, their availability is ours.** The user: "If Gama Elit runs out, I run out." Own stock comes later.

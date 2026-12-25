@@ -7,7 +7,7 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
 ## Latest task: categories, sharpening page, quiz, daily supplier check (user's requests, 2026-12-25)
 
 - **Types**: Nakiri, Usuba, Deba and Yanagiba are separate menu groups; "Сашими" is gone (its two knives are Янаги). Knives under 16 cm are
-  Petty (up to 12 cm) or Utility. Kept their own type: small Santoku, Deba 12, bread, cheese, steak, filleting and boning knives, sets.
+  Paring (up to 10 cm) or Petty / Utility (one group, above 10 cm). Kept their own type: small Santoku, Deba 12, bread, cheese, steak, filleting and boning knives, sets.
   Filleting and boning are one group. Changed with SQL on staging; undo file: ~/karniktochi-backups/staging-product-types-before-petty-utility-2026-12-25.sql.
   Product names still say "нож за белене" and "универсален нож" (asked the user).
 - **/zatochvane/** (`src/pages/zatochvane.astro`, texts in Texts → Sharpening page). Facts from nojovete.bg (same company) and its 2020 page in the

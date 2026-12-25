@@ -9,7 +9,7 @@ export const JOBS = {
   meso: { types: ['Нож за месо', 'Нож за транжиране', 'Нож за обезкостяване'], group: 'za-meso' },
   riba: { types: ['Деба', 'Янаги', 'Нож за филетиране'], group: 'za-riba' },
   hlyab: { types: ['Нож за хляб'], group: 'za-hlyab' },
-  drebno: { types: ['Petty', 'Utility'], group: 'petty' },
+  drebno: { types: ['Paring', 'Petty / Utility'], group: 'za-zelenchutsi' },
 } as const;
 export type Job = keyof typeof JOBS;
 
@@ -18,7 +18,7 @@ export const QUESTIONS = {
   za: ['vsichko', 'zelenchutsi', 'meso', 'riba', 'hlyab', 'drebno', 'tochene'],
   razmer: ['malak', 'sreden', 'golyam', 'vseedno'],
   byudzhet: ['do100', 'do200', 'nad200', 'vseedno'],
-  srok: ['sega', 'vseedno'],
+  srok: ['sega', 'chakam', 'vseedno'],
 } as const;
 type Name = keyof typeof QUESTIONS;
 export type Given = { [K in Name]?: (typeof QUESTIONS)[K][number] };
@@ -50,7 +50,7 @@ export function pickKnives(rows: QuizRow[], a: Answers): { ids: string[]; exact:
   };
   const budget = (r: QuizRow) =>
     a.byudzhet === 'vseedno' || (a.byudzhet === 'do100' ? r.price <= 10000 : a.byudzhet === 'do200' ? r.price > 10000 && r.price <= 20000 : r.price > 20000);
-  const soon = (r: QuizRow) => a.srok === 'vseedno' || !splitDeliveryNote(r.summary).note;
+  const soon = (r: QuizRow) => a.srok !== 'sega' || !splitDeliveryNote(r.summary).note;
 
   // Nothing fits everything: give up the size first, then the time, and the budget last.
   const tries = [[size, soon, budget], [soon, budget], [budget], []];

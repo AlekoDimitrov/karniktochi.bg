@@ -19,8 +19,8 @@ export type Collection = {
 export const KNIFE_CATEGORIES = ['gotvarski', 'malki'] as const satisfies readonly Category[];
 const SETS = ['Комплект ножове', 'Комплект ножове за стек'];
 const CHEF = ['Готварски нож', 'Ориенталски готварски нож', 'Ориенталски нож', 'Китайски готварски нож'];
-// Small knives (under 16 cm) are one or the other: Petty up to 12 cm, Utility above.
-const SMALL = ['Petty', 'Utility'];
+// Small knives (under 16 cm) are one or the other: Paring up to 10 cm, Petty / Utility (the same thing) above.
+const SMALL = ['Paring', 'Petty / Utility'];
 const JAPANESE_FISH = ['Деба', 'Янаги'];
 const MEAT = ['Нож за месо', 'Нож за транжиране', 'Нож за шунка и сьомга', 'Нож за месо и риба'];
 
@@ -39,8 +39,8 @@ export const BY_TYPE: readonly Collection[] = [
   { slug: 'kiritsuke', title: 'Kiritsuke', types: ['Кирицуке'] },
   { slug: 'deba', title: 'Deba', types: ['Деба'] },
   { slug: 'yanagiba', title: 'Yanagiba', types: ['Янаги'] },
-  { slug: 'petty', title: 'Petty', types: ['Petty'] },
-  { slug: 'utility', title: 'Utility', types: ['Utility'] },
+  { slug: 'petty-utility', title: 'Petty / Utility', types: ['Petty / Utility'] },
+  { slug: 'paring', title: 'Paring', types: ['Paring'] },
   { slug: 'nozhove-za-filetirane-i-obezkostyavane', title: 'Ножове за филетиране и обезкостяване', short: 'Филетиране и обезкостяване', types: ['Нож за филетиране', 'Нож за обезкостяване'] },
   { slug: 'satari', title: 'Сатъри', short: 'Сатър', types: ['Сатър'] },
 ];
