@@ -1,5 +1,7 @@
 ---
-import { bg, categoryIds, type CategoryId } from '../i18n/bg';
+import { categoryIds, type CategoryId } from '../i18n/bg';
+
+const { bg } = Astro.locals;
 interface Props { current?: CategoryId }
 const { current } = Astro.props;
 ---

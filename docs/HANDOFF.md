@@ -1,11 +1,19 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-25, autonomous launch run finished: work items 1–8 done, except the
-staging admin checks, which need the user's login. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-25, after the launch run: texts can be edited in the admin (/admin/texts/). Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## State
+## Latest task: texts in the admin (user's request, 2026-12-25)
+
+- /admin/texts/: company details, the four legal pages (one plain text box each), home, menu/footer/contacts, shop, cart/checkout, the
+  customer's email. Changes are in D1 (`texts`, migration 0004); the files hold the originals. Tried locally on desktop and at 390 px.
+- Terms: company name, ЕИК and registered address filled in, VAT line and two sentences removed, as the user asked.
+- Committed, **not pushed and not on staging yet**: that needs migration 0004 on `karniktochi-staging`, then a staging deploy.
+- Open: the ЕИК is shown as the user gave it, "BG204951634"; with "BG" in front it is the form of a VAT number, the ЕИК itself would be
+  204951634. The return address is still a placeholder. /dostavka/ still says "Не доставяме извън България".
+
+## State (as deployed on staging, before the texts page)
 
 - Branch `products-in-d1`, pushed. Not merged into main.
 - https://staging.karniktochi.com runs this branch (deployed 2026-12-25), with an emptied database: one cancelled test order,

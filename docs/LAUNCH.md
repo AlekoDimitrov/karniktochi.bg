@@ -10,7 +10,8 @@ Until step 15 the shop stays hidden from search engines, but from step 10 anyone
 1. **[You] Legal and accounting.** A lawyer checks the four legal pages; the accountant answers how receipts work for cash
    on delivery. Ask the lawyer in particular about the online "withdraw from the contract" function that EU rules
    (Directive 2023/2673) require from web shops since June 2026: the site doesn't have one, only the form and email.
-2. **[You] Texts.** Go through `docs/content-proposals.md` and send Claude your choices and the company details.
+2. **[You] Texts.** On staging, open Admin → Texts and change what you like; `docs/content-proposals.md` has suggestions. When a legal page is
+   checked and complete, tick "This page is final". No group should be left with "Draft" or "to fill in".
 3. **[You] Photo storage.** Cloudflare dashboard → R2 → Create bucket: name exactly `karniktochi-media`. Then in the bucket's
    Settings → Custom Domains → add `media.karniktochi.com`. Leave the "Public development URL" (r2.dev) off.
 4. **[You] Admin login.** Zero Trust → Access → Applications → Add → Self-hosted. Domain `karniktochi.com`, path `admin`, the
@@ -24,9 +25,8 @@ Until step 15 the shop stays hidden from search engines, but from step 10 anyone
 7. **[You] Fake orders (recommended).** The site takes at most 5 orders a minute from one address and 20 pieces an order. Someone
    determined can still reserve stock with fake orders. Cloudflare's free Turnstile check stops most of that: dashboard →
    Turnstile → Add widget for karniktochi.com and staging.karniktochi.com, then ask Claude to add it to the checkout.
-8. **[Claude]** Puts in the texts, company details and AUD (`ACCESS_AUD`, and `ACCESS_TEAM_DOMAIN`
-   `karniktochi.cloudflareaccess.com`, in the top-level `vars` of `wrangler.jsonc`), sets `draft: false` on the reviewed legal
-   pages, runs all checks, and shows you the result on staging.
+8. **[Claude]** Puts in the AUD (`ACCESS_AUD`, and `ACCESS_TEAM_DOMAIN`
+   `karniktochi.cloudflareaccess.com`, in the top-level `vars` of `wrangler.jsonc`), runs all checks, and shows you the result on staging.
 
 ## B. First production deploy, still hidden from search engines
 
@@ -38,6 +38,8 @@ The old site at karniktochi.kalekcho.workers.dev stops working between steps 9 a
 10. **[Claude]** Right after that, on branch `products-in-d1`: `npm run build && npx wrangler deploy` (**without** `LAUNCH=1`).
    This attaches karniktochi.com. Then checks: the home page opens over HTTPS, has `X-Robots-Tag: noindex`, and
    `/admin/` goes to the login.
+    Then copies the texts edited on staging into the production database: `npx wrangler d1 export karniktochi-staging --env staging
+    --remote --table texts --no-schema --output texts.sql`, look at the file, then `npx wrangler d1 execute karniktochi --remote --file texts.sql`.
 11. **[You] Real products.** Log in at https://karniktochi.com/admin/products/, click "Archive all demo products", then add your
     products and photos as **drafts**. Check each with "Preview".
 12. **[You] Test order.** Publish one product, order it with your own phone and orders@karniktochi.com, check both emails,

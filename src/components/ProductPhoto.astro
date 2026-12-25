@@ -4,11 +4,12 @@
 // (the parent adds .has-photo), or, without a photo, a placeholder with the product's type. width/height come from D1, so
 // nothing shifts while it loads. URLs start at MEDIA_BASE_URL (/dev-media in astro dev).
 import { env } from 'cloudflare:workers';
-import { bg } from '../i18n/bg';
 import { mediaBase } from '../lib/media-base';
 import { photoSide, photoSrcset, photoUrl, renditionSize, type Photo } from '../lib/photos';
 import { PAGE_MAX_SIDE } from '../lib/photo-sizes';
 import type { Product } from '../lib/catalog';
+
+const { bg } = Astro.locals;
 
 interface Props {
   product: Pick<Product, 'name' | 'type' | 'category'>;

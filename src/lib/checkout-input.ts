@@ -48,7 +48,7 @@ export type CheckoutField = 'name' | 'phone' | 'email' | 'city' | 'deliveryMetho
 export const MAX_ORDER_PIECES = 20;
 
 /** An address our mail service accepts: Latin letters, no stray commas, brackets or dots. */
-const isEmail = (s: string) =>
+export const isEmail = (s: string) =>
   s.length <= 200 && !s.includes('..') && /^[a-z0-9_%+'-][a-z0-9._%+'-]*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/i.test(s) && !s.includes('.@');
 
 export function parseCheckout(

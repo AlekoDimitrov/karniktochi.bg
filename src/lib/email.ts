@@ -3,6 +3,8 @@ import { formatPrice } from './format';
 import { formatBgPhone } from './checkout-input';
 import { itemTitle, type Order } from './orders';
 import type { BankDetails } from './config';
+import { bg } from '../i18n/bg';
+import type { SiteTexts } from './texts';
 
 export type Email = { from: string; to: string; subject: string; text: string; html: string; replyTo?: string; fallbackSubject?: string };
 
@@ -55,7 +57,7 @@ const deliveryLine = (o: Order) =>
 // that isn't plainly a name is left out, and so are delivery details with a web address in them.
 const PLAIN_NAME = /^[\p{L}\p{M}\s.'’-]{1,60}$/u;
 const HAS_LINK = /:\/\/|www\.|[a-z0-9-]\.[a-z]{2,}|\.(бг|ею|рф)(?!\p{L})/iu;
-const greeting = (name: string) => (PLAIN_NAME.test(name) && !HAS_LINK.test(name) ? `Здравейте, ${name},` : 'Здравейте,');
+const greeting = (hello: string, name: string) => (PLAIN_NAME.test(name) && !HAS_LINK.test(name) ? `${hello}, ${name},` : `${hello},`);
 const customerDeliveryLine = (o: Order) =>
   HAS_LINK.test(o.city + ' ' + o.deliveryDetails) ? `Доставка: ${o.deliveryMethod === 'office' ? 'до офис на куриер' : 'до адрес'}` : deliveryLine(o);
 const paymentLine = (o: Order) => (o.paymentMethod === 'cod' ? 'Наложен платеж' : 'Банков превод');
@@ -75,32 +77,33 @@ function toHtml(paragraphs: string[][]) {
   return paragraphs.map((lines) => `<p>${lines.map(esc).join('<br>')}</p>`).join('\n');
 }
 
-export function customerEmail(o: Order, bank: BankDetails | null) {
+export function customerEmail(o: Order, bank: BankDetails | null, t: SiteTexts['email'] = bg.email) {
+  const fill = (s: string) => s.replaceAll('{number}', o.reference).replaceAll('{phone}', formatBgPhone(o.phone));
   const paras = [
-    [greeting(o.customerName)],
-    [`Благодарим ви за поръчката! Тя е получена и приета. Номерът ѝ е ${o.reference}.`],
-    [`Ще ви се обадим на ${formatBgPhone(o.phone)}, за да уточним доставката.`],
+    [greeting(t.greeting, o.customerName)],
+    [fill(t.thanks)],
+    [fill(t.call)],
     ['Поръчани продукти:', ...itemLines(o), `Общо: ${formatPrice(o.totalCents)} (без доставката)`],
     [customerDeliveryLine(o), `Плащане: ${paymentLine(o)}`],
     ...(o.paymentMethod === 'bank_transfer' && bank
-      ? [['Моля, преведете сумата по сметката по-долу. Изпращаме поръчката, след като плащането постъпи.', ...bankLines(o, bank)]]
+      ? [[fill(t.bank), ...bankLines(o, bank)]]
       : []),
-    ['Ако имате въпроси, просто отговорете на този имейл.'],
-    ['Поздрави,', 'Карник Точи'],
+    ...(t.questions ? [[fill(t.questions)]] : []),
+    [t.regards, t.signature],
   ];
   return {
-    subject: `Поръчка ${o.reference} е приета — Карник Точи`,
+    subject: fill(t.subject),
     text: paras.map((p) => p.join('\n')).join('\n\n'),
     html: toHtml(paras),
   };
 }
 
 /** The emails for a new order: one to the shop (if `notify` is set), and one to the customer if they gave an address. */
-export function orderEmails(o: Order, cfg: { from: string; notify: string }, bank: BankDetails | null): Email[] {
+export function orderEmails(o: Order, cfg: { from: string; notify: string }, bank: BankDetails | null, t?: SiteTexts['email']): Email[] {
   const out: Email[] = [];
   if (cfg.notify) out.push({ from: cfg.from, to: cfg.notify, replyTo: o.email ?? undefined, ...ownerEmail(o) });
   // No Reply-To: the customer's reply goes to the sender address (orders@), which forwards to the shop's mailbox.
-  if (o.email) out.push({ from: cfg.from, to: o.email, ...customerEmail(o, bank) });
+  if (o.email) out.push({ from: cfg.from, to: o.email, ...customerEmail(o, bank, t) });
   return out;
 }
 

@@ -2,15 +2,17 @@
 import Layout from '../layouts/Layout.astro';
 import HeroBubble from '../components/HeroBubble.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { bg, categoryIds } from '../i18n/bg';
+import { categoryIds } from '../i18n/bg';
 import { cacheTagHeader, tags } from '../lib/cache-policy';
-import { address, social } from '../config/site';
+import { social } from '../config/site';
 import { jsonForScript } from '../lib/json-script';
 import { getLatestProducts } from '../lib/products';
 import { organizationJsonLd } from '../lib/seo';
 import '../styles/caveat.css';
 
 export const prerender = false;
+
+const { bg } = Astro.locals;
 
 const latest = await getLatestProducts(4);
 Astro.response.headers.set('Cache-Tag', cacheTagHeader([tags.home]));
@@ -21,7 +23,9 @@ const organization = organizationJsonLd(Astro.site!, {
   name: bg.siteName,
   email: bg.footer.email,
   phone: bg.footer.phone,
-  ...address,
+  street: bg.footer.street,
+  city: bg.footer.city,
+  postalCode: bg.footer.postalCode,
   profiles: Object.values(social),
 });
 ---
@@ -127,7 +131,7 @@ const organization = organizationJsonLd(Astro.site!, {
 
   <section class="trust">
     <div class="trust__inner">
-      {bg.home.trust.map((t) => <span>{t}</span>)}
+      {bg.home.trust.filter(Boolean).map((t) => <span>{t}</span>)}
     </div>
   </section>
 </Layout>

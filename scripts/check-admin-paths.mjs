@@ -21,6 +21,9 @@ const ADMIN_PATHS = [
   '/./admin/',
   '/admin/products/../',
   '/x/../admin/',
+  '/admin/texts/',
+  '/admin/texts/terms/',
+  'POST /admin/texts/terms/',
   // The photo upload endpoint (slice 3), by GET and by POST.
   '/admin/products/x/photos/',
   'POST /admin/products/x/photos/',

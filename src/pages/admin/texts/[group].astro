@@ -1,0 +1,119 @@
+---
+import * as workers from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { legalOriginals } from '../../../i18n/legal';
+import { purgeAll, purgerFrom } from '../../../lib/cache-purge';
+import {
+  fieldsOf, LEGAL_NAMES, legalOriginalText, legalPage, parseTextsForm, readTexts, saveTexts, TEXT_GROUPS, textsVersion, type TextsForm,
+} from '../../../lib/texts';
+
+export const prerender = false;
+
+const { env } = workers;
+const group = TEXT_GROUPS.find((g) => g.id === Astro.params.group);
+if (!group) return Astro.rewrite('/404');
+
+let typed: TextsForm | null = null;
+let errors = new Map<string, string>();
+let conflict = false;
+if (Astro.request.method === 'POST') {
+  typed = parseTextsForm(group, await Astro.request.formData());
+  const result = await saveTexts(env.DB, group, typed);
+  if (result.ok) {
+    // Menu, footer and contacts are on every page, so everything is refreshed.
+    await purgeAll(purgerFrom(workers));
+    return Astro.redirect(`/admin/texts/${group.id}/?saved=1`, 303);
+  }
+  ({ errors, conflict } = result);
+}
+
+const saved = await readTexts(env.DB);
+const version = await textsVersion(group, saved);
+const legal = group.legal ? { key: `legal.${group.legal}`, original: legalOriginalText(group.legal), path: legalOriginals[group.legal].path } : null;
+const fields = legal
+  ? [{ key: legal.key, label: 'Text of the page', section: '', original: legal.original, long: true }]
+  : fieldsOf(group);
+const sections = [...new Set(fields.map((f) => f.section))].map((name) => ({ name, fields: fields.filter((f) => f.section === name) }));
+const valueOf = (f: { key: string; original: string }) => typed?.values.get(f.key) ?? saved.get(f.key) ?? f.original;
+const final = typed ? typed.ready : group.legal ? !legalPage(saved, group.legal).draft : false;
+const rowsFor = (value: string) => (legal ? 30 : Math.min(8, Math.max(2, Math.ceil(value.length / 70))));
+---
+<AdminLayout title={group.title} active="texts">
+  <p><a class="admin-filters__clear" href="/admin/texts/">← All texts</a></p>
+  <div class="admin-title">
+    <h1 class="page-h1">{group.title}</h1>
+    {legal && <a href={legal.path} target="_blank">View on site</a>}
+  </div>
+  {Astro.url.searchParams.has('saved') && !typed && <p class="admin-msg" role="status">Saved. The shop shows the new texts now.</p>}
+  {errors.size > 0 && <p class="admin-msg admin-msg--error" role="alert">Nothing was saved yet. Correct the marked {errors.size === 1 ? 'text' : 'texts'} and save again.</p>}
+  {conflict && (
+    <p class="admin-msg admin-msg--error" role="alert">
+      Nothing was saved: these texts were changed in another tab while this page was open. Below is what you typed. Press Save to keep yours, or <a href={`/admin/texts/${group.id}/`}>load the saved texts</a>.
+    </p>
+  )}
+  {legal && (
+    <div class="text-help">
+      <p><strong>How to write:</strong> every line is a paragraph. To remove a sentence, just delete it.</p>
+      <ul>
+        <li><code># Heading</code> makes a heading</li>
+        <li><code>- something</code> makes a list item</li>
+        <li><code>[text]</code> is highlighted as still to be filled in</li>
+        <li>{LEGAL_NAMES.map((n, i) => <>{i > 0 && ', '}<code>{`{${n}}`}</code></>)} are filled in from <a href="/admin/texts/company/">Company details</a> and <a href="/admin/texts/site/">contacts</a></li>
+      </ul>
+    </div>
+  )}
+  <form method="post" class="texts-form" id="texts-form" data-dirty={typed ? '' : undefined}>
+    <input type="hidden" name="version" value={version} />
+    {sections.map((s) => (
+      <fieldset>
+        {s.name && <legend>{s.name}</legend>}
+        {s.fields.map((f) => {
+          const value = valueOf(f);
+          const error = errors.get(f.key);
+          const id = `t-${f.key.replaceAll('.', '-')}`;
+          const attrs = { id, name: `t.${f.key}`, lang: 'bg', 'aria-invalid': error ? ('true' as const) : undefined, 'aria-describedby': error ? `${id}-e` : undefined };
+          return (
+            <div class="field">
+              <label for={id}>{f.label}</label>
+              {f.long ? <textarea {...attrs} rows={rowsFor(value)} set:text={`\n${value}`} /> : <input type="text" {...attrs} value={value} />}
+              {error && <small class="form-error" id={`${id}-e`}>{error}</small>}
+              {value !== f.original && (
+                <details>
+                  <summary>Original text</summary>
+                  <div class="text-original" lang="bg" data-original-for={id}>{f.original}</div>
+                  <button type="button" class="link-btn" data-use-original={id} hidden>Put the original back</button>
+                </details>
+              )}
+            </div>
+          );
+        })}
+      </fieldset>
+    ))}
+    {legal && (
+      <div class="field">
+        <label class="choice">
+          <input type="checkbox" name="ready" value="1" checked={final} aria-describedby={errors.has('ready') ? 'ready-e' : undefined} />
+          <span><strong>This page is final</strong><small>Checked by a lawyer. Removes the “ЧЕРНОВА” banner and lets search engines list the page after launch.</small></span>
+        </label>
+        {errors.has('ready') && <small class="form-error" id="ready-e">{errors.get('ready')}</small>}
+      </div>
+    )}
+    <div class="texts-form__save"><button class="btn btn--accent" type="submit">Save</button></div>
+  </form>
+</AdminLayout>
+
+<script>
+  import { warnOnUnsaved } from '../../../scripts/admin-unsaved';
+  const form = document.querySelector<HTMLFormElement>('#texts-form')!;
+  warnOnUnsaved(form, { startDirty: 'dirty' in form.dataset });
+  form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  for (const button of form.querySelectorAll<HTMLButtonElement>('[data-use-original]')) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const id = button.dataset.useOriginal!;
+      const field = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement;
+      field.value = document.querySelector(`[data-original-for="${id}"]`)!.textContent!;
+      field.focus();
+    });
+  }
+</script>

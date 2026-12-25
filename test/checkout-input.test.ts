@@ -75,7 +75,8 @@ describe('parseCheckout', () => {
   });
 
   it('takes at most 20 pieces in one order and never lowers a quantity silently', () => {
-    expect(bg.checkout.errors.tooMany).toContain(String(MAX_ORDER_PIECES));
+    expect(MAX_ORDER_PIECES).toBe(20);
+    expect(bg.checkout.errors.tooMany).toContain('{n}'); // filled in by the checkout page
     expect(errorsOf({ items: [{ id: 'a', qty: 20 }] })).toEqual({});
     expect(errorsOf({ items: [{ id: 'a', qty: 120 }] })).toEqual({ items: 'tooMany' });
     expect(errorsOf({ items: [{ id: 'a', qty: 11 }, { id: 'a', qty: 10 }] })).toEqual({ items: 'tooMany' });

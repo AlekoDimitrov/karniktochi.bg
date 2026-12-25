@@ -28,11 +28,14 @@ export function isCacheablePage(path: string): boolean {
   );
 }
 
+/** The legal pages: their texts change only in /admin/texts/, which purges everything. */
+const LEGAL_PATHS = new Set(['/dostavka/', '/vrashtane/', '/obshti-usloviya/', '/poveritelnost/']);
+
 /** The Cache-Control header for a Worker response. Admin responses are handled in the middleware. */
 export function cacheControlFor(method: string, path: string, res: { status: number; setsCookie: boolean }): string {
   if ((method !== 'GET' && method !== 'HEAD') || res.status !== 200 || res.setsCookie) return NO_STORE;
   if (path === '/api/stock') return STOCK_CACHE;
-  return isCacheablePage(path) || path === '/sitemap.xml' ? PAGE_CACHE : NO_STORE;
+  return isCacheablePage(path) || LEGAL_PATHS.has(path) || path === '/sitemap.xml' ? PAGE_CACHE : NO_STORE;
 }
 
 // Cache-Tag values. Tags are ASCII and product ids are slugs, so ids can go in as they are.

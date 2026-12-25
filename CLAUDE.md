@@ -15,6 +15,7 @@ See also @AGENTS.md (dev server usage and Astro docs links).
 - **Stock**: the D1 `stock` table holds the live count per variant. Orders reserve stock; `cancelled`/`refused` release it. The CHECK constraints make overselling and stale status changes roll back.
 - **Emails** go through Resend (`src/lib/email.ts`, secret `RESEND_API_KEY`).
 - **/admin** is behind Cloudflare Access; `src/middleware.ts` also verifies the Access JWT (skipped in `astro dev`) and refuses non-GET admin requests from another origin (`src/lib/admin-origin.ts`). The admin is in English; everything customers see is Bulgarian. Product SQL for the admin is in `src/lib/admin-products.ts`, form parsing in `src/lib/admin-input.ts`.
+- **Site texts**: the originals are in `src/i18n/bg.ts` and `src/i18n/legal.ts`; the owner changes them in /admin/texts/, saved in the D1 table `texts` (`src/lib/texts.ts`). Pages read `Astro.locals.bg` (set in `src/middleware.ts`), never `bg.ts` directly. A saved text wins over a later change in the files.
 - **Product photos** live in **R2** (binding `MEDIA`; SQL and keys in `src/lib/photos.ts`, table `product_photos` in `migrations/0003_product_photos.sql`). The admin's browser resizes each photo to 400/900/1800 px WebP, plus 2400 px (only for the fullscreen zoom) from photos of at least 2100 px (JPEG where the canvas can't make WebP) and uploads it to `POST /admin/products/{slug}/photos/` (`src/lib/photo-upload.ts`). Customers load photos from `MEDIA_BASE_URL`, never through the Worker; `astro dev` serves the local bucket at `/dev-media` instead (`src/lib/media-base.ts`). Plan and decisions: docs/slice-3-plan.md.
 - **Staging** is a separate Worker, `karniktochi-staging`, at https://staging.karniktochi.com (photos from https://media-staging.karniktochi.com), with its own D1 database and R2 bucket (`env.staging` in `wrangler.jsonc`). It is built with `CLOUDFLARE_ENV=staging npm run build`, then deployed with `npx wrangler deploy`.
 - **Admin CPU**: admin requests and the checkout submit may exceed 10 ms CPU, so Workers Paid must be active before the admin runs on Cloudflare (docs/DECISIONS.md, 2026-10-30).
@@ -29,7 +30,7 @@ See also @AGENTS.md (dev server usage and Astro docs links).
 - `npm run generate-types`: regenerate `worker-configuration.d.ts` from `wrangler.jsonc`
 - `npx wrangler d1 migrations apply karniktochi --local` (or `--remote`): apply D1 migrations (staging: `npx wrangler d1 migrations apply karniktochi-staging --env staging --remote`)
 - `node scripts/seed-perf.mjs` and `node scripts/profile.mjs admin|storefront`: speed measurement on a throwaway local database (docs/slice-3-report.md)
-- `node scripts/reset-db.mjs staging`: empty the staging database and apply all migrations. `production` is only for the user, at launch; never run it
+- `node scripts/reset-db.mjs staging`: empty the staging database and apply all migrations (refuses if texts were edited there, unless `--delete-texts`). `production` is only for the user, at launch; never run it
 - Local secrets and var overrides go in `.dev.vars` (gitignored; see `.dev.vars.example`)
 
 Do not deploy unless explicitly asked.
@@ -47,4 +48,4 @@ from search engines in three places: `public/_headers` (`X-Robots-Tag` on static
 every response it sends, `src/lib/robots.ts`) and the `<meta name="robots">` tag (`src/layouts/Layout.astro`). The last two
 go away only in a build with `LAUNCH=1`, which also hides the demo products; the `X-Robots-Tag` line of `public/_headers` has to be removed (keep its other lines). The top
 level of `wrangler.jsonc` is production: its next deploy attaches karniktochi.com. `workers_dev` goes to `false` last.
-Legal pages are drafts until `draft: false` in `src/i18n/legal.ts`.
+Legal pages are drafts until marked final in /admin/texts/.

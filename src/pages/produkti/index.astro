@@ -3,12 +3,13 @@ import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import CategoryChips from '../../components/CategoryChips.astro';
 import Pagination from '../../components/Pagination.astro';
-import { bg } from '../../i18n/bg';
 import { cacheTagHeader, tags } from '../../lib/cache-policy';
 import { parsePage } from '../../lib/catalog';
 import { getListingPage } from '../../lib/products';
 
 export const prerender = false;
+
+const { bg } = Astro.locals;
 
 const requested = parsePage(Astro.url.searchParams.get('page'));
 if (requested === null) return Astro.rewrite('/404');

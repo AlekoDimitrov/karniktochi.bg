@@ -1,10 +1,12 @@
+import type { APIContext } from 'astro';
 import { defineMiddleware } from 'astro:middleware';
 import { env } from 'cloudflare:workers';
 import { verifyAccess } from './lib/access';
 import { isSameOriginRequest } from './lib/admin-origin';
-import { cacheControlFor } from './lib/cache-policy';
+import { cacheControlFor, NO_STORE } from './lib/cache-policy';
 import { NOINDEX, robotsHeaders } from './lib/robots';
 import { SECURITY_HEADERS } from './lib/security-headers';
+import { readTexts, siteTexts, type SavedTexts } from './lib/texts';
 
 // No X-Robots-Tag once the site is built with LAUNCH=1 (src/lib/robots.ts).
 const robots = robotsHeaders(import.meta.env.LAUNCH);
@@ -21,12 +23,31 @@ function setHeaders(res: Response, headers: Record<string, string>): Response {
   }
 }
 
+/** Puts the site's texts in Astro.locals. If D1 fails, the originals show; returns false so that page isn't cached. */
+async function loadTexts(context: APIContext): Promise<boolean> {
+  let texts: SavedTexts = new Map();
+  let ok = true;
+  // Prerendered files have no database, and the /api/ answers hold no texts.
+  if (!context.isPrerendered && !context.url.pathname.startsWith('/api/')) {
+    try {
+      texts = await readTexts(env.DB);
+    } catch (e) {
+      console.error('Reading the site texts failed; showing the originals:', e);
+      ok = false;
+    }
+  }
+  context.locals.texts = texts;
+  context.locals.bg = siteTexts(texts);
+  return ok;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   if (pathname !== '/admin' && !pathname.startsWith('/admin/')) {
     // Every storefront response says whether Workers Cache may keep it (see cache-policy.ts).
+    const complete = await loadTexts(context);
     const res = await next();
-    const cacheControl = cacheControlFor(context.request.method, pathname, {
+    const cacheControl = !complete ? NO_STORE : cacheControlFor(context.request.method, pathname, {
       status: res.status,
       setsCookie: res.headers.has('Set-Cookie'),
     });
@@ -45,5 +66,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (!isSameOriginRequest(context.request, context.url.origin)) {
     return new Response('Forbidden: cross-site request', { status: 403, headers: adminHeaders });
   }
+  // The product preview shows storefront texts.
+  await loadTexts(context);
   return setHeaders(await next(), adminHeaders);
 });

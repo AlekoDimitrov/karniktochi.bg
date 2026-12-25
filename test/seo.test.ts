@@ -32,7 +32,7 @@ describe('sitemapXml', () => {
 });
 
 describe('canonicalUrl', () => {
-  const of = (path: string) => canonicalUrl(site, new URL(path, 'https://karniktochi.kalekcho.workers.dev'));
+  const of = (path: string) => canonicalUrl(site, new URL(path, 'https://karniktochi.kalekcho.workers.dev'), []);
   it('keeps the path and the page number, and drops the size and tracking parameters', () => {
     expect(of('/')).toBe('https://karniktochi.com/');
     expect(of('/produkti/gyuto/?v=210-mm&fbclid=abc')).toBe('https://karniktochi.com/produkti/gyuto/');

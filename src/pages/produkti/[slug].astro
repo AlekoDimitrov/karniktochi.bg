@@ -1,7 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ProductView from '../../components/ProductView.astro';
-import { bg } from '../../i18n/bg';
 import { cacheTagHeader, tags } from '../../lib/cache-policy';
 import { getProductPageData } from '../../lib/products';
 import { ogImage } from '../../lib/photos';
@@ -9,6 +8,8 @@ import { mediaBase } from '../../lib/media-base';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
+
+const { bg } = Astro.locals;
 
 // One D1 batch gives the product, its other models and the related products.
 const data = await getProductPageData(Astro.params.slug ?? '');

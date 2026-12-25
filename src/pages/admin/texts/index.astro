@@ -1,0 +1,35 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { legalIndex, legalIds, readTexts, TEXT_GROUPS, unfilled } from '../../../lib/texts';
+
+export const prerender = false;
+
+const saved = await readTexts(env.DB);
+const states = legalIndex(saved);
+const groups = TEXT_GROUPS.map((g) => ({
+  ...g,
+  open: unfilled(g, saved),
+  draft: g.legal ? states[legalIds.indexOf(g.legal)].draft : false,
+}));
+---
+<AdminLayout title="Texts" active="texts">
+  <h1 class="page-h1">Texts</h1>
+  <p class="muted" style="margin-top: 8px">Everything customers read, except the products. A saved change shows in the shop right away.</p>
+  <ul class="text-groups">
+    {groups.map((g) => (
+      <li>
+        <a href={`/admin/texts/${g.id}/`}>
+          <strong>{g.title}</strong>
+          <span class="muted">{g.about}</span>
+          {(g.draft || g.open > 0) && (
+            <span class="text-groups__todo">
+              {g.draft && <span class="badge">Draft</span>}
+              {g.open > 0 && <span class="badge badge--demo">{g.open} to fill in</span>}
+            </span>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+</AdminLayout>

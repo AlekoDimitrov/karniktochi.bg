@@ -1,7 +1,7 @@
 // Empties one REMOTE D1 database and applies every migration from scratch (DECISIONS 2026-10-29: at launch the
 // production database is reset, not migrated). Orders, products, stock and photo rows are all deleted.
 //
-//   node scripts/reset-db.mjs staging
+//   node scripts/reset-db.mjs staging [--delete-texts]
 //   node scripts/reset-db.mjs production     only by the user, at launch (docs/LAUNCH.md)
 //
 // Production is refused unless a person types the confirmation in a terminal, and a full backup is saved first,
@@ -41,8 +41,9 @@ export function dropStatements(tables, references) {
 
 async function main() {
   const name = process.argv[2];
-  if (process.argv.length !== 3 || !Object.hasOwn(TARGETS, name)) {
-    console.error('Usage: node scripts/reset-db.mjs staging|production');
+  const deleteTexts = process.argv[3] === '--delete-texts';
+  if (process.argv.length !== (deleteTexts ? 4 : 3) || !Object.hasOwn(TARGETS, name)) {
+    console.error('Usage: node scripts/reset-db.mjs staging|production [--delete-texts]');
     process.exit(2);
   }
   if (name === 'production' && !(process.stdin.isTTY && process.stdout.isTTY)) {
@@ -57,6 +58,11 @@ async function main() {
   console.log(`Database ${database} (${name}):`);
   for (const t of tables) console.log(`  ${t}: ${query(`SELECT COUNT(*) AS n FROM "${t}"`)[0].n} rows`);
 
+  // Texts typed in /admin/texts/ are the owner's work, not test data.
+  if (!deleteTexts && tables.includes('texts') && query('SELECT COUNT(*) AS n FROM texts')[0].n > 0) {
+    console.error('Stopped, nothing was changed: the database has site texts edited in /admin/texts/. Add --delete-texts only if they may be lost.');
+    process.exit(1);
+  }
   if (tables.length) {
     if (name === 'production') {
       const dir = join(homedir(), 'karniktochi-backups');

@@ -1,23 +1,22 @@
-// The legal pages (Bulgarian), rendered by src/components/LegalPage.astro. DRAFTS, not checked by a lawyer:
-// while `draft` is true a page shows the "ЧЕРНОВА" banner, asks search engines to stay away and is left out of
-// the sitemap. After the legal review, correct the texts and set `draft: false` on that page.
-// Text in [square brackets] still has to be filled in; the page highlights it. Company details: src/config/site.ts.
-import { company } from '../config/site';
-import { bg } from './bg';
+// The original texts of the legal pages (Bulgarian), rendered by src/components/LegalPage.astro. The shop owner changes
+// them in /admin/texts/ (saved in D1, src/lib/texts.ts); a change here shows only where nothing was saved there.
+// DRAFTS, not checked by a lawyer: while a page is a draft it shows the "ЧЕРНОВА" banner, asks search engines to stay
+// away and is left out of the sitemap. It is marked final in /admin/texts/.
+// Text in [square brackets] still has to be filled in; the page highlights it. Names in {braces} are filled in from the
+// company details and contacts (legalValues in src/lib/texts.ts).
 
 export type LegalSection = { heading: string; body: (string | string[])[] };
 export type LegalPage = { path: string; title: string; description: string; draft: boolean; sections: LegalSection[] };
+export type LegalId = 'delivery' | 'returns' | 'terms' | 'privacy';
 
 export const DRAFT_BANNER = 'ЧЕРНОВА – не е правно проверена';
 
-const { email, phone } = bg.footer;
 const trader = [
-  `Търговец: ${company.name}`,
-  `ЕИК: ${company.eik}`,
-  `ДДС номер: ${company.vat}`,
-  `Седалище и адрес на управление: ${company.address}`,
-  `Имейл: ${email}`,
-  `Телефон: ${phone}`,
+  'Търговец: {фирма}',
+  'ЕИК: {ЕИК}',
+  'Седалище и адрес на управление: {адрес}',
+  'Имейл: {имейл}',
+  'Телефон: {телефон}',
 ];
 
 export const terms: LegalPage = {
@@ -30,8 +29,8 @@ export const terms: LegalPage = {
     {
       heading: '2. За какво са тези условия',
       body: [
-        'Тези условия се отнасят за всяка поръчка, направена през сайта. Доставяме само на територията на България.',
-        'Продаваме ножове и инструменти с остри ръбове. Поръчки приемаме само от пълнолетни лица.',
+        'Тези условия се отнасят за всяка поръчка, направена през сайта.',
+        'Поръчки приемаме само от пълнолетни лица.',
       ],
     },
     {
@@ -149,7 +148,7 @@ export const privacy: LegalPage = {
     {
       heading: '7. Вашите права',
       body: [
-        `Можете да поискате достъп до данните си, поправка, изтриване, ограничаване на обработването или пренасянето им, както и да възразите срещу обработването. Пишете ни на ${email}. Отговаряме до един месец.`,
+        'Можете да поискате достъп до данните си, поправка, изтриване, ограничаване на обработването или пренасянето им, както и да възразите срещу обработването. Пишете ни на {имейл}. Отговаряме до един месец.',
         'Ако смятате, че нарушаваме правата ви, можете да подадете жалба до Комисията за защита на личните данни (www.cpdp.bg).',
       ],
     },
@@ -172,7 +171,7 @@ export const returns: LegalPage = {
     {
       heading: '2. Как да се откажете',
       body: [
-        `Уведомете ни ясно за решението си преди края на 14-те дни: по имейл на ${email} или писмено на адреса ни. Можете да използвате формуляра в края на страницата, но не сте длъжни.`,
+        'Уведомете ни ясно за решението си преди края на 14-те дни: по имейл на {имейл} или писмено на адреса ни. Можете да използвате формуляра в края на страницата, но не сте длъжни.',
         'Достатъчно е да изпратите съобщението преди изтичането на срока. Ще ви потвърдим, че сме го получили.',
       ],
     },
@@ -180,7 +179,7 @@ export const returns: LegalPage = {
       heading: '3. Как да върнете стоката',
       body: [
         'Изпратете стоката без излишно забавяне и най-късно до 14 дни от деня, в който сте ни съобщили за отказа.',
-        [`Адрес за връщане: ${company.returnsAddress}`, `Телефон за куриера: ${phone}`],
+        ['Адрес за връщане: {адрес за връщане}', 'Телефон за куриера: {телефон}'],
         'Транспортът за връщането е за ваша сметка.',
         'Моля, опаковайте острието добре: покрийте го и го закрепете, така че да не може да нарани никого при пренасянето.',
       ],
@@ -206,14 +205,14 @@ export const returns: LegalPage = {
     },
     {
       heading: '7. Дефектна или сгрешена стока',
-      body: [`Ако сте получили повредена, дефектна или различна от поръчаната стока, обадете ни се на ${phone} или пишете на ${email}. Тогава всички разходи са за наша сметка. Това не е отказ, а рекламация и за нея важи двугодишната законова гаранция.`],
+      body: ['Ако сте получили повредена, дефектна или различна от поръчаната стока, обадете ни се на {телефон} или пишете на {имейл}. Тогава всички разходи са за наша сметка. Това не е отказ, а рекламация и за нея важи двугодишната законова гаранция.'],
     },
     {
       heading: 'Стандартен формуляр за отказ',
       body: [
         'Попълнете и изпратете този формуляр само ако желаете да се откажете от договора.',
         [
-          `До: ${company.name}, ${company.address}, ${email}`,
+          'До: {фирма}, {адрес}, {имейл}',
           'С настоящото уведомявам, че се отказвам от сключения от мен договор за покупка на следните стоки: ……',
           'Номер на поръчката: ……',
           'Поръчано на / получено на: ……',
@@ -273,4 +272,4 @@ export const delivery: LegalPage = {
   ],
 };
 
-export const legalPages: LegalPage[] = [delivery, returns, terms, privacy];
+export const legalOriginals: Record<LegalId, LegalPage> = { delivery, returns, terms, privacy };

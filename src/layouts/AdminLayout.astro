@@ -7,7 +7,7 @@ import { countOrders } from '../lib/orders';
 
 interface Props {
   title: string;
-  active: 'orders' | 'products';
+  active: 'orders' | 'products' | 'texts';
   /** Orders waiting for a call, if the page has already counted them. */
   toCall?: number;
 }
@@ -28,6 +28,7 @@ const { title, active, toCall = await countOrders(env.DB, 'new') } = Astro.props
       <nav>
         <a href="/admin/" aria-current={active === 'orders' ? 'page' : undefined}>Orders{toCall > 0 && ` (${toCall} to call)`}</a>
         <a href="/admin/products/" aria-current={active === 'products' ? 'page' : undefined}>Products</a>
+        <a href="/admin/texts/" aria-current={active === 'texts' ? 'page' : undefined}>Texts</a>
         <a href="/">View site</a>
       </nav>
     </header>

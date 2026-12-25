@@ -6,6 +6,7 @@ import { deliver, orderEmails } from './email';
 import { orderableVariants } from './catalog';
 import { getOrder, getOrderByPublicId, insertOrder, itemTitle, OutOfStockError, recentOrdersByEmail, type Order } from './orders';
 import { visibility } from './products';
+import { readTexts, siteTexts } from './texts';
 
 export type CreateOrderResult =
   /** `changed`: an earlier attempt of this checkout was already saved, with other items or details than this one. */
@@ -89,7 +90,8 @@ function alreadyPlaced(order: Order, input: CheckoutInput): CreateOrderResult {
 async function sendOrderEmails(orderId: number, bank: ReturnType<typeof bankTransfer>) {
   const order = await getOrder(env.DB, orderId);
   if (!order) return;
-  let emails = orderEmails(order, { from: env.EMAIL_FROM, notify: env.SHOP_NOTIFY_EMAIL }, bank);
+  const texts = siteTexts(await readTexts(env.DB).catch(() => new Map()));
+  let emails = orderEmails(order, { from: env.EMAIL_FROM, notify: env.SHOP_NOTIFY_EMAIL }, bank, texts.email);
   if (order.email && (await recentOrdersByEmail(env.DB, order.email).catch(() => 0)) > CUSTOMER_EMAILS_PER_DAY) {
     emails = emails.filter((e) => e.to !== order.email || e.to === env.SHOP_NOTIFY_EMAIL);
     console.warn(`${order.reference}: no customer email, that address already got ${CUSTOMER_EMAILS_PER_DAY} in a day`);

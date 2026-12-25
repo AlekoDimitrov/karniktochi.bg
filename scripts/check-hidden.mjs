@@ -47,12 +47,8 @@ if (launched && !/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m.test(robots)) failure
 
 // Not failures, but nobody should launch without seeing them.
 if (launched) {
-  const legal = readFileSync('src/i18n/legal.ts', 'utf8');
-  const drafts = legal.match(/^ {2}draft: true,$/gm)?.length ?? 0;
-  const count = (file) => readFileSync(file, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n').match(/\[[А-Я][^\]\n]*\]/gu)?.length ?? 0;
-  const open = count('src/i18n/bg.ts') + count('src/i18n/legal.ts') + count('src/config/site.ts');
-  if (drafts) console.warn(`WARNING: LAUNCH=1, but ${drafts} legal pages are still drafts (src/i18n/legal.ts)`);
-  if (open) console.warn(`WARNING: LAUNCH=1, but ${open} [placeholder] texts are not filled in (bg.ts, legal.ts, config/site.ts)`);
+  // The texts themselves are changed in the admin, which this build can't see.
+  console.warn('REMINDER: LAUNCH=1. Open /admin/texts/ of the shop being launched: no group should say "Draft" or "to fill in".');
 }
 
 if (failures.length) {

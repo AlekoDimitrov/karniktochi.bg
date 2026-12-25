@@ -170,3 +170,10 @@ Reason: the user's answers to the plan's decisions (2026-11-26).
 - The site can be shown in a frame only by itself. Reason: another site could trick a signed-in admin into clicking.
 - `public/_headers` stays after launch; only its X-Robots-Tag line goes.
 - The "Виж услугата заточване" button on the home page is removed. Reason: it led to its own section; it can return when there is a page for it.
+
+**2026-12-25: The shop's texts are edited in the admin.** The user wants to change texts without files or asking Claude.
+- Changed texts are rows in D1; the files keep the originals, which can be put back per text.
+- A legal page is one plain text box (lines, "# heading", "- list"). Reason: easiest to edit and to paste a lawyer's version into.
+- Company details are typed once and filled into the legal pages. The user marks a legal page as final there, once nothing in [brackets] is left.
+- The order button's wording can't be edited. Reason: the law prescribes that it names the obligation to pay.
+- The legal pages are rendered per request and cached like the others. Reason: as fixed files they couldn't show a change.

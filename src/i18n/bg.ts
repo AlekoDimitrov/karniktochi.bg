@@ -1,8 +1,8 @@
-// All visible UI text lives here (Bulgarian is the default language).
+// All visible UI text lives here (Bulgarian is the default language). These are the originals: the shop owner changes
+// texts in /admin/texts/, saved in D1 (src/lib/texts.ts). Pages read `Astro.locals.bg`, never this file directly.
 // To add English later: create en.ts with the same shape and wire it up with Astro i18n routing.
 export const bg = {
   siteName: "Карник Точи",
-  tagline: "Ножове и инструменти",
   defaultTitle: "Карник Точи — японски ножове и заточване в София от 1939 г.",
   defaultDescription:
     "Японски кухненски ножове от третото поколение на семейна работилница за заточване в София. Доставка в цяла България.",
@@ -48,7 +48,6 @@ export const bg = {
     sharpeningTitle: "Имате нож или друг режещ инструмент?",
     sharpeningText:
       "Ателиетата ни се намират в гр София, и гр. Варна. Работим в страната посредством куриер.",
-    sharpeningCta: "Виж услугата заточване",
     trust: [
       "Изпращаме с куриер по ваш избор",
       "14 дни право на връщане",
@@ -181,7 +180,7 @@ export const bg = {
       choice: "Изберете една от възможностите.",
       items: "Количката е празна или съдържа невалидни продукти.",
       tooMany:
-        "В една поръчка може да има най-много 20 броя общо. За по-голяма поръчка ни се обадете.",
+        "В една поръчка може да има най-много {n} броя общо. За по-голяма поръчка ни се обадете.",
     },
   },
   notFound: {
@@ -216,7 +215,9 @@ export const bg = {
   footer: {
     about:
       "Заточване на ножове и инструменти. Японски кухненски ножове с доставка в цяла България.",
-    address: "ул. Цар Самуил 123, София 1000",
+    street: "ул. Цар Самуил 123",
+    city: "София",
+    postalCode: "1000",
     shop: "МАГАЗИН",
     info: "ИНФОРМАЦИЯ",
     contact: "КОНТАКТ",
@@ -227,9 +228,27 @@ export const bg = {
     email: "team@karniktochi.com",
     phone: "+359 89 404 2223",
     copyright: "© Карник Точи",
-    stonesCare: "Камъни и поддръжка",
     facebook: "Карник Точи във Facebook (отваря се в нов прозорец)",
     instagram: "Карник Точи в Instagram (отваря се в нов прозорец)",
+  },
+  // The company behind the shop, shown on the legal pages.
+  company: {
+    name: "МАЙСТОРЛЪК ЕООД (MAISTORLUK LTD)",
+    eik: "BG204951634",
+    address: "ул. Рали Мавридов, 35, гр. Варна",
+    returnsAddress: "[АДРЕС ЗА ВРЪЩАНЕ НА СТОКИ]",
+  },
+  // The customer's order email (src/lib/email.ts).
+  email: {
+    subject: "Поръчка {number} е приета — Карник Точи",
+    greeting: "Здравейте",
+    thanks:
+      "Благодарим ви за поръчката! Тя е получена и приета. Номерът ѝ е {number}.",
+    call: "Ще ви се обадим на {phone}, за да уточним доставката.",
+    bank: "Моля, преведете сумата по сметката по-долу. Изпращаме поръчката, след като плащането постъпи.",
+    questions: "Ако имате въпроси, просто отговорете на този имейл.",
+    regards: "Поздрави,",
+    signature: "Карник Точи",
   },
 } as const;
 

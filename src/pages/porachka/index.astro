@@ -1,12 +1,13 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { jsonForScript } from '../../lib/json-script';
-import { bg } from '../../i18n/bg';
 import { bankTransfer } from '../../lib/config';
 
 // Rendered per request so the ENABLE_BANK_TRANSFER switch takes effect without a rebuild. Never cached.
 // The order summary comes from /api/cart-lines in the browser.
 export const prerender = false;
+
+const { bg } = Astro.locals;
 
 const t = bg.checkout;
 const bankEnabled = bankTransfer() !== null;
@@ -99,6 +100,7 @@ const bankEnabled = bankTransfer() !== null;
   import { readCart, removeFromCart, type CartLine } from '../../scripts/cart';
   import { fetchCartLines, type CartLines } from '../../scripts/cart-lines';
   import { cartProblems, tooManyPieces } from '../../lib/cart-stock';
+  import { MAX_ORDER_PIECES } from '../../lib/checkout-input';
   import { formatPrice } from '../../lib/format';
 
   const { t } = JSON.parse(document.getElementById('checkout-data')!.textContent!) as {
@@ -270,7 +272,7 @@ const bankEnabled = bankTransfer() !== null;
         for (const [field, code] of Object.entries(result.errors ?? {})) {
           if (field !== 'items') showError(field, code);
         }
-        formError.textContent = result.errors?.items ? (t.errors[result.errors.items] ?? t.errors.items) : t.fixErrors;
+        formError.textContent = result.errors?.items ? (t.errors[result.errors.items] ?? t.errors.items).replace('{n}', String(MAX_ORDER_PIECES)) : t.fixErrors;
         form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       }
     } catch {

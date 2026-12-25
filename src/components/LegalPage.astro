@@ -2,11 +2,12 @@
 // A legal page (src/i18n/legal.ts): headings, paragraphs and lists. While the page is a draft, a banner says so.
 // Text in [square brackets] is still to be filled in and is highlighted.
 import Layout from '../layouts/Layout.astro';
-import { bg } from '../i18n/bg';
-import { DRAFT_BANNER, type LegalPage } from '../i18n/legal';
+import { DRAFT_BANNER, type LegalId } from '../i18n/legal';
+import { legalPage } from '../lib/texts';
 
-interface Props { page: LegalPage }
-const { page } = Astro.props;
+interface Props { id: LegalId }
+const { bg, texts } = Astro.locals;
+const page = legalPage(texts, Astro.props.id);
 const parts = (text: string) => text.split(/(\[[^\]]+\])/).filter(Boolean);
 ---
 <Layout title={`${page.title} — ${bg.siteName}`} description={page.description} hidden={page.draft}>
@@ -15,7 +16,7 @@ const parts = (text: string) => text.split(/(\[[^\]]+\])/).filter(Boolean);
     <h1 class="page-h1">{page.title}</h1>
     {page.sections.map((s) => (
       <section>
-        <h2>{s.heading}</h2>
+        {s.heading && <h2>{s.heading}</h2>}
         {s.body.map((b) =>
           Array.isArray(b) ? (
             <ul>{b.map((item) => <li>{parts(item).map((t) => (t.startsWith('[') ? <mark>{t}</mark> : t))}</li>)}</ul>

@@ -1,9 +1,10 @@
 ---
-import { bg } from '../i18n/bg';
 import { formatPrice } from '../lib/format';
 import { priceRange, totalStock } from '../lib/catalog';
 import type { Product } from '../lib/products';
 import ProductPhoto from './ProductPhoto.astro';
+
+const { bg } = Astro.locals;
 
 interface Props {
   product: Product;

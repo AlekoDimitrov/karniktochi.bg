@@ -1,10 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { bg } from '../i18n/bg';
 
 // Rendered per request: unknown paths, and pages that rewrite here (a removed product, a page number past
 // the last one, an unknown category). Always a 404, so it is never cached (see cache-policy.ts).
 export const prerender = false;
+
+const { bg } = Astro.locals;
 
 Astro.response.status = 404;
 const t = bg.notFound;

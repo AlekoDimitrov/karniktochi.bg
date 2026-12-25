@@ -1,7 +1,7 @@
 ---
 import LegalPage from '../components/LegalPage.astro';
-import { terms } from '../i18n/legal';
 
-export const prerender = true;
+// Rendered per request so a change in /admin/texts/ shows; cached like the other pages (cache-policy.ts).
+export const prerender = false;
 ---
-<LegalPage page={terms} />
+<LegalPage id="terms" />

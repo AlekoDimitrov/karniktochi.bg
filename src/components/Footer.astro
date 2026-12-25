@@ -1,15 +1,18 @@
 ---
-import { bg, categoryIds } from '../i18n/bg';
-import { delivery, privacy, returns, terms } from '../i18n/legal';
+import { categoryIds } from '../i18n/bg';
+import { legalOriginals } from '../i18n/legal';
 import { social } from '../config/site';
+
+const { bg } = Astro.locals;
 const f = bg.footer;
+const { delivery, privacy, returns, terms } = legalOriginals;
 ---
 <footer class="site-footer on-dark">
   <div class="site-footer__inner">
     <div class="site-footer__col site-footer__col--about">
       <img src="/images/logo.webp" alt={bg.siteName} width="96" height="96" loading="lazy" />
       <p class="small">{f.about}</p>
-      <p class="small">{f.address}</p>
+      <p class="small">{f.street}, {f.city} {f.postalCode}</p>
     </div>
     <div class="site-footer__col">
       <h3>{f.shop}</h3>

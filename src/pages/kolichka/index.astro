@@ -1,10 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { jsonForScript } from '../../lib/json-script';
-import { bg } from '../../i18n/bg';
 
 // Rendered per request but never cached; the lines come from /api/cart-lines in the browser.
 export const prerender = false;
+
+const { bg } = Astro.locals;
 
 const t = bg.cart;
 ---

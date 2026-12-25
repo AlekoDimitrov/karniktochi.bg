@@ -8,9 +8,10 @@ import { env } from 'cloudflare:workers';
 import { mediaBase } from '../lib/media-base';
 import { jsonForScript } from '../lib/json-script';
 import { galleryPhotos } from '../lib/photos';
-import { bg } from '../i18n/bg';
 import { formatPrice } from '../lib/format';
 import { hasChoices, optionText, type ProductPageData } from '../lib/catalog';
+
+const { bg } = Astro.locals;
 
 interface Props { data: ProductPageData; preview?: boolean }
 const { data, preview = false } = Astro.props;
@@ -150,10 +151,12 @@ const variantData = d.variants.map((v) => ({
           </dl>
         )
       }
-      <div class="care">
-        <strong>{bg.product.careTitle}</strong>
-        <span>{bg.product.careText}</span>
-      </div>
+      {bg.product.careText && (
+        <div class="care">
+          <strong>{bg.product.careTitle}</strong>
+          <span>{bg.product.careText}</span>
+        </div>
+      )}
       <div class="pdp__facts">
         <span>{bg.product.returns}</span>
         <span>{bg.product.shipsFrom}</span>

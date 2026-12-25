@@ -1,13 +1,14 @@
 ---
 import { env } from 'cloudflare:workers';
 import Layout from '../../../layouts/Layout.astro';
-import { bg } from '../../../i18n/bg';
 import { bankTransfer } from '../../../lib/config';
 import { formatPrice } from '../../../lib/format';
 import { formatBgPhone } from '../../../lib/checkout-input';
 import { getOrderByPublicId, itemTitle } from '../../../lib/orders';
 
 export const prerender = false;
+
+const { bg } = Astro.locals;
 
 const t = bg.thanks;
 const changed = { items: t.changedItems, details: t.changedDetails }[Astro.url.searchParams.get('promeneno') ?? ''];
