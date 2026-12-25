@@ -2,7 +2,12 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"compatibility_date": "2026-10-19",
 	"compatibility_flags": ["global_fetch_strictly_public"],
+	// The top level is PRODUCTION (Worker karniktochi). Launch steps: docs/LAUNCH.md.
 	"name": "karniktochi",
+	// The next production deploy attaches karniktochi.com and creates its DNS record.
+	"routes": [{ "pattern": "karniktochi.com", "custom_domain": true }],
+	// Turned off as the last launch step, once karniktochi.com serves the shop.
+	"workers_dev": true,
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"assets": {
 		"directory": "./dist",
@@ -26,8 +31,8 @@
 		}
 	],
 	// Product photos (src/lib/photos.ts). Customers load them from MEDIA_BASE_URL, never through the Worker.
-	// Local dev uses wrangler's local R2 simulation only. The bucket isn't created on Cloudflare yet, so a
-	// deploy fails until it is; no production deploy before media.karniktochi.com exists (DECISIONS).
+	// Local dev uses wrangler's local R2 simulation only. A production deploy needs the bucket and its custom domain
+	// media.karniktochi.com to exist first (docs/LAUNCH.md, part A).
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
@@ -49,6 +54,8 @@
 		// Sender for all emails. The domain must be verified in Resend.
 		"EMAIL_FROM": "Карник Точи <orders@karniktochi.com>",
 		// Cloudflare Access (protects /admin): team domain like "yourteam.cloudflareaccess.com" and the app's AUD tag.
+		// EMPTY UNTIL LAUNCH: while either is empty, the production /admin answers 403 to everyone. The team domain is
+		// karniktochi.cloudflareaccess.com; the AUD comes from the new Access application (docs/LAUNCH.md, part A).
 		"ACCESS_TEAM_DOMAIN": "",
 		"ACCESS_AUD": "",
 		// Where customers load product photos from: the bucket's custom domain, without a trailing slash.
