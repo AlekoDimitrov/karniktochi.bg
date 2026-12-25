@@ -83,7 +83,7 @@ export function customerEmail(o: Order, bank: BankDetails | null, t: SiteTexts['
     [greeting(t.greeting, o.customerName)],
     [fill(t.thanks)],
     [fill(t.call)],
-    ['Поръчани продукти:', ...itemLines(o), `Общо: ${formatPrice(o.totalCents)} (без доставката)`],
+    ['Поръчани продукти:', ...itemLines(o), `Общо: ${formatPrice(o.totalCents)} (${o.freeShipping ? 'с безплатна доставка' : 'без доставката'})`],
     [customerDeliveryLine(o), `Плащане: ${paymentLine(o)}`],
     ...(o.paymentMethod === 'bank_transfer' && bank
       ? [[fill(t.bank), ...bankLines(o, bank)]]
@@ -115,7 +115,7 @@ export function ownerEmail(o: Order) {
       `Телефон: ${formatBgPhone(o.phone)}`,
       ...(o.email ? [`Имейл: ${o.email}`] : []),
     ],
-    [deliveryLine(o), `Плащане: ${paymentLine(o)}`],
+    [deliveryLine(o), `Плащане: ${paymentLine(o)}`, ...(o.freeShipping ? ['Безплатна доставка: куриера плаща магазинът.'] : [])],
     itemLines(o),
     ...(o.customerNote ? [[`Бележка от клиента: ${o.customerNote}`]] : []),
     ['Обадете се на клиента и сменете статуса в /admin.'],

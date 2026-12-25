@@ -22,7 +22,7 @@ export const LOCKED = new Set(['checkout.submit']);
 
 /** Texts that may be left empty; the page then shows nothing there. Buttons, titles and labels can't be. */
 const MAY_BE_EMPTY = new Set([
-  'nav.topBar',
+  'nav.topBar', 'shipping.freeOver',
   'home.workshopEyebrow', 'home.workshopText', 'home.workshopCaption', 'home.workshopPostmarkYear', 'home.sharpeningText',
   'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.careText',
   'product.returns', 'product.shipsFrom', 'footer.about', 'email.questions', 'company.returnsAddress',
@@ -82,6 +82,8 @@ const legalValues = (t: SiteTexts): Record<string, string> => ({
   'адрес за връщане': t.company.returnsAddress,
   имейл: t.footer.email,
   телефон: t.footer.phone,
+  // With free shipping switched off the page shows a highlighted gap instead of a wrong promise.
+  'безплатна доставка над': t.shipping.freeOver || '[сума]',
 });
 export const LEGAL_NAMES = Object.keys(legalValues(bg));
 
@@ -117,7 +119,7 @@ export const TEXT_GROUPS: TextGroup[] = [
   { id: 'returns', title: 'Право на отказ и връщане', about: 'Legal page', prefixes: [], legal: 'returns' },
   { id: 'privacy', title: 'Политика за поверителност', about: 'Legal page', prefixes: [], legal: 'privacy' },
   { id: 'home', title: 'Home page', about: 'The big banner, the workshop, sharpening', prefixes: ['hero', 'home'] },
-  { id: 'site', title: 'Menu, footer and contacts', about: 'Phone, email, address, menu, category names, what Google shows', prefixes: ['siteName', 'defaultTitle', 'defaultDescription', 'nav', 'categories', 'categoriesShort', 'footer'] },
+  { id: 'site', title: 'Menu, footer and contacts', about: 'Free shipping, phone, email, address, menu, category names, what Google shows', prefixes: ['siteName', 'defaultTitle', 'defaultDescription', 'shipping', 'nav', 'categories', 'categoriesShort', 'footer'] },
   { id: 'shop', title: 'Shop and product pages', about: 'Texts around the products (the products themselves are under Products)', prefixes: ['shop', 'product'] },
   { id: 'cart', title: 'Cart and checkout', about: 'Cart, order form, messages, thank-you page', prefixes: ['cart', 'checkout', 'thanks', 'notFound'] },
   { id: 'emails', title: 'Email to the customer', about: 'Sent after every order', prefixes: ['email'] },
@@ -133,12 +135,13 @@ const LABELS: Record<string, string> = {
   'company.name': 'Company name', 'company.eik': 'ЕИК', 'company.address': 'Registered address (седалище)', 'company.returnsAddress': 'Address for returned goods',
   'footer.street': 'Shop address: street', 'footer.city': 'Shop address: city', 'footer.postalCode': 'Shop address: postal code',
   'nav.topBar': 'Bar above the menu (leave empty to hide it)',
+  'shipping.freeOver': 'Free shipping for orders above (€). Changes the bar, cart, new orders and legal pages. Empty = no free shipping',
   defaultTitle: 'Title in Google', defaultDescription: 'Description in Google', siteName: 'Name of the shop',
   'hero.eyebrow': 'Small line above the title', 'home.workshopEyebrow': 'Workshop: small line above the title', 'shop.eyebrow': 'Small line above the title',
   'home.trust.0': 'Promise 1', 'home.trust.1': 'Promise 2', 'home.trust.2': 'Promise 3',
 };
 const SECTIONS: Record<string, string> = {
-  hero: 'Banner', home: 'Rest of the page', nav: 'Menu', categories: 'Category names', categoriesShort: 'Short category names (menu and chips)',
+  hero: 'Banner', home: 'Rest of the page', shipping: 'Free shipping', nav: 'Menu', categories: 'Category names', categoriesShort: 'Short category names (menu and chips)',
   footer: 'Footer and contacts', shop: 'Lists of products', product: 'Product page', cart: 'Cart', checkout: 'Order form', thanks: 'Thank-you page', notFound: 'Page not found',
 };
 
@@ -209,6 +212,7 @@ export async function saveTexts(db: D1Database, group: TextGroup, form: TextsFor
     else if (value.length > max) errors.set(key, `Too long: ${value.length} characters, at most ${max}.`);
     else if (unknown.length) errors.set(key, `The site doesn’t know ${list(unknown)}. ${known.length ? `Here you can use ${list(known)}.` : 'Remove the { } brackets.'}`);
     else if (key === 'footer.email' && !isEmail(value)) errors.set(key, 'Enter a valid email address.');
+    else if (key === 'shipping.freeOver' && value && !/^[1-9]\d{0,4}$/.test(value)) errors.set(key, 'Enter a whole number of euro, for example 120, or leave it empty.');
   }
   if (group.legal && form.ready && /\[[^\]]+\]/.test(form.values.get(`legal.${group.legal}`) ?? '')) {
     errors.set('ready', 'The page still has text in [square brackets]. Fill it in before marking the page as final.');

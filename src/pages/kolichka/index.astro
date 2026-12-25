@@ -21,7 +21,7 @@ const t = bg.cart;
       <p class="visually-hidden" role="status" data-cart-live></p>
       <div class="cart-total" data-cart-summary hidden>
         <div class="cart-total__row"><span>{t.total}</span><strong data-cart-total></strong></div>
-        <small>{t.shippingNote}</small>
+        <small data-shipping>{t.shippingNote}</small>
         <div class="cart-fixed" data-cart-fixed role="status" hidden></div>
         <div class="cart-blocked" data-cart-blocked hidden>
           <p class="form-error" id="cart-blocked-msg">{t.blocked}</p>
@@ -51,7 +51,7 @@ const t = bg.cart;
       </div>
     </li>
   </template>
-  <script type="application/json" id="cart-text" set:html={jsonForScript(t)} />
+  <script type="application/json" id="cart-text" set:html={jsonForScript({ ...t, freeOver: bg.shipping.freeOver })} />
 </Layout>
 
 <script>
@@ -60,6 +60,7 @@ const t = bg.cart;
   import { cartProblems, cartScreen, fixCart, limitQty, tooManyPieces } from '../../lib/cart-stock';
   import { MAX_ORDER_PIECES } from '../../lib/checkout-input';
   import { formatPrice } from '../../lib/format';
+  import { isFreeShipping } from '../../lib/shipping';
 
   // Details for the variants in the cart, with live stock. Filled from /api/cart-lines.
   let catalog: CartLines = {};
@@ -185,6 +186,8 @@ const t = bg.cart;
     }
     show(lines.length, 'loaded');
     totalEl.textContent = formatPrice(total);
+    const free = isFreeShipping(total, t.freeOver);
+    $('[data-shipping]').textContent = free ? t.shippingFree : t.shippingNote;
 
     const tooMany = tooManyPieces(lines);
     const isBlocked = problems.size > 0 || tooMany;
@@ -203,7 +206,7 @@ const t = bg.cart;
     // Screen readers hear what a change did; the first drawing is the page itself.
     if (drawn && lines.length) {
       const said = [...lowered].map(([id, n]) => `${nameOf({ id, qty: n })}: ${t.lowered.replaceAll('{n}', String(n))}`);
-      $('[data-cart-live]').textContent = [...said, `${t.total}: ${formatPrice(total)}`].join(' ');
+      $('[data-cart-live]').textContent = [...said, `${t.total}: ${formatPrice(total)}`, ...(free ? [t.shippingFree] : [])].join(' ');
     }
     drawn = true;
   };

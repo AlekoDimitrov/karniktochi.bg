@@ -22,7 +22,7 @@ const bankEnabled = bankTransfer() !== null;
         <h2>{t.summary}</h2>
         <ul class="summary" data-summary></ul>
         <div class="cart-total__row"><span>{bg.cart.total}</span><strong data-total></strong></div>
-        <small class="muted">{bg.cart.shippingNote}</small>
+        <small class="muted" data-shipping>{bg.cart.shippingNote}</small>
         <a class="link-orange" href="/kolichka/">← {bg.cart.title}</a>
       </section>
 
@@ -93,7 +93,7 @@ const bankEnabled = bankTransfer() !== null;
       <small class="muted">{t.callNote}</small>
     </form>
   </div>
-  <script type="application/json" id="checkout-data" set:html={jsonForScript({ t })} />
+  <script type="application/json" id="checkout-data" set:html={jsonForScript({ t, shipping: { freeOver: bg.shipping.freeOver, free: bg.cart.shippingFree, note: bg.cart.shippingNote } })} />
 </Layout>
 
 <script>
@@ -102,9 +102,11 @@ const bankEnabled = bankTransfer() !== null;
   import { cartProblems, tooManyPieces } from '../../lib/cart-stock';
   import { MAX_ORDER_PIECES } from '../../lib/checkout-input';
   import { formatPrice } from '../../lib/format';
+  import { isFreeShipping } from '../../lib/shipping';
 
-  const { t } = JSON.parse(document.getElementById('checkout-data')!.textContent!) as {
+  const { t, shipping } = JSON.parse(document.getElementById('checkout-data')!.textContent!) as {
     t: Record<string, string> & { errors: Record<string, string> };
+    shipping: { freeOver: string; free: string; note: string };
   };
   let catalog: CartLines = {};
   // What the summary shows. Exactly this is ordered, whatever other tabs do to the cart meanwhile.
@@ -157,6 +159,7 @@ const bankEnabled = bankTransfer() !== null;
       total += p.priceCents * l.qty;
     }
     document.querySelector<HTMLElement>('[data-total]')!.textContent = formatPrice(total);
+    document.querySelector<HTMLElement>('[data-shipping]')!.textContent = isFreeShipping(total, shipping.freeOver) ? shipping.free : shipping.note;
   }
   checkCart();
 

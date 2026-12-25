@@ -449,6 +449,7 @@ input[aria-invalid='true'] { border-color: #b3261e; }
 .product-row[data-status='archived'] { border-left-color: var(--muted); opacity: 0.85; }
 .product-row__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; overflow-wrap: anywhere; }
 .product-row__name { font-size: 17px; }
+.badge--free { background: var(--accent); color: var(--ink); }
 .badge--demo { background: var(--purple); color: var(--cream); }
 .product-row__facts { display: flex; flex-wrap: wrap; gap: 4px 32px; margin: 0; }
 .product-row__facts div { display: flex; gap: 6px; }

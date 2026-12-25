@@ -6,7 +6,8 @@ import { deliver, orderEmails } from './email';
 import { orderableVariants } from './catalog';
 import { getOrder, getOrderByPublicId, insertOrder, itemTitle, OutOfStockError, recentOrdersByEmail, type Order } from './orders';
 import { visibility } from './products';
-import { readTexts, siteTexts } from './texts';
+import { isFreeShipping } from './shipping';
+import { readTexts, siteTexts, type SiteTexts } from './texts';
 
 export type CreateOrderResult =
   /** `changed`: an earlier attempt of this checkout was already saved, with other items or details than this one. */
@@ -38,7 +39,10 @@ export async function createOrder(raw: unknown, waitUntil: (p: Promise<unknown>)
 
   // Prices and names always come from D1, never from the browser. Drafts, archived products and
   // archived variants can't be ordered.
-  const variants = await orderableVariants(env.DB, input.items.map((i) => i.variantId), visibility);
+  const [variants, texts] = await Promise.all([
+    orderableVariants(env.DB, input.items.map((i) => i.variantId), visibility),
+    currentTexts(),
+  ]);
   if (input.items.some((i) => !variants.has(i.variantId))) return { ok: false, errors: { items: 'items' } };
   const items = input.items.map((i) => {
     const { variantId, productId, name, optionLabel, priceCents } = variants.get(i.variantId)!;
@@ -52,21 +56,30 @@ export async function createOrder(raw: unknown, waitUntil: (p: Promise<unknown>)
   let placed: { id: number; publicId: string; reference: string };
   try {
     // Every catalog variant has a stock row, so there is no starting stock to pass.
-    placed = await insertOrder(env.DB, { ...input, items }, {}, input.key ?? undefined);
+    placed = await insertOrder(env.DB, { ...input, items, freeShipping: isFreeShipping(total, texts.shipping.freeOver) }, {}, input.key ?? undefined);
   } catch (e) {
     // The save can go through although D1 reports a lost connection, and the same checkout can arrive twice at once.
     const saved = input.key ? await getOrderByPublicId(env.DB, input.key).catch(() => null) : null;
     if (saved) {
       // With a lost connection nobody has sent the emails yet; otherwise the other request does.
-      if (!(e instanceof OutOfStockError) && !/UNIQUE constraint/.test(String((e as Error)?.message ?? e))) waitUntil(sendOrderEmails(saved.id, bank));
+      if (!(e instanceof OutOfStockError) && !/UNIQUE constraint/.test(String((e as Error)?.message ?? e))) waitUntil(sendOrderEmails(saved.id, bank, texts));
       return alreadyPlaced(saved, input);
     }
     if (e instanceof OutOfStockError) return { ok: false, outOfStock: e.variantIds.map((id) => itemTitle(variants.get(id)!)) };
     throw e;
   }
 
-  waitUntil(sendOrderEmails(placed.id, bank));
+  waitUntil(sendOrderEmails(placed.id, bank, texts));
   return { ok: true, publicId: placed.publicId, reference: placed.reference };
+}
+
+/** The site's texts and the free shipping amount; the originals if they can't be read, as on the pages. */
+async function currentTexts(): Promise<SiteTexts> {
+  const saved = await readTexts(env.DB).catch((e) => {
+    console.error('Reading the site texts failed; using the originals:', e);
+    return new Map<string, string>();
+  });
+  return siteTexts(saved);
 }
 
 async function withinLimit(ip: string | null): Promise<boolean> {
@@ -87,10 +100,9 @@ function alreadyPlaced(order: Order, input: CheckoutInput): CreateOrderResult {
   return { ok: true, publicId: order.publicId, reference: order.reference, ...(changed && { changed }) };
 }
 
-async function sendOrderEmails(orderId: number, bank: ReturnType<typeof bankTransfer>) {
+async function sendOrderEmails(orderId: number, bank: ReturnType<typeof bankTransfer>, texts: SiteTexts) {
   const order = await getOrder(env.DB, orderId);
   if (!order) return;
-  const texts = siteTexts(await readTexts(env.DB).catch(() => new Map()));
   let emails = orderEmails(order, { from: env.EMAIL_FROM, notify: env.SHOP_NOTIFY_EMAIL }, bank, texts.email);
   if (order.email && (await recentOrdersByEmail(env.DB, order.email).catch(() => 0)) > CUSTOMER_EMAILS_PER_DAY) {
     emails = emails.filter((e) => e.to !== order.email || e.to === env.SHOP_NOTIFY_EMAIL);

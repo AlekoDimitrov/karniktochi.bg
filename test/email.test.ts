@@ -17,6 +17,7 @@ const order = (over: Partial<Order> = {}): Order => ({
   customerNote: 'Звънете след 17 ч.',
   paymentMethod: 'bank_transfer',
   totalCents: 40800,
+  freeShipping: false,
   internalNote: '',
   createdAt: '2026-10-29T10:00:00Z',
   updatedAt: '2026-10-29T10:00:00Z',

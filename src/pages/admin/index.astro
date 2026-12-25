@@ -110,6 +110,7 @@ const when = formatSofiaDateTime;
         <div class="order__head">
           <strong>{o.reference}</strong>
           <span class="badge">{statusLabel[o.status]}</span>
+          {o.freeShipping && <span class="badge badge--free">Free shipping: you pay the courier</span>}
           <span class="muted">{when(o.createdAt)}</span>
           <strong class="order__total">{formatPrice(o.totalCents)}</strong>
         </div>

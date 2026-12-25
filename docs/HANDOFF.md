@@ -4,11 +4,13 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: bar above the menu (user's request, 2026-12-25)
+## Latest task: free shipping above 120 € (user's request, 2026-12-25)
 
-- "Безплатна доставка при поръчка над 120 €" on every shop page; editable in Texts → Menu, footer and contacts, empty hides it.
-- Open, asked the user: the cart/checkout note, the terms (section 6), /dostavka/, and the order emails still say the customer always pays
-  the courier (DECISIONS 2026-10-29), and the admin doesn't mark orders whose shipping the shop pays. Must agree before launch.
+- One setting, Texts → Menu, footer and contacts → Free shipping (`shipping.freeOver`), feeds the bar above the menu, cart, checkout,
+  legal pages (`{безплатна доставка над}`) and new orders. Only totals above it count; empty switches it off (`src/lib/shipping.ts`).
+- Each order stores `free_shipping` (migration 0005); the admin list, thank-you page and emails show it.
+- On staging, the owner had already edited the legal pages and marked them final; four delivery sentences in the saved `legal.terms` and
+  `legal.delivery` were corrected in the database, the rest left as written.
 
 ## Before that: texts in the admin (user's request, 2026-12-25)
 

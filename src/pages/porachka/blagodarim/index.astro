@@ -44,7 +44,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
               ))}
             </ul>
             <div class="cart-total__row">
-              <span>{t.total} <small class="muted">({t.shippingExtra})</small></span>
+              <span>{t.total} <small class="muted">({order.freeShipping ? t.shippingFree : t.shippingExtra})</small></span>
               <strong>{formatPrice(order.totalCents)}</strong>
             </div>
           </section>

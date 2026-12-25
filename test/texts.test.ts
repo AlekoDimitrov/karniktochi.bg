@@ -63,7 +63,7 @@ describe('site texts', () => {
   });
 
   it('let the bar above the menu be changed, or emptied to hide it', async () => {
-    expect(siteTexts(await readTexts(db)).nav.topBar).toBe('Безплатна доставка при поръчка над 120 €');
+    expect(siteTexts(await readTexts(db)).nav.topBar).toBe('Безплатна доставка при поръчка над {amount} €');
     expect(await save('site', { 'nav.topBar': '' })).toEqual({ ok: true });
     expect(siteTexts(await readTexts(db)).nav.topBar).toBe('');
   });
@@ -94,6 +94,14 @@ describe('legal pages', () => {
     for (const id of ['terms', 'privacy', 'returns'] as const) expect(JSON.stringify(legalPage(saved, id))).toContain('НОВА ЕООД');
     for (const id of legalIds) expect(JSON.stringify(legalPage(saved, id))).not.toMatch(/\{(фирма|ЕИК|адрес|имейл|телефон)/);
     expect(unfilled(group('company'), saved)).toBe(0);
+  });
+
+  it('name the free shipping amount set in the admin', async () => {
+    expect(JSON.stringify(legalPage(await readTexts(db), 'delivery'))).toContain('При поръчка над 120 € доставката е безплатна');
+    expect(await save('site', { 'shipping.freeOver': '150' })).toEqual({ ok: true });
+    for (const id of ['terms', 'delivery'] as const) expect(JSON.stringify(legalPage(await readTexts(db), id))).toContain('При поръчка над 150 € доставката е безплатна');
+    for (const bad of ['120 €', '99.90', '0', '-5']) expect(await save('site', { 'shipping.freeOver': bad })).toMatchObject({ ok: false });
+    expect(await save('site', { 'shipping.freeOver': '' })).toEqual({ ok: true });
   });
 
   it('become final only when marked so and nothing is left to fill in', async () => {

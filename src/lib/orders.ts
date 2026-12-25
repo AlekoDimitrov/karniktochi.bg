@@ -24,6 +24,8 @@ export type NewOrder = {
   deliveryDetails: string;
   customerNote: string;
   paymentMethod: PaymentMethod;
+  /** The shop pays the courier (src/lib/shipping.ts). */
+  freeShipping?: boolean;
   items: OrderItem[];
 };
 
@@ -40,7 +42,8 @@ export type OrderItem = {
 /** How an item is named in emails, the admin and the thank-you page. */
 export const itemTitle = (i: Pick<OrderItem, 'name' | 'optionLabel'>) => (i.optionLabel ? `${i.name} (${i.optionLabel})` : i.name);
 
-export type Order = Omit<NewOrder, 'items'> & {
+export type Order = Omit<NewOrder, 'items' | 'freeShipping'> & {
+  freeShipping: boolean;
   id: number;
   publicId: string;
   reference: string;
@@ -101,8 +104,8 @@ export async function insertOrder(
   const insertOrderStmt = db
     .prepare(
       `INSERT INTO orders (public_id, customer_name, phone, email, city, delivery_method, delivery_details,
-         customer_note, payment_method, total_cents)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+         customer_note, payment_method, total_cents, free_shipping)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
     )
     .bind(
       publicId,
@@ -115,6 +118,7 @@ export async function insertOrder(
       order.customerNote,
       order.paymentMethod,
       totalCents,
+      order.freeShipping ? 1 : 0,
     );
   stmts.push(insertOrderStmt);
   for (const item of order.items) {
@@ -237,6 +241,7 @@ type OrderRow = {
   customer_note: string;
   payment_method: PaymentMethod;
   total_cents: number;
+  free_shipping: number;
   internal_note: string;
   created_at: string;
   updated_at: string;
@@ -266,6 +271,7 @@ const toOrder = (r: OrderRow, items: ItemRow[]): Order => ({
   customerNote: r.customer_note,
   paymentMethod: r.payment_method,
   totalCents: r.total_cents,
+  freeShipping: r.free_shipping === 1,
   internalNote: r.internal_note,
   createdAt: r.created_at,
   updatedAt: r.updated_at,

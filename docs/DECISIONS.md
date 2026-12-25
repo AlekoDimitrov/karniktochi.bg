@@ -182,4 +182,6 @@ Reason: the user's answers to the plan's decisions (2026-11-26).
 needs an explicit request each time.
 
 **2026-12-25: Free shipping for orders over 120 EUR, announced in a bar above the menu.** The user's choice. It changes the 2026-10-29
-decision (the customer always pays the courier); the other texts and the order flow don't reflect it yet.
+decision (the customer always pays the courier): up to and including 120 EUR that still holds.
+- The amount is one setting in /admin/texts/. Reason: the bar, cart, legal pages and orders can't disagree.
+- The order stores whether shipping was free. Reason: a later change of the amount must not alter a promise already made.

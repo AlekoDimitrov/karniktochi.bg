@@ -6,8 +6,12 @@ export const bg = {
   defaultTitle: "Карник Точи — японски ножове и заточване в София от 1939 г.",
   defaultDescription:
     "Японски кухненски ножове от третото поколение на семейна работилница за заточване в София. Доставка в цяла България.",
+  // Orders above this many euro ship free (src/lib/shipping.ts); {amount} in topBar is this number.
+  shipping: {
+    freeOver: "120",
+  },
   nav: {
-    topBar: "Безплатна доставка при поръчка над 120 €",
+    topBar: "Безплатна доставка при поръчка над {amount} €",
     knives: "Ножове",
     sharpening: "Заточване",
     about: "За нас",
@@ -115,6 +119,7 @@ export const bg = {
     qty: "Количество",
     remove: "Премахни",
     total: "Общо",
+    shippingFree: "Безплатна доставка: куриера плащаме ние.",
     shippingNote:
       "Доставката се заплаща отделно при получаване, по тарифата на Еконт или Спиди.",
     checkout: "Към поръчката",
@@ -202,6 +207,7 @@ export const bg = {
     emailSent: "Ще получите имейл с подробностите на {email}.",
     total: "Общо",
     shippingExtra: "без доставката",
+    shippingFree: "с безплатна доставка",
     bankTitle: "Плащане по банков път",
     bankText:
       "Моля, преведете сумата по сметката по-долу. Изпращаме поръчката, след като плащането постъпи.",
