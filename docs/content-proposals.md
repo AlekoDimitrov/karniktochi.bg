@@ -41,7 +41,6 @@ If the company is **not** registered for VAT, "ДДС включено" on the p
 
 - `product.payNote` says "Плащане в брой/ с карта при получаване." Is paying the courier by card always possible? If
   not: "Плащане при получаване (наложен платеж)." There is also a stray space after "брой/".
-- `product.shipsFrom` says "Изпращане от София". Right for every product?
 - `home.trust` says "Изпращаме с куриер по ваш избор"; the cart and the legal pages say Econt or Speedy.
 - `home.trust` offers "наложен платеж / банков превод", but bank transfer is switched off.
 - `home.sharpeningText`: "гр София, и гр. Варна" → "в София и Варна". `home.workshopText`: "1939г." → "1939 г.".

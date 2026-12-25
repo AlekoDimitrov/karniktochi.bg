@@ -139,6 +139,7 @@ const LABELS: Record<string, string> = {
   'reviews.title': 'Title', 'reviews.rating': 'Rating, always in view (empty = left out)', 'reviews.link': 'Link to Google',
   ...Object.fromEntries(bg.reviews.items.map((_, i) => [`reviews.items.${i}`, `Text ${i + 1} (empty = left out; all empty = no bar)`])),
   'shipping.freeOver': 'Free shipping for orders above (€). Changes the cart and new orders; write it in the legal pages yourself. Empty = no free shipping',
+  'product.shipsFrom': 'Delivery time after shipping',
   defaultTitle: 'Title in Google', defaultDescription: 'Description in Google', siteName: 'Name of the shop',
   'hero.eyebrow': 'Small line above the title', 'home.workshopEyebrow': 'Workshop: small line above the title', 'shop.eyebrow': 'Small line above the title',
   'home.trust.0': 'Promise 1', 'home.trust.1': 'Promise 2', 'home.trust.2': 'Promise 3',
