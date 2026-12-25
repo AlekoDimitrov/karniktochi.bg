@@ -419,6 +419,8 @@ input[aria-invalid='true'] { border-color: #b3261e; }
 .order__items { margin: 0; padding-left: 18px; }
 .order__note { margin-top: 6px; padding: 8px 12px; background: var(--sand); border-radius: var(--radius); }
 .tel { display: inline-flex; align-items: center; min-height: 44px; font-size: 20px; font-weight: 700; color: var(--orange-text); text-decoration: underline; }
+/* An order still to call: the number is a button-sized tap-to-call link. */
+.tel--call { min-height: 52px; padding: 0 18px; margin: 4px 0; font-size: 22px; border: 2px solid var(--orange-text); border-radius: var(--radius); text-decoration: none; }
 .order__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
 .order__form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
 .order__internal { flex: 1 1 280px; }

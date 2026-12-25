@@ -47,11 +47,8 @@ function toHtml(paragraphs: string[][]) {
 export function customerEmail(o: Order, bank: BankDetails | null) {
   const paras = [
     [`Здравейте, ${o.customerName},`],
-    [`Благодарим ви за поръчката! Номерът ѝ е ${o.reference}.`],
-    [
-      `Ще ви се обадим на ${formatBgPhone(o.phone)}, за да потвърдим поръчката, преди да я изпратим.`,
-      'Поръчката не е изпратена, докато не я потвърдим по телефона.',
-    ],
+    [`Благодарим ви за поръчката! Тя е получена и приета. Номерът ѝ е ${o.reference}.`],
+    [`Ще ви се обадим на ${formatBgPhone(o.phone)}, за да уточним доставката.`],
     ['Поръчани продукти:', ...itemLines(o), `Общо: ${formatPrice(o.totalCents)} (без доставката)`],
     [deliveryLine(o), `Плащане: ${paymentLine(o)}`],
     ...(o.paymentMethod === 'bank_transfer' && bank
@@ -61,7 +58,7 @@ export function customerEmail(o: Order, bank: BankDetails | null) {
     ['Поздрави,', 'Карник Точи'],
   ];
   return {
-    subject: `Поръчка ${o.reference} е получена — Карник Точи`,
+    subject: `Поръчка ${o.reference} е приета — Карник Точи`,
     text: paras.map((p) => p.join('\n')).join('\n\n'),
     html: toHtml(paras),
   };

@@ -8,7 +8,7 @@ See also @AGENTS.md (dev server usage and Astro docs links).
 
 - **Astro** (TypeScript, `astro/tsconfigs/strict`) deployed to **Cloudflare Workers** via `@astrojs/cloudflare`. Worker config lives in `wrangler.jsonc`.
 - **Products** live in **D1** (`products` and `variants` tables, `migrations/0002_products.sql`; SQL in `src/lib/catalog.ts`). Each product has one option dimension and one or more variants; stock, cart lines and order items are keyed by variant id. They are managed in /admin, not in repo files.
-- **No payment processor.** Bulgaria only. Cash on delivery (default) or bank transfer (switched by `ENABLE_BANK_TRANSFER` in `wrangler.jsonc`). Every order is confirmed by phone before shipping.
+- **No payment processor.** Bulgaria only. Cash on delivery (default) or bank transfer (switched by `ENABLE_BANK_TRANSFER` in `wrangler.jsonc`). An order is accepted when it is placed; every order is still phoned before shipping, to arrange delivery (admin status "To call" → "Called").
 - **Prices are in EUR.** Store amounts as integer cents; format for display only (`formatPrice()`).
 - **Cart** is client-side (`src/scripts/cart.ts`, localStorage). The server recomputes all prices from D1.
 - **Orders** live in **Cloudflare D1** (binding `DB`, schema in `migrations/`). `src/lib/orders.ts` holds the SQL; `createOrder()` in `src/lib/checkout.ts` is the single entry point for placing an order (add rate limiting/captcha there).

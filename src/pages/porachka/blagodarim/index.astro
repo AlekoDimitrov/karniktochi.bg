@@ -28,6 +28,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
             <div class="muted">{t.number}</div>
             <div class="thanks__ref">{order.reference}</div>
           </div>
+          <p>{t.accepted}</p>
           <p>{t.call.replace('{phone}', formatBgPhone(order.phone))}</p>
           {order.email && <p>{t.emailSent.replace('{email}', order.email)}</p>}
           <section class="checkout__box">

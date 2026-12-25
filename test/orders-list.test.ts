@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { freshDb } from './d1';
-import { listOrders, listOrdersPage, ORDERS_PAGE_SIZE } from '../src/lib/orders';
+import { countOrders, listOrders, listOrdersPage, ORDERS_PAGE_SIZE } from '../src/lib/orders';
 
 let db: D1Database;
 let dispose: () => Promise<void>;
@@ -43,6 +43,15 @@ describe('listing orders in the admin', () => {
     expect(cancelled).toHaveLength(30);
     expect(cancelled.every((o) => o.status === 'cancelled' && o.items.length === 1)).toBe(true);
     expect(cancelled[0].id).toBe(150);
+  });
+});
+
+describe('counting orders', () => {
+  it('counts the orders still to call', async () => {
+    expect(await countOrders(db, 'new')).toBe(0);
+    await addOrders(120);
+    expect(await countOrders(db, 'new')).toBe(80);
+    expect(await countOrders(db, 'cancelled')).toBe(40);
   });
 });
 

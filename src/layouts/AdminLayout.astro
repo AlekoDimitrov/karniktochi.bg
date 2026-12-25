@@ -2,8 +2,16 @@
 import '@fontsource-variable/golos-text/wght.css';
 import '../styles/global.css';
 
-interface Props { title: string; active: 'orders' | 'products' }
-const { title, active } = Astro.props;
+import { env } from 'cloudflare:workers';
+import { countOrders } from '../lib/orders';
+
+interface Props {
+  title: string;
+  active: 'orders' | 'products';
+  /** Orders waiting for a call, if the page has already counted them. */
+  toCall?: number;
+}
+const { title, active, toCall = await countOrders(env.DB, 'new') } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -18,8 +26,9 @@ const { title, active } = Astro.props;
     <header class="admin-bar">
       <strong>Karnik Tochi · Admin</strong>
       <nav>
-        <a href="/admin/" aria-current={active === 'orders' ? 'page' : undefined}>Orders</a>
-        <a href="/admin/products/" aria-current={active === 'products' ? 'page' : undefined}>Products</a>        <a href="/">View site</a>
+        <a href="/admin/" aria-current={active === 'orders' ? 'page' : undefined}>Orders{toCall > 0 && ` (${toCall} to call)`}</a>
+        <a href="/admin/products/" aria-current={active === 'products' ? 'page' : undefined}>Products</a>
+        <a href="/">View site</a>
       </nav>
     </header>
     <main class="admin"><slot /></main>

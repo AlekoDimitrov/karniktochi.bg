@@ -35,7 +35,14 @@ describe('order emails', () => {
     expect(shop).toMatchObject({ from: cfg.from, to: 'team@karniktochi.com', replyTo: 'ivan@example.test' });
     expect(customer).toMatchObject({ from: cfg.from, to: 'ivan@example.test' });
     expect(customer.replyTo).toBeUndefined(); // replies go to the sender, orders@
-    expect(customer.subject).toBe('Поръчка KT-00007 е получена — Карник Точи');
+    expect(customer.subject).toBe('Поръчка KT-00007 е приета — Карник Точи');
+  });
+
+  it('tells the customer the order is accepted, and calls only to arrange delivery', () => {
+    const [, customer] = orderEmails(order(), cfg, bank);
+    expect(customer.text).toContain('Благодарим ви за поръчката! Тя е получена и приета. Номерът ѝ е KT-00007.');
+    expect(customer.text).toContain('за да уточним доставката.');
+    expect(customer.subject + customer.text + customer.html).not.toMatch(/потвър/i);
   });
 
   it('names each size, the delivery address and, for bank transfer, the account and reference', () => {

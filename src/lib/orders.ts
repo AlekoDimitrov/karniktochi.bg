@@ -286,6 +286,11 @@ export async function listOrdersPage(db: D1Database, { status, page = 1 }: { sta
   return { orders, total, page, pages: Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE)) };
 }
 
+/** How many orders have this status (uses the (status, created_at) index). */
+export async function countOrders(db: D1Database, status: OrderStatus): Promise<number> {
+  return (await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE status = ?').bind(status).first<number>('n')) ?? 0;
+}
+
 async function getOrderWhere(db: D1Database, column: 'id' | 'public_id', value: number | string) {
   const row = await db.prepare(`SELECT * FROM orders WHERE ${column} = ?`).bind(value).first<OrderRow>();
   if (!row) return null;

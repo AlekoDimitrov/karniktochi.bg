@@ -3,10 +3,12 @@ import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import AdminPagination from '../../components/admin/AdminPagination.astro';
 import { formatPrice, formatSofiaDateTime } from '../../lib/format';
+import { orderStatusLabel as statusLabel } from '../../lib/admin-labels';
 import { formatBgPhone } from '../../lib/checkout-input';
 import { parsePage } from '../../lib/catalog';
 import {
   changeStatus,
+  countOrders,
   getOrder,
   itemTitle,
   listOrdersPage,
@@ -20,14 +22,6 @@ import {
 
 export const prerender = false;
 
-const statusLabel: Record<OrderStatus, string> = {
-  new: 'New (to confirm)',
-  confirmed: 'Confirmed',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-  refused: 'Refused (COD)',
-};
 const isStatus = (s: unknown): s is OrderStatus => ORDER_STATUSES.includes(s as OrderStatus);
 
 const filter = Astro.url.searchParams.get('status');
@@ -81,17 +75,18 @@ const page = parsePage(Astro.url.searchParams.get('page'));
 if (page === null) return Astro.redirect(pageHref(1), 303);
 const { orders, total, pages } = await listOrdersPage(env.DB, { status, page });
 if (page > pages) return Astro.redirect(pageHref(pages), 303);
+const toCall = await countOrders(env.DB, 'new');
 const from = (page - 1) * ORDERS_PAGE_SIZE + 1;
 const to = from + orders.length - 1;
 // Sofia time, day/month order (see formatSofiaDateTime for why not Intl).
 const when = formatSofiaDateTime;
 ---
-<AdminLayout title="Orders" active="orders">
+<AdminLayout title="Orders" active="orders" toCall={toCall}>
   <h1 class="page-h1">Orders</h1>
   <nav class="chips" aria-label="Filter by status">
     <a class="chip" href="/admin/" aria-current={!status ? 'page' : undefined}>All</a>
     {ORDER_STATUSES.map((s) => (
-      <a class="chip" href={`/admin/?status=${s}`} aria-current={status === s ? 'page' : undefined}>{statusLabel[s]}</a>
+      <a class="chip" href={`/admin/?status=${s}`} aria-current={status === s ? 'page' : undefined}>{statusLabel[s]}{s === 'new' && toCall > 0 && ` (${toCall})`}</a>
     ))}
   </nav>
   {msg && <p class="admin-msg" role="status">{msg}</p>}
@@ -109,7 +104,7 @@ const when = formatSofiaDateTime;
         <div class="order__body">
           <div>
             <div>{o.customerName}</div>
-            <a class="tel" href={`tel:${o.phone}`}>{formatBgPhone(o.phone)}</a>
+            <a class:list={['tel', { 'tel--call': o.status === 'new' }]} href={`tel:${o.phone}`}>{formatBgPhone(o.phone)}</a>
             {o.email && <div><a href={`mailto:${o.email}`}>{o.email}</a></div>}
             <div>{o.deliveryMethod === 'office' ? 'Courier office' : 'Address'}: {o.city}, {o.deliveryDetails}</div>
             <div>{o.paymentMethod === 'cod' ? 'Cash on delivery' : 'Bank transfer'}</div>

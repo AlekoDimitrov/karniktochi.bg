@@ -4,10 +4,13 @@ import { afterAll } from 'vitest';
 
 const migrations = () => readdirSync('migrations').sort();
 
-/** Runs a SQL file in one batch, so all of it applies or none (no semicolons or `--` inside string literals). */
+/** The statements of a SQL file (no semicolons or `--` inside string literals). */
+const statements = (path: string) =>
+  readFileSync(path, 'utf8').replace(/--.*$/gm, '').split(';').map((s: string) => s.trim()).filter(Boolean);
+
+/** Runs a SQL file in one batch, so all of it applies or none. */
 export async function runSqlFile(db: D1Database, path: string) {
-  const sql = readFileSync(path, 'utf8').replace(/--.*$/gm, '');
-  await db.batch(sql.split(';').map((s: string) => s.trim()).filter(Boolean).map((stmt) => db.prepare(stmt)));
+  await db.batch(statements(path).map((stmt) => db.prepare(stmt)));
 }
 
 /** Applies the migration files in order, from the one after `after` (or the first) up to and including `upTo`. */
@@ -15,7 +18,8 @@ export async function migrate(db: D1Database, { after, upTo }: { after?: string;
   const files = migrations();
   const from = after ? files.indexOf(after) + 1 : 0;
   const to = upTo ? files.indexOf(upTo) + 1 : files.length;
-  for (const file of files.slice(from, to)) await runSqlFile(db, `migrations/${file}`);
+  // One batch for all of them: a round trip per file adds up over hundreds of fresh databases.
+  await db.batch(files.slice(from, to).flatMap((file) => statements(`migrations/${file}`)).map((stmt) => db.prepare(stmt)));
 }
 
 /** Test setup: sets a variant's stock row, creating it if missing (the old admin stock form's upsert). */
