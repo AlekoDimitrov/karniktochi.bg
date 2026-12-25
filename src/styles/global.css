@@ -74,12 +74,8 @@ h1, h2, h3, p { margin: 0; }
 .reviews .icon-play, .reviews[data-paused] .icon-pause { display: none; }
 .reviews[data-paused] .icon-play { display: block; }
 @keyframes reviews { to { transform: translateX(-50%); } }
-/* Less motion: the texts stand still and can be scrolled sideways. */
-@media (prefers-reduced-motion: reduce) {
-  .reviews__window { overflow-x: auto; }
-  .reviews__track { animation: none; }
-  .reviews__copy, .reviews .reviews__pause { display: none; }
-}
+/* Less motion: much slower, like the duck's calm version; the button still stops it. */
+@media (prefers-reduced-motion: reduce) { .reviews__track { animation-duration: 140s; } }
 .site-header { border-bottom: 1px solid rgba(23, 35, 31, 0.15); }
 .site-header__inner {
   max-width: var(--maxw); margin: 0 auto; padding: 12px var(--pad);
