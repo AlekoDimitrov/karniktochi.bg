@@ -188,3 +188,6 @@ decision (the customer always pays the courier): up to and including 120 EUR tha
 
 **2026-12-25: Global products were imported as drafts with stock 0 and no photos.** Reason: only the user knows what can be supplied, and
 the photos on the source site belong to someone else.
+
+**2026-12-25: Product names start with the brand ("Global G-2 нож на готвача 20 см").** The user's choice, for search engines. The separate
+brand line is hidden for such names, so the brand shows once.

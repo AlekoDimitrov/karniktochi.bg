@@ -1,6 +1,6 @@
 ---
 import { formatPrice } from '../lib/format';
-import { priceRange, totalStock } from '../lib/catalog';
+import { brandLine, priceRange, totalStock } from '../lib/catalog';
 import type { Product } from '../lib/products';
 import ProductPhoto from './ProductPhoto.astro';
 
@@ -21,7 +21,7 @@ const price = min === max ? formatPrice(min) : bg.product.from.replace('{price}'
     <ProductPhoto product={p} photo={p.photos[0]} maxSide={900} eager={eager} sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 1100px) 45vw, 290px" />
   </div>
   <div class="card__meta">
-    <span class="card__brand">{p.brand.toUpperCase()}</span>
+    {brandLine(p.brand, p.name) && <span class="card__brand">{p.brand.toUpperCase()}</span>}
     <span class="card__name">{p.name}</span>
     <span class="card__price">
       {price}

@@ -214,6 +214,10 @@ const NEWEST = 'ORDER BY p.created_at DESC, p.id';
 
 /** Products per page on /produkti/ and the category pages. */
 export const PAGE_SIZE = 24;
+/** The brand to show beside a product's name: '' when the name already starts with it ("Global G-2 …"). */
+export const brandLine = (brand: string, name: string) =>
+  `${name} `.toLowerCase().startsWith(`${brand} `.toLowerCase()) ? '' : brand;
+
 /** Related products on a product page (same category, other series). */
 export const RELATED_LIMIT = 4;
 /** Other models on a product page (same series). Series are small; this only caps a mistake. */
@@ -370,7 +374,7 @@ export async function cartLines(db: D1Database, ids: string[], vis: Visibility, 
         id: r.id,
         productId: r.product_id,
         name: r.name,
-        brand: r.brand,
+        brand: brandLine(r.brand, r.name),
         option: r.choices > 1 ? optionText(r.option_label, r.option_value) : '',
         url: `/produkti/${r.product_id}/${r.choices > 1 ? `?v=${encodeURIComponent(r.option_key)}` : ''}`,
         priceCents: r.price_cents,
@@ -447,7 +451,7 @@ export async function orderableVariants(db: D1Database, ids: string[], vis: Visi
       {
         variantId: r.id,
         productId: r.product_id,
-        name: [r.brand, r.name].filter(Boolean).join(' '),
+        name: [brandLine(r.brand, r.name), r.name].filter(Boolean).join(' '),
         optionLabel: optionText(r.option_label, r.option_value),
         priceCents: r.price_cents,
       },

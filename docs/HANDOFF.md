@@ -6,12 +6,15 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 
 ## Latest task: Global knives (user's request, 2026-12-25)
 
-- 114 Global products added to the **staging** database as drafts, stock 0, no photos: names, sizes, model numbers and the price before
-  discount from gamaelit.bg; descriptions written by Claude. 50 have "Доставка до 30 работни дни." at the end of the summary.
-- The same rows as SQL: `~/karniktochi-backups/global-products-2026-12-25.sql` (on the user's computer, not in the repo).
-- Open: photos (from the supplier, with permission; altering another shop's photos to hide the source was refused), stock counts,
-  publishing. /dostavka/ says "Изпращаме до 3 работни дни", which the 30-day products contradict.
-- For launch: the products are on staging only; copy them (with later edits and photos) to production in LAUNCH step 11.
+- 114 Global products on **staging**, published at the user's request, stock 0 (shown as "Изчерпан"), no photos. Sizes, model numbers and
+  the price before discount are from gamaelit.bg. 50 have "Доставка до 30 работни дни." in the summary.
+- Names start with the brand; "нож" only in "нож за/на …"; "алвеоли". Descriptions: series, specifications, company story; never what the
+  knife does (user's wish). A name that starts with the brand isn't preceded by it again (`brandLine` in `src/lib/catalog.ts`).
+- Photos: Global's images are licensed to retailers with an agreement only, and no freely licensed ones were found. Waiting for the user to
+  get permission from the supplier. Altering another shop's photos to hide the source was refused.
+- Open: stock counts. /dostavka/ says "Изпращаме до 3 работни дни", which the 30-day products contradict. gamaelit.bg calls the GF-32 a meat
+  knife, the manufacturer a chef's knife.
+- For launch: copy the products from staging to production (LAUNCH step 11).
 
 ## Before that: free shipping above 120 € (user's request, 2026-12-25)
 
