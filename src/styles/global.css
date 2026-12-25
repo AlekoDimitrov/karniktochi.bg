@@ -357,7 +357,7 @@ h1, h2, h3, p { margin: 0; }
   .card { flex: 0 0 calc(50% - 6px); gap: 10px; }
   .card__name { font-size: 15px; line-height: 1.35; }
   .card__price { font-size: 15px; }
-  .card__delivery { left: 6px; bottom: 6px; max-width: 98px; padding: 4px 7px; border-radius: 6px; font-size: 11px; }
+  .card__delivery { left: 6px; bottom: 6px; max-width: 104px; padding: 3px 6px; border-radius: 6px; font-size: 10.5px; }
   .ribbon { top: 8px; left: 8px; font-size: 10px; padding: 3px 8px; }
 }
 

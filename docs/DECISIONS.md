@@ -197,3 +197,6 @@ cropped, turned and cleaned for a consistent look, not to hide where they come f
 
 **2026-12-25: A longer delivery time is written in the product's summary, not in its own field.** The product page finds "Доставка до N
 работни дни" there and shows it in a highlighted box. No new column or admin field for something 50 products already have in their text.
+
+**2026-12-25: Main product photos lie on coloured paper (the user's choice, after knifewear.com and sharpedgeshop.com).** Only where the
+result looks real; otherwise the white photo stays. The background is ours, the knife itself is not redrawn.
