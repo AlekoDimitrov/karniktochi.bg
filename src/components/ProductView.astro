@@ -9,7 +9,7 @@ import { mediaBase } from '../lib/media-base';
 import { jsonForScript } from '../lib/json-script';
 import { galleryPhotos } from '../lib/photos';
 import { formatPrice } from '../lib/format';
-import { brandLine, hasChoices, optionText, splitDeliveryNote, type ProductPageData } from '../lib/catalog';
+import { brandLine, hasChoices, optionText, specRows, splitDeliveryNote, splitSpecs, type ProductPageData } from '../lib/catalog';
 
 const { bg } = Astro.locals;
 
@@ -22,13 +22,21 @@ const key = Astro.url.searchParams.get('v');
 const selected = d.variants.find((v) => v.optionKey === key) ?? d.variants.find((v) => v.stock > 0) ?? d.variants[0];
 const choices = hasChoices(d);
 
-const specs = [
-  [bg.product.specs.type, d.type],
-  [bg.product.specs.steel, d.steel],
-  [bg.product.specs.blade, d.bladeLengthMm ? `${d.bladeLengthMm} мм` : undefined],
-  [bg.product.specs.handle, d.handle],
-  [bg.product.specs.weight, d.weightG ? `${d.weightG} г` : undefined],
-].filter(([, v]) => v) as [string, string][];
+// Lines such as "Твърдост: 63 HRC." in the description join the table; the rest of it stays text above.
+const described = splitSpecs(d.description);
+const names = bg.product.specs;
+const specs = specRows(
+  {
+    type: [names.type, d.type],
+    steel: [names.steel, d.steel],
+    rest: [
+      [names.blade, d.bladeLengthMm ? `${d.bladeLengthMm} мм` : ''],
+      [names.handle, d.handle],
+      [names.weight, d.weightG ? `${d.weightG} г` : ''],
+    ],
+  },
+  described.rows,
+);
 
 const summary = splitDeliveryNote(d.summary);
 const inStock = Boolean(selected && selected.stock > 0);
@@ -145,7 +153,7 @@ const variantData = d.variants.map((v) => ({
         </p>
         <small>{bg.product.payNote}</small>
       </div>
-      {d.description && <div class="pdp__description">{d.description}</div>}
+      {described.text && <div class="pdp__description">{described.text}</div>}
       {
         specs.length > 0 && (
           <dl class="specs">

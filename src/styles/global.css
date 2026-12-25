@@ -141,8 +141,9 @@ h1, h2, h3, p { margin: 0; }
 .tile__go { font-size: 15px; font-weight: 600; color: var(--orange-text); }
 
 /* Product cards */
-.grid { display: flex; flex-wrap: wrap; gap: 40px 24px; }
-.card { flex: 1 1 240px; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 14px; }
+/* A grid, not flex: cards in a half-empty last row stay the size of the others. */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 40px 24px; }
+.card { min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .card__photo, .photo {
   position: relative; aspect-ratio: 4 / 5; background: var(--photo); border-radius: var(--radius);
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px;
@@ -329,7 +330,7 @@ h1, h2, h3, p { margin: 0; }
 .pdp__buy small { font-size: 15px; color: var(--muted); }
 .specs { margin: 16px 0 0; border-top: 1px solid rgba(23, 35, 31, 0.2); }
 .specs div { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(23, 35, 31, 0.2); }
-.specs dt { color: var(--muted); }
+.specs dt { flex: 0 0 auto; max-width: 45%; color: var(--muted); }
 .specs dd { margin: 0; font-weight: 500; text-align: right; }
 .care { background: var(--sand); border-radius: var(--radius); padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; }
 .care strong { font-family: var(--font-head); font-weight: 600; font-size: 19px; }
@@ -366,8 +367,8 @@ h1, h2, h3, p { margin: 0; }
   .postmark { top: 34px; right: -16px; width: 120px; height: 61px; }
   .pdp { gap: 32px; }
   /* Two products per row on phones. */
-  .grid { gap: 28px 12px; }
-  .card { flex: 0 0 calc(50% - 6px); gap: 10px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+  .card { gap: 10px; }
   .card__name { font-size: 15px; line-height: 1.35; }
   .card__price { font-size: 15px; }
   .card__photo.has-delivery { --strip: 34px; }

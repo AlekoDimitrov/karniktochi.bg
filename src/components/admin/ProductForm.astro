@@ -105,7 +105,7 @@ const errorCount = Object.keys(errors).length;
       {err('summary') && <p class="form-error" id="summary-error">{err('summary')}</p>}
     </div>
     <div class="pf-field pf-field--wide">
-      <label for="f-description">Description (line breaks are kept)</label>
+      <label for="f-description">Description (line breaks are kept; a line like “Твърдост: 63 HRC” becomes a row in the table)</label>
       <textarea id="f-description" name="description" rows="6" maxlength={max('description')} aria-invalid={invalid('description')} aria-describedby={described('description')}>{f.description}</textarea>
       {err('description') && <p class="form-error" id="description-error">{err('description')}</p>}
     </div>

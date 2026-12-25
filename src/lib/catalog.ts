@@ -229,6 +229,45 @@ export function splitDeliveryNote(summary: string): { text: string; note: string
   return { text: text.replace(/ {2,}/g, ' ').trim(), note: match[1] };
 }
 
+/**
+ * Splits lines such as "Твърдост: 63 HRC." out of a product's description, so the product page can show them as rows
+ * of its table. A line counts when it has a short label (up to 3 words) before the colon; the rest stays text.
+ */
+export function splitSpecs(description: string): { text: string; rows: [string, string][] } {
+  const rows = new Map<string, string>();
+  const rest: string[] = [];
+  for (const line of description.split('\n')) {
+    const match = /^\s*(\p{L}[\p{L}-]*(?: \p{L}+){0,2}): +(\S.*?)\.?\s*$/u.exec(line);
+    if (!match || match[1].length > 30 || match[1] === 'Внимание') {
+      rest.push(line);
+      continue;
+    }
+    const [, label, value] = match;
+    const before = rows.get(label);
+    rows.set(label, before ? `${before}, ${value}` : value.charAt(0).toUpperCase() + value.slice(1));
+  }
+  return { text: rest.join('\n').replace(/\n{3,}/g, '\n\n').trim(), rows: [...rows] };
+}
+
+/**
+ * The rows of the table on a product page: the product's own fields with the description's rows put in. A row in the
+ * description replaces the field with the same label, and a hardness row takes the hardness out of the steel.
+ */
+export function specRows(fields: { type: [string, string]; steel: [string, string]; rest: [string, string][] }, described: [string, string][]): [string, string][] {
+  const extra = new Map(described);
+  const [steelLabel, steel] = fields.steel;
+  const hardness = extra.get('Твърдост');
+  const rows: [string, string][] = [
+    fields.type,
+    [steelLabel, hardness ? steel.replace(/,?\s*[\d–-]+ HRC/, '') : steel],
+    ['Твърдост', hardness ?? ''],
+    ['Острие', extra.get('Острие') ?? ''],
+    ...fields.rest,
+  ];
+  const known = new Set(rows.map(([label]) => label));
+  return [...rows.map(([label, value]): [string, string] => [label, extra.get(label) ?? value]), ...described.filter(([label]) => !known.has(label))].filter(([, value]) => value);
+}
+
 /** Related products on a product page (same category, other series). */
 export const RELATED_LIMIT = 4;
 /** Other models on a product page (same series). Series are small; this only caps a mistake. */
