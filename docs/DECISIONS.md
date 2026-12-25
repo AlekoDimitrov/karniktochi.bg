@@ -185,3 +185,6 @@ needs an explicit request each time.
 decision (the customer always pays the courier): up to and including 120 EUR that still holds.
 - The amount is one setting in /admin/texts/. Reason: the bar, cart, legal pages and orders can't disagree.
 - The order stores whether shipping was free. Reason: a later change of the amount must not alter a promise already made.
+
+**2026-12-25: Global products were imported as drafts with stock 0 and no photos.** Reason: only the user knows what can be supplied, and
+the photos on the source site belong to someone else.

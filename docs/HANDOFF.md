@@ -4,7 +4,16 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: free shipping above 120 € (user's request, 2026-12-25)
+## Latest task: Global knives (user's request, 2026-12-25)
+
+- 114 Global products added to the **staging** database as drafts, stock 0, no photos: names, sizes, model numbers and the price before
+  discount from gamaelit.bg; descriptions written by Claude. 50 have "Доставка до 30 работни дни." at the end of the summary.
+- The same rows as SQL: `~/karniktochi-backups/global-products-2026-12-25.sql` (on the user's computer, not in the repo).
+- Open: photos (from the supplier, with permission; altering another shop's photos to hide the source was refused), stock counts,
+  publishing. /dostavka/ says "Изпращаме до 3 работни дни", which the 30-day products contradict.
+- For launch: the products are on staging only; copy them (with later edits and photos) to production in LAUNCH step 11.
+
+## Before that: free shipping above 120 € (user's request, 2026-12-25)
 
 - One setting, Texts → Menu, footer and contacts → Free shipping (`shipping.freeOver`), feeds the bar above the menu, cart, checkout,
   legal pages (`{безплатна доставка над}`) and new orders. Only totals above it count; empty switches it off (`src/lib/shipping.ts`).

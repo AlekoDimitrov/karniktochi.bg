@@ -40,7 +40,8 @@ The old site at karniktochi.kalekcho.workers.dev stops working between steps 9 a
    `/admin/` goes to the login.
     Then copies the texts edited on staging into the production database: `npx wrangler d1 export karniktochi-staging --env staging
     --remote --table texts --no-schema --output texts.sql`, look at the file, then `npx wrangler d1 execute karniktochi --remote --file texts.sql`.
-11. **[You] Real products.** Log in at https://karniktochi.com/admin/products/, click "Archive all demo products", then add your
+11. **[Claude, when you ask]** Copies the real products and their photos from staging to production.
+    **[You] Real products.** Log in at https://karniktochi.com/admin/products/, click "Archive all demo products", then add your
     products and photos as **drafts**. Check each with "Preview".
 12. **[You] Test order.** Publish one product, order it with your own phone and orders@karniktochi.com, check both emails,
     then cancel the order in the admin.
