@@ -250,3 +250,11 @@ mistake on their site. After a sale the page is read again first, so nothing goe
 
 **2026-12-25: The supplier check runs every 12 hours and reads everything at once (replaces "every 10 minutes").** The user's choice. A sold
 product therefore stays sold out for up to 12 hours; the order in the admin links to the supplier's page for checking by hand.
+
+**2026-12-25: Care notes are chosen from the knife's handle and steel, not typed per product.** Nothing extra to fill in; the texts are in the admin.
+Pakkawood counts as wood.
+
+**2026-12-25: The specifications have one row for the blade ("Острие") with steel, layers and hardness.** The user's wish: "Стомана" and "Острие"
+repeated each other. Putting the hardness there too was my reading of it.
+
+**2026-12-25: Product pages name only the 14 days for returns, no shipping place or delivery time.** The user's choice. The 30-day note stays.
