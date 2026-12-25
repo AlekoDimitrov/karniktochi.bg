@@ -81,8 +81,9 @@ const here = Astro.url.pathname;
       header.style.height = next ? `${header.offsetHeight}px` : '';
       header.classList.toggle('is-stuck', next);
     };
-    new IntersectionObserver(([entry]) => {
-      past = !entry.isIntersecting;
+    new IntersectionObserver((entries) => {
+      // The last one is how things are now.
+      past = !entries.at(-1)!.isIntersecting;
       update();
     }, { rootMargin: `-${BAR}px 0px 0px` }).observe(header);
     knives?.addEventListener('toggle', update);

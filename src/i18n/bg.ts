@@ -185,7 +185,8 @@ export const bg = {
   shop: {
     eyebrow: "МАГАЗИН",
     title: "Японски ножове",
-    intro: "[Едно изречение как избирате какво да предлагате.]",
+    // A sentence under the title of /produkti/; empty for now (the owner's choice).
+    intro: "",
     all: "Всички",
     sort: "Подреди: най-нови първо",
     empty: "Все още няма продукти в тази категория.",

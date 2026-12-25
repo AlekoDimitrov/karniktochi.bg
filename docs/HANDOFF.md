@@ -40,7 +40,7 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
 - Cards in a half-empty last row keep their size (`.grid` is a CSS grid).
 - The user confirmed: stock 1 per product is the real number for launch; the gamaelit.bg photo permission covers Yaxell.
 - After a deploy, new addresses can answer 404 for some minutes while the old version is still being replaced; seen on staging.
-- Open: the shop intro ("ASDLASDSAADS") in /admin/texts/.
+- The shop intro under the title of /produkti/ is empty for now (user's choice).
 
 ## Before that: Yaxell knives and the hover photo (user's request, 2026-12-25)
 
