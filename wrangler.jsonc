@@ -8,7 +8,9 @@
 	"routes": [{ "pattern": "karniktochi.com", "custom_domain": true }],
 	// Turned off as the last launch step, once karniktochi.com serves the shop.
 	"workers_dev": true,
-	"main": "@astrojs/cloudflare/entrypoints/server",
+	"main": "./src/worker.ts",
+	// Every 10 minutes: a few of the supplier's pages, so each is read once a day (src/lib/supplier.ts). Staging inherits it.
+	"triggers": { "crons": ["*/10 * * * *"] },
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS"

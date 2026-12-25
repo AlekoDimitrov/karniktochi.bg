@@ -111,7 +111,7 @@ h1, h2, h3, p { margin: 0; }
 /* Hero */
 .hero { background: var(--green); color: var(--cream); }
 .hero__inner {
-  max-width: var(--maxw); margin: 0 auto; padding: 72px var(--pad);
+  max-width: var(--maxw); margin: 0 auto; padding: 40px var(--pad) 56px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 48px;
 }
 .hero__copy { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
@@ -120,6 +120,8 @@ h1, h2, h3, p { margin: 0; }
   font-size: clamp(32px, 4.6vw, 60px); text-wrap: balance;
 }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+/* The duck is small enough for the quiz under it to be seen with it. */
+.hero__visual .bubble-wrap { width: min(290px, 70%); margin: 0 auto; }
 .hero__visual { flex: 1 1 340px; min-width: 0; max-width: 460px; width: 100%; }
 
 /* Bubble */
@@ -448,7 +450,7 @@ h1, h2, h3, p { margin: 0; }
   .menu__title { font-size: 15px; }
   .menu__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px; gap: 20px 16px; }
   .menu__panel li a { font-size: 15px; line-height: 1.3; min-height: 44px; }
-  .hero__inner { padding: 48px var(--pad); gap: 32px; }
+  .hero__inner { padding: 40px var(--pad); gap: 32px; }
   .section { padding: 56px 0; }
   .band__inner { gap: 32px; }
   .print { --tilt: -1deg; }

@@ -1,0 +1,28 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { formatSofiaDateTime } from '../../lib/format';
+import { supplierOverview } from '../../lib/supplier';
+
+export const prerender = false;
+
+const o = await supplierOverview(env.DB);
+---
+<AdminLayout title="Supplier" active="supplier">
+  <h1 class="page-h1">Supplier: Gama Elit</h1>
+  <p>Every product’s page at gamaelit.bg is checked once a day. If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. Their price changes are only listed here; your prices stay as they are.</p>
+  <p class="muted" style="margin-top: 16px">
+    {o.total} products followed · {o.delayed} with a longer delivery time · {o.none} not available{o.unread > 0 && ` · ${o.unread} pages can’t be read`} · last check: {o.last ? formatSofiaDateTime(o.last) : 'not yet'}
+  </p>
+  <h2 style="margin: 32px 0 12px">Changes</h2>
+  {o.changes.length === 0 ? <p>No changes yet.</p> : (
+    <ul class="cart-lines">
+      {o.changes.map((c) => (
+        <li style="padding: 14px 0; border-bottom: 1px solid rgba(23, 35, 31, 0.2)">
+          <span class="muted">{formatSofiaDateTime(c.at)}</span> <a href={`/admin/products/${c.id}/`}><strong>{c.name}</strong></a><br />
+          {c.message} <a href={c.url} target="_blank" rel="noopener noreferrer">Their page</a>
+        </li>
+      ))}
+    </ul>
+  )}
+</AdminLayout>
