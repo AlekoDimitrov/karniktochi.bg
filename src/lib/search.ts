@@ -6,7 +6,7 @@ export const QUERY_MAX = 80;
 export type SearchRow = { id: string; name: string; brand: string; type: string; series: string; category: string; skus: string | null };
 
 /** What customers also call these knives; the products' names no longer say it. */
-const ALSO: Record<string, string> = { Paring: 'за белене почистване', 'Petty / Utility': 'универсален универсални пети ютилити' };
+const ALSO: Record<string, string> = { Paring: 'за белене почистване', 'Petty / Utility': 'универсален универсални пети ютилити', 'Нож за дране': 'skinning skinner knife месо' };
 
 const plain = (text: string) =>
   transliterate(text.normalize('NFKD').replace(/и\u0306/gi, 'й').replace(/[\u0300-\u036f]/g, ''))

@@ -128,3 +128,9 @@ describe('groups in the database', () => {
     expect(await searchPublicPage(db, live, 'чернова', 1)).toMatchObject({ total: 0, pages: 1, products: [] });
   });
 });
+
+it('skinning knives are under "За месо" and found by either name', () => {
+  expect(collectionBySlug('za-meso')?.types).toContain('Нож за дране');
+  const rows = [row('g28', 'Global G-28 нож за дране 18 см', { type: 'Нож за дране' }), row('g3', 'Global G-3 нож за месо 21 см', { type: 'Нож за месо' })];
+  for (const q of ['skinning knife', 'нож за дране', 'ножове за дране']) expect(searchIds(rows, q), q).toEqual(['g28']);
+});

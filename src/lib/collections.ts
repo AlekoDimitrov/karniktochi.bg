@@ -22,7 +22,7 @@ const CHEF = ['Готварски нож', 'Ориенталски готвар�
 // Small knives (under 16 cm) are one or the other: Paring up to 10 cm, Petty / Utility (the same thing) above.
 const SMALL = ['Paring', 'Petty / Utility'];
 const JAPANESE_FISH = ['Деба', 'Янаги'];
-const MEAT = ['Нож за месо', 'Нож за транжиране', 'Нож за шунка и сьомга', 'Нож за месо и риба'];
+const MEAT = ['Нож за месо', 'Нож за дране', 'Нож за транжиране', 'Нож за шунка и сьомга', 'Нож за месо и риба'];
 
 export const SHOP_LINKS: readonly Collection[] = [
   { slug: 'kuhnenski-nozhove', title: 'Всички кухненски ножове', categories: KNIFE_CATEGORIES },
