@@ -24,7 +24,7 @@ const columns = [
 ].filter((c) => c.links.length > 0);
 const here = Astro.url.pathname;
 ---
-<header class="site-header">
+<header class="site-header" data-header>
   <ReviewsBar />
   <div class="site-header__inner">
     <a class="logo" href="/">
@@ -65,6 +65,37 @@ const here = Astro.url.pathname;
   onCartChange((lines) => {
     document.querySelectorAll('[data-cart-count]').forEach((el) => (el.textContent = String(cartCount(lines))));
   });
+
+  // Past the header, its menu row stays at the top as one slim bar (.is-stuck in global.css). The header keeps its height
+  // meanwhile, so the page doesn't move. Without scripts it simply scrolls away.
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const knives = header?.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (header) {
+    const BAR = 64;
+    let past = false;
+    const update = () => {
+      const stuck = header.classList.contains('is-stuck');
+      // A menu opened in the full header can be longer than a phone's screen: leave it as it is until it closes.
+      const next = past && (stuck || !knives?.open);
+      if (next === stuck) return;
+      header.style.height = next ? `${header.offsetHeight}px` : '';
+      header.classList.toggle('is-stuck', next);
+    };
+    new IntersectionObserver(([entry]) => {
+      past = !entry.isIntersecting;
+      update();
+    }, { rootMargin: `-${BAR}px 0px 0px` }).observe(header);
+    knives?.addEventListener('toggle', update);
+    // Another width, another height: measure again.
+    let width = innerWidth;
+    addEventListener('resize', () => {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      header.classList.remove('is-stuck');
+      header.style.height = '';
+      update();
+    });
+  }
 
   // The menu opens and closes without scripts; these close it on Escape and on a click elsewhere.
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');

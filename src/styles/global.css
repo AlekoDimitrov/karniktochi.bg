@@ -108,6 +108,19 @@ h1, h2, h3, p { margin: 0; }
 .menu__panel ul { list-style: none; margin: 4px 0 0; padding: 0; }
 .menu__panel li a { display: flex; min-height: 40px; font-weight: 500; }
 
+/* The slim bar at the top once the header is scrolled past (script in Header.astro). */
+html { scroll-padding-top: 80px; }
+.is-stuck .site-header__inner {
+  position: fixed; z-index: 30; top: 0; left: 0; right: 0; max-width: none; height: 64px; flex-wrap: nowrap;
+  padding: 0 max(var(--pad), calc((100% - var(--maxw)) / 2 + var(--pad)));
+  background: var(--cream); box-shadow: 0 2px 14px rgba(23, 35, 31, 0.16);
+}
+.is-stuck .logo img { width: 52px; }
+.is-stuck .site-header__side { flex-direction: row; align-items: center; justify-content: flex-end; gap: 28px; }
+.is-stuck .search { flex: 0 1 340px; }
+.is-stuck .nav { flex: 0 0 auto; flex-wrap: nowrap; }
+.is-stuck .menu__panel { top: 100%; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
+
 /* Hero */
 .hero { background: var(--green); color: var(--cream); }
 .hero__inner {
@@ -450,6 +463,12 @@ h1, h2, h3, p { margin: 0; }
   .menu__title { font-size: 15px; }
   .menu__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px; gap: 20px 16px; }
   .menu__panel li a { font-size: 15px; line-height: 1.3; min-height: 44px; }
+  /* Phones: one row without the search field and "За нас", which are a scroll up away. */
+  .is-stuck .site-header__inner { height: 56px; gap: 14px; }
+  .is-stuck .logo img { width: 42px; }
+  .is-stuck .search, .is-stuck .nav a[href='/#workshop'] { display: none; }
+  .is-stuck .nav { flex: 1 1 auto; }
+  .is-stuck .nav .nav__cart { position: static; }
   .hero__inner { padding: 40px var(--pad); gap: 32px; }
   .section { padding: 56px 0; }
   .band__inner { gap: 32px; }
