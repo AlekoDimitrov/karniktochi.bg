@@ -1,0 +1,30 @@
+---
+// Search results: /tarsene/?q=… Never cached (cache-policy.ts) and kept out of search engines.
+import Layout from '../layouts/Layout.astro';
+import Listing from '../components/Listing.astro';
+import { parsePage } from '../lib/catalog';
+import { getSearchPage } from '../lib/products';
+import { QUERY_MAX } from '../lib/search';
+
+export const prerender = false;
+
+const { bg } = Astro.locals;
+
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, QUERY_MAX);
+const requested = parsePage(Astro.url.searchParams.get('page'));
+if (requested === null) return Astro.rewrite('/404');
+const listing = await getSearchPage(query, requested);
+if (listing.page > listing.pages) return Astro.rewrite('/404');
+const title = query ? bg.shop.searchFor.replace('{q}', () => query) : bg.nav.search;
+---
+<Layout title={`${title} — ${bg.siteName}`} active="shop" hidden search={query}>
+  <Listing
+    title={title}
+    intro={listing.total ? bg.shop.found.replace('{n}', String(listing.total)) : undefined}
+    listing={listing}
+    base="/tarsene/"
+    sort=""
+    empty={query ? bg.shop.nothingFound : bg.shop.searchHint}
+    query={query}
+  />
+</Layout>

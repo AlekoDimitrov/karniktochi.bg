@@ -17,8 +17,10 @@ interface Props {
   image?: { url: string; width: number; height: number };
   /** Keep search engines away from this page even after launch (a draft). */
   hidden?: boolean;
+  /** What was searched for, to keep it in the search field. */
+  search?: string;
 }
-const { title = bg.defaultTitle, description = bg.defaultDescription, active, image, hidden = false } = Astro.props;
+const { title = bg.defaultTitle, description = bg.defaultDescription, active, image, hidden = false, search } = Astro.props;
 // Until LAUNCH=1 is set at build time, ask search engines to stay away (see CLAUDE.md launch checklist).
 const noindex = hidden || import.meta.env.LAUNCH !== '1';
 // A 404 shown at a product's address has no canonical address either.
@@ -50,7 +52,7 @@ const canonical = Astro.response.status === 404 ? null : canonicalUrl(Astro.site
   </head>
   <body>
     <a class="skip" href="#main">{bg.product.skip}</a>
-    <Header active={active} />
+    <Header active={active} search={search} />
     <main id="main"><slot /></main>
     <Footer />
   </body>

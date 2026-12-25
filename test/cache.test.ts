@@ -7,7 +7,7 @@ const ok = { status: 200, setsCookie: false };
 describe('Cache-Control for Workers Cache', () => {
   it('lets Workers Cache keep home, listing, category and product pages for 60 s (stale for 600 s), but not browsers', () => {
     expect(PAGE_CACHE).toBe('public, max-age=0, s-maxage=60, stale-while-revalidate=600');
-    for (const path of ['/', '/produkti/', '/produkti/gyuto-shibata/', '/kategoriya/gotvarski/']) {
+    for (const path of ['/', '/produkti/', '/produkti/gyuto-shibata/', '/kategoriya/gotvarski/', '/kategoriya/za-riba/', '/marka/global/']) {
       expect(cacheControlFor('GET', path, ok)).toBe(PAGE_CACHE);
       expect(cacheControlFor('HEAD', path, ok)).toBe(PAGE_CACHE);
     }
@@ -19,7 +19,7 @@ describe('Cache-Control for Workers Cache', () => {
   });
 
   it('never caches the cart, checkout, thank-you page, other API routes or unknown paths', () => {
-    for (const path of ['/kolichka/', '/porachka/', '/porachka/blagodarim/', '/api/cart-lines', '/api/orders', '/admin/', '/ne-sashtestvuva/', '/produkti/a/b/'])
+    for (const path of ['/kolichka/', '/porachka/', '/porachka/blagodarim/', '/api/cart-lines', '/api/orders', '/admin/', '/ne-sashtestvuva/', '/tarsene/', '/marka/', '/produkti/a/b/'])
       expect(cacheControlFor('GET', path, ok)).toBe(NO_STORE);
   });
 

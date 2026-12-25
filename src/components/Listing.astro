@@ -1,0 +1,48 @@
+---
+// The body of every list of products: /produkti/, categories, groups, brands and search results.
+import CategoryChips from './CategoryChips.astro';
+import Pagination from './Pagination.astro';
+import ProductCard from './ProductCard.astro';
+import type { CategoryId } from '../i18n/bg';
+import type { ListingPage } from '../lib/catalog';
+
+const { bg } = Astro.locals;
+interface Props {
+  title: string;
+  intro?: string;
+  listing: ListingPage;
+  base: string;
+  /** The chip to mark: a category, 'all', or none for other groups. */
+  chip?: CategoryId | 'all';
+  sort?: string;
+  empty?: string;
+  query?: string;
+}
+const { title, intro, listing, base, chip, sort = bg.shop.sort, empty = bg.shop.empty, query } = Astro.props;
+const { products, page, pages } = listing;
+---
+<section class="page-title on-dark">
+  <div class="page-title__inner">
+    <span class="eyebrow">{bg.shop.eyebrow}</span>
+    <h1>{title}</h1>
+    {intro && <p>{intro}</p>}
+  </div>
+</section>
+<div class="container" style="padding-top: 32px">
+  <div class="toolbar">
+    <CategoryChips current={chip} />
+    {sort && products.length > 0 && <span class="toolbar__sort">{sort}</span>}
+  </div>
+</div>
+<div class="container" style="padding-top: 40px; padding-bottom: 96px">
+  {
+    products.length ? (
+      <>
+        <div class="grid">{products.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div>
+        <Pagination page={page} pages={pages} base={base} query={query} />
+      </>
+    ) : (
+      <p>{empty} <a class="link-orange" href="/produkti/">{bg.home.allKnives}</a></p>
+    )
+  }
+</div>

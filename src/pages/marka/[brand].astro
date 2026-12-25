@@ -1,0 +1,23 @@
+---
+// All products of one brand. The address is the brand's name in Latin letters.
+import Layout from '../../layouts/Layout.astro';
+import Listing from '../../components/Listing.astro';
+import { cacheTagHeader, tags } from '../../lib/cache-policy';
+import { parsePage } from '../../lib/catalog';
+import { getListingPage, getMenu } from '../../lib/products';
+
+export const prerender = false;
+
+const { bg } = Astro.locals;
+
+const requested = parsePage(Astro.url.searchParams.get('page'));
+const brand = (await getMenu()).brands.find((b) => b.slug === Astro.params.brand);
+if (!brand || requested === null) return Astro.rewrite('/404');
+const listing = await getListingPage(requested, { brands: brand.spellings });
+if (listing.page > listing.pages) return Astro.rewrite('/404');
+Astro.response.headers.set('Cache-Tag', cacheTagHeader([tags.listing]));
+const pageSuffix = requested > 1 ? ` — ${bg.shop.pageN.replace('{n}', String(requested))}` : '';
+---
+<Layout title={`${brand.name}${pageSuffix} — ${bg.siteName}`} active="shop">
+  <Listing title={brand.name} listing={listing} base={`/marka/${brand.slug}/`} />
+</Layout>

@@ -2,11 +2,11 @@
 import { categoryIds, type CategoryId } from '../i18n/bg';
 
 const { bg } = Astro.locals;
-interface Props { current?: CategoryId }
+interface Props { current?: CategoryId | 'all' }
 const { current } = Astro.props;
 ---
 <div class="chips">
-  <a class="chip" href="/produkti/" aria-current={current ? undefined : 'page'}>{bg.shop.all}</a>
+  <a class="chip" href="/produkti/" aria-current={current === 'all' ? 'page' : undefined}>{bg.shop.all}</a>
   {
     categoryIds.map((id) => (
       <a class="chip" href={`/kategoriya/${id}/`} aria-current={current === id ? 'page' : undefined}>

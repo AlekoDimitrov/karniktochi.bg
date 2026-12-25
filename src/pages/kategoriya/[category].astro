@@ -1,49 +1,36 @@
 ---
+// The four categories, and the menu's groups: by type, by use, sets, new, best-selling (src/lib/collections.ts).
 import Layout from '../../layouts/Layout.astro';
-import ProductCard from '../../components/ProductCard.astro';
-import CategoryChips from '../../components/CategoryChips.astro';
-import Pagination from '../../components/Pagination.astro';
+import Listing from '../../components/Listing.astro';
 import { categoryIds, type CategoryId } from '../../i18n/bg';
 import { cacheTagHeader, tags } from '../../lib/cache-policy';
 import { parsePage } from '../../lib/catalog';
+import { collectionBySlug } from '../../lib/collections';
 import { getListingPage } from '../../lib/products';
 
 export const prerender = false;
 
 const { bg } = Astro.locals;
 
-const category = Astro.params.category as CategoryId;
+const slug = Astro.params.category ?? '';
+const category = categoryIds.find((id) => id === slug) as CategoryId | undefined;
+const collection = category ? undefined : collectionBySlug(slug);
 const requested = parsePage(Astro.url.searchParams.get('page'));
-if (!categoryIds.includes(category) || requested === null) return Astro.rewrite('/404');
-const { products, page, pages } = await getListingPage(requested, category);
-if (page > pages) return Astro.rewrite('/404');
-Astro.response.headers.set('Cache-Tag', cacheTagHeader([tags.category(category)]));
-const name = bg.categories[category];
-const pageSuffix = page > 1 ? ` — ${bg.shop.pageN.replace('{n}', String(page))}` : '';
+if ((!category && !collection) || requested === null) return Astro.rewrite('/404');
+const listing = await getListingPage(requested, category ? { category } : collection);
+if (listing.page > listing.pages) return Astro.rewrite('/404');
+// Any product save purges the tag `listing`, which a group's page needs: a product can join it by its type.
+Astro.response.headers.set('Cache-Tag', cacheTagHeader([category ? tags.category(category) : tags.listing]));
+const name = category ? bg.categories[category] : collection!.title;
+const pageSuffix = requested > 1 ? ` — ${bg.shop.pageN.replace('{n}', String(requested))}` : '';
 ---
 <Layout title={`${name}${pageSuffix} — ${bg.siteName}`} active="shop">
-  <section class="page-title on-dark">
-    <div class="page-title__inner">
-      <span class="eyebrow">{bg.shop.eyebrow}</span>
-      <h1>{name}</h1>
-    </div>
-  </section>
-  <div class="container" style="padding-top: 32px">
-    <div class="toolbar">
-      <CategoryChips current={category} />
-      <span class="toolbar__sort">{bg.shop.sort}</span>
-    </div>
-  </div>
-  <div class="container" style="padding-top: 40px; padding-bottom: 96px">
-    {
-      products.length ? (
-        <>
-          <div class="grid">{products.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div>
-          <Pagination page={page} pages={pages} base={`/kategoriya/${category}/`} />
-        </>
-      ) : (
-        <p>{bg.shop.empty}</p>
-      )
-    }
-  </div>
+  <Listing
+    title={name}
+    listing={listing}
+    base={`/kategoriya/${slug}/`}
+    chip={category}
+    sort={collection?.bestSelling ? '' : undefined}
+    empty={collection?.bestSelling ? bg.shop.noBestSellers : undefined}
+  />
 </Layout>

@@ -4,6 +4,8 @@
 // only while `includeDemo` is on (it is off when the site is built with LAUNCH=1). Drafts, archived
 // products and archived variants are never shown and can't be ordered.
 
+import { BEST_SELLERS_MIN } from './collections';
+import { searchIds, type SearchRow } from './search';
 import { PHOTO_COLUMNS, photoSide, photoUrl, photosByProduct, toPhoto, type Photo, type PhotoRow } from './photos';
 
 export const CATEGORIES = ['gotvarski', 'malki', 'kamani', 'poddrazhka'] as const;
@@ -296,26 +298,90 @@ function productsAndVariants(db: D1Database, ids: string, args: unknown[], photo
 
 export type ListingPage = { products: Product[]; total: number; page: number; pages: number };
 
-/** One page of listed products, newest first, optionally in one category. Pages start at 1. */
+/** One page of listed products, newest first unless `filter` says otherwise. Pages start at 1. */
 export async function listPublicPage(
   db: D1Database,
   vis: Visibility,
-  { page, category, perPage = PAGE_SIZE }: { page: number; category?: Category; perPage?: number },
+  { page, perPage = PAGE_SIZE, ...filter }: ListingFilter & { page: number; perPage?: number },
 ): Promise<ListingPage> {
-  const where = `${LISTED} AND (?2 IS NULL OR p.category = ?2)`;
-  const ids = `SELECT p.id FROM products p WHERE ${where} ${NEWEST} LIMIT ?3 OFFSET ?4`;
-  const args = [vis.includeDemo ? 1 : 0, category ?? null, perPage, (page - 1) * perPage];
-  const [count, products, variants, photos] = await db.batch([
-    db.prepare(`SELECT COUNT(*) AS n FROM products p WHERE ${where}`).bind(args[0], args[1]),
-    ...productsAndVariants(db, ids, args),
+  const where = `${LISTED} AND (?2 IS NULL OR p.category IN (SELECT value FROM json_each(?2)))
+    AND (?3 IS NULL OR p.type IN (SELECT value FROM json_each(?3))) AND (?4 IS NULL OR p.brand IN (SELECT value FROM json_each(?4)))`;
+  const from = filter.bestSelling ? `products p JOIN ${SOLD} b ON b.id = p.id` : 'products p';
+  const order = filter.bestSelling ? 'ORDER BY b.sold DESC, p.created_at DESC, p.id' : NEWEST;
+  const list = (values?: readonly string[]) => (values ? JSON.stringify(values) : null);
+  const where4 = [vis.includeDemo ? 1 : 0, list(filter.category ? [filter.category] : filter.categories), list(filter.types), list(filter.brands)];
+  const max = filter.newest ?? Number.MAX_SAFE_INTEGER;
+  const offset = (page - 1) * perPage;
+  // The page's ids first, in order; the products' own queries then use exactly those.
+  const [count, picked] = await db.batch<{ n: number; id: string }>([
+    db.prepare(`SELECT COUNT(*) AS n FROM ${from} WHERE ${where}`).bind(...where4),
+    db.prepare(`SELECT p.id FROM ${from} WHERE ${where} ${order} LIMIT ?5 OFFSET ?6`).bind(...where4, Math.max(0, Math.min(perPage, max - offset)), offset),
   ]);
-  const total = (count.results[0] as { n: number }).n;
-  return {
-    products: assemble(products.results as ProductRow[], variants.results as VariantRow[], photos.results as PhotoRow[]),
-    total,
-    page,
-    pages: Math.max(1, Math.ceil(total / perPage)),
-  };
+  const total = Math.min(count.results[0].n, max);
+  const products = await productsByIds(db, vis, picked.results.map((r) => r.id));
+  return { products, total, page, pages: Math.max(1, Math.ceil(total / perPage)) };
+}
+
+/** Which products a listing shows; every field given must match. */
+export type ListingFilter = {
+  category?: Category;
+  categories?: readonly Category[];
+  types?: readonly string[];
+  brands?: readonly string[];
+  /** Only this many of the newest. */
+  newest?: number;
+  /** Only ordered products, most ordered first (cancelled and refused orders don't count). */
+  bestSelling?: boolean;
+};
+
+const SOLD = `(SELECT oi.product_id AS id, SUM(oi.quantity) AS sold FROM order_items oi JOIN orders o ON o.id = oi.order_id
+  WHERE o.status NOT IN ('cancelled', 'refused') GROUP BY oi.product_id)`;
+
+/** Listed products by id, in the order of `ids`. */
+async function productsByIds(db: D1Database, vis: Visibility, ids: string[]): Promise<Product[]> {
+  if (!ids.length) return [];
+  const select = `SELECT p.id FROM products p WHERE ${LISTED} AND p.id IN (SELECT value FROM json_each(?2))`;
+  const [products, variants, photos] = await db.batch(productsAndVariants(db, select, [vis.includeDemo ? 1 : 0, JSON.stringify(ids)]));
+  const at = new Map(ids.map((id, i) => [id, i]));
+  return assemble(products.results as ProductRow[], variants.results as VariantRow[], photos.results as PhotoRow[]).sort((a, b) => at.get(a.id)! - at.get(b.id)!);
+}
+
+/** One page of the products that match a search (src/lib/search.ts). */
+export async function searchPublicPage(db: D1Database, vis: Visibility, query: string, page: number, perPage = PAGE_SIZE): Promise<ListingPage> {
+  const rows = await db
+    .prepare(
+      `SELECT p.id, p.name, p.brand, p.type, p.series, p.category,
+         (SELECT GROUP_CONCAT(v.sku, ' ') FROM variants v WHERE v.product_id = p.id AND v.status = 'active') AS skus
+       FROM products p WHERE ${LISTED} ${NEWEST}`,
+    )
+    .bind(vis.includeDemo ? 1 : 0)
+    .all<SearchRow>();
+  const ids = searchIds(rows.results, query);
+  const products = await productsByIds(db, vis, ids.slice((page - 1) * perPage, page * perPage));
+  return { products, total: ids.length, page, pages: Math.max(1, Math.ceil(ids.length / perPage)) };
+}
+
+export type MenuData = { brands: { slug: string; name: string; spellings: string[] }[]; types: Set<string>; sold: number };
+
+/** What the menu needs: the brands and types that have listed products, and how many different products were ordered (counted up to BEST_SELLERS_MIN). */
+export async function menuData(db: D1Database, vis: Visibility): Promise<MenuData> {
+  const [kinds, sold] = await db.batch<{ brand: string; type: string; n: number }>([
+    db.prepare(`SELECT DISTINCT p.brand, p.type FROM products p WHERE ${LISTED} ORDER BY p.brand`).bind(vis.includeDemo ? 1 : 0),
+    // Stops at the limit, so it stays quick with thousands of orders.
+    db.prepare(
+      `SELECT COUNT(*) AS n FROM (SELECT DISTINCT p.id FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id
+       WHERE ${LISTED} AND o.status NOT IN ('cancelled', 'refused') LIMIT ${BEST_SELLERS_MIN})`,
+    ).bind(vis.includeDemo ? 1 : 0),
+  ]);
+  const brands = new Map<string, MenuData['brands'][number]>();
+  for (const { brand } of kinds.results) {
+    const slug = slugify(brand);
+    if (!slug) continue;
+    const known = brands.get(slug);
+    if (!known) brands.set(slug, { slug, name: brand, spellings: [brand] });
+    else if (!known.spellings.includes(brand)) known.spellings.push(brand);
+  }
+  return { brands: [...brands.values()], types: new Set(kinds.results.map((r) => r.type)), sold: sold.results[0].n };
 }
 
 /** The newest `limit` listed products (the home page). */

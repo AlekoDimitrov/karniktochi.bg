@@ -1,10 +1,13 @@
 ---
 const { bg } = Astro.locals;
-interface Props { page: number; pages: number; base: string }
-const { page, pages, base } = Astro.props;
+interface Props { page: number; pages: number; base: string; query?: string }
+const { page, pages, base, query } = Astro.props;
 
 // Page 1 is the bare URL so it stays one cache entry; the others are ?page=N.
-const href = (n: number) => (n === 1 ? base : `${base}?page=${n}`);
+const href = (n: number) => {
+  const params = new URLSearchParams({ ...(query ? { q: query } : {}), ...(n > 1 ? { page: String(n) } : {}) }).toString();
+  return params ? `${base}?${params}` : base;
+};
 // First, last and two either side of the current page; gaps become an ellipsis.
 const shown = [...Array(pages).keys()].map((i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 2);
 ---

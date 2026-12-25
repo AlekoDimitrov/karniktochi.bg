@@ -6,6 +6,7 @@ import type { FieldErrors, RawProductForm, RawVariantRow } from '../../lib/admin
 import { MAX_VARIANT_ROWS, NUMBER_FIELDS, OPTION_VALUE_MAX, TEXT_FIELDS } from '../../lib/admin-input';
 import { categoryLabel, productStatusLabel } from '../../lib/admin-labels';
 import { CATEGORIES, PRODUCT_STATUSES } from '../../lib/catalog';
+import { KNOWN_TYPES } from '../../lib/collections';
 
 interface Props {
   raw: RawProductForm;
@@ -82,8 +83,9 @@ const errorCount = Object.keys(errors).length;
     <legend>Details</legend>
     {(['type', 'steel', 'handle', 'series'] as const).map((key) => (
       <div class="pf-field">
-        <label for={`f-${key}`}>{{ type: 'Type (e.g. Гюто)', steel: 'Steel', handle: 'Handle', series: 'Series' }[key]}</label>
-        <input id={`f-${key}`} name={key} value={f[key]} maxlength={max(key)} aria-invalid={invalid(key)} aria-describedby={described(key) ?? (key === 'series' ? 'series-hint' : undefined)} />
+        <label for={`f-${key}`}>{{ type: 'Type (e.g. Сантоку)', steel: 'Steel', handle: 'Handle', series: 'Series' }[key]}</label>
+        <input id={`f-${key}`} name={key} value={f[key]} maxlength={max(key)} aria-invalid={invalid(key)} aria-describedby={described(key) ?? (key === 'series' || key === 'type' ? `${key}-hint` : undefined)} list={key === 'type' ? 'known-types' : undefined} />
+        {key === 'type' && <Fragment><datalist id="known-types">{KNOWN_TYPES.map((t) => <option value={t} />)}</datalist><p class="muted pf-hint" id="type-hint">Pick one of the suggestions: the menu groups knives by type and by use from this field.</p></Fragment>}
         {key === 'series' && <p class="muted pf-hint" id="series-hint">Products with the same series are shown to each other as “other models”.</p>}
         {err(key) && <p class="form-error" id={`${key}-error`}>{err(key)}</p>}
       </div>
