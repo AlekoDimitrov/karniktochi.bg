@@ -1,6 +1,6 @@
 ---
 import { formatPrice } from '../lib/format';
-import { brandLine, priceRange, totalStock } from '../lib/catalog';
+import { brandLine, priceRange, splitDeliveryNote, totalStock } from '../lib/catalog';
 import type { Product } from '../lib/products';
 import ProductPhoto from './ProductPhoto.astro';
 
@@ -13,12 +13,14 @@ interface Props {
 }
 const { product: p, eager = false } = Astro.props;
 const { min, max } = priceRange(p);
+const { note } = splitDeliveryNote(p.summary);
 const price = min === max ? formatPrice(min) : bg.product.from.replace('{price}', formatPrice(min));
 ---
 <a class="card" href={`/produkti/${p.id}/`} data-variant-ids={p.variants.map((v) => v.id).join(' ')}>
   <div class:list={['card__photo', { 'has-photo': p.photos.length > 0 }]}>
     {p.isDemo && <span class="ribbon">{bg.product.demo}</span>}
     <ProductPhoto product={p} photo={p.photos[0]} maxSide={900} eager={eager} sizes="(max-width: 640px) calc(50vw - 26px), (max-width: 1100px) 45vw, 290px" />
+    {note && <span class="card__delivery">{note}</span>}
   </div>
   <div class="card__meta">
     {brandLine(p.brand, p.name) && <span class="card__brand">{p.brand.toUpperCase()}</span>}

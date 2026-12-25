@@ -159,6 +159,11 @@ h1, h2, h3, p { margin: 0; }
   position: absolute; top: 12px; left: 12px; z-index: 2; background: #b3261e; color: #fff;
   font-size: 12px; font-weight: 700; letter-spacing: 0.1em; padding: 4px 10px; border-radius: 999px;
 }
+/* A longer delivery time, on the photo's free corner (the knives lie from top left to bottom right). */
+.card__delivery {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2; max-width: 128px; padding: 6px 10px; border-radius: 8px;
+  background: var(--orange); color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.25; text-align: left;
+}
 .sold-out { color: var(--muted); font-weight: 500; }
 
 /* Workshop band */
@@ -352,6 +357,7 @@ h1, h2, h3, p { margin: 0; }
   .card { flex: 0 0 calc(50% - 6px); gap: 10px; }
   .card__name { font-size: 15px; line-height: 1.35; }
   .card__price { font-size: 15px; }
+  .card__delivery { left: 6px; bottom: 6px; max-width: 98px; padding: 4px 7px; border-radius: 6px; font-size: 11px; }
   .ribbon { top: 8px; left: 8px; font-size: 10px; padding: 3px 8px; }
 }
 
