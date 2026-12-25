@@ -64,8 +64,9 @@ h1, h2, h3, p { margin: 0; }
 
 /* Header */
 .reviews { display: flex; align-items: center; gap: 16px; padding: 0 8px 0 16px; background: var(--green); color: var(--cream); font-size: 15px; line-height: 1.4; }
-.reviews__title { flex: 0 0 auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; font-weight: 600; color: var(--accent); }
-.reviews__rating { color: var(--cream); white-space: nowrap; }
+.reviews__title { flex: 0 0 auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; font-weight: 600; color: var(--cream); }
+/* The brand yellow with dark text, as on the main buttons: the strongest contrast in the palette. */
+.reviews__rating { padding: 2px 12px; border-radius: 999px; background: var(--accent); color: var(--ink); font-weight: 700; white-space: nowrap; }
 .reviews__window { flex: 1 1 0; min-width: 0; overflow: hidden; }
 .reviews__track { display: flex; width: max-content; animation: reviews 45s linear infinite; }
 .reviews ul { flex: 0 0 auto; list-style: none; display: flex; margin: 0; padding: 0; }
@@ -397,6 +398,7 @@ h1, h2, h3, p { margin: 0; }
   .nav .nav__cart { position: absolute; top: 34px; right: var(--pad); padding: 0 14px; }
   .reviews { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 4px; padding: 4px 4px 6px 16px; font-size: 14px; }
   .reviews__title { min-height: 28px; gap: 0 10px; font-size: 13px; }
+  .reviews__rating { padding: 1px 8px; }
   .reviews__window { grid-column: 1; }
   .reviews__pause { grid-column: 2; grid-row: 1 / span 2; }
   .reviews li { padding-right: 32px; }
