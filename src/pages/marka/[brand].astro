@@ -11,7 +11,8 @@ export const prerender = false;
 const { bg } = Astro.locals;
 
 const requested = parsePage(Astro.url.searchParams.get('page'));
-const brand = (await getMenu()).brands.find((b) => b.slug === Astro.params.brand);
+const find = async (fresh: boolean) => (await getMenu({ fresh })).brands.find((b) => b.slug === Astro.params.brand);
+const brand = (await find(false)) ?? (await find(true));
 if (!brand || requested === null) return Astro.rewrite('/404');
 const listing = await getListingPage(requested, { brands: brand.spellings });
 if (listing.page > listing.pages) return Astro.rewrite('/404');

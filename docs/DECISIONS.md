@@ -212,3 +212,18 @@ Global (stock 1 "for now", permission for the photos, price before the discount)
 free.
 
 **2026-12-25: Product cards show the second photo on hover, only with a mouse.** The user's wish. Touch screens don't load the extra photo.
+
+**2026-12-25: Free shipping is off, and the bar above the menu shows what customers say (replaces the free shipping entry above).** The user's
+choice. The setting stays in /admin/texts/, empty, because orders already placed keep their promise.
+
+**2026-12-25: The reviews bar is a summary in our own words, with the real Google rating, linked to Google.** No quotes or names: the reviews
+belong to the people who wrote them. No claim that every customer was happy; the rating shown includes the bad reviews.
+
+**2026-12-25: Menu groups are made from the product's Type, in code; brands come from the products.** Nothing extra to fill in per product.
+
+**2026-12-25: Best-selling is counted from orders and stays out of the menu until 4 different products have sold.** A list we made up would
+mislead customers.
+
+**2026-12-25: The reviews bar moves slowly, not at all still, for visitors who ask for less motion.** Same as the duck; the button stops it.
+
+**2026-12-25: Stock 1 per product is the real number for launch, and the permission for the gamaelit.bg photos covers Yaxell.** Confirmed by the user.

@@ -11,12 +11,24 @@ const plain = (text: string) =>
     .replace(/[-–]/g, '') // G-2 and G2, YL-36000 and YL36000
     .replace(/x/g, 'ks')
     .replace(/([a-z])\1/g, '$1');
-const words = (text: string) => plain(text).split(/[^a-z0-9]+/).filter(Boolean);
+// Product names share most of their words, so each word is worked out once and kept (up to a limit) while the Worker lives.
+const known = new Map<string, string[]>();
+const KNOWN_MAX = 5000;
+const word = (raw: string) => {
+  let out = known.get(raw);
+  if (!out) {
+    out = plain(raw).split(/[^a-z0-9]+/).filter(Boolean);
+    if (known.size >= KNOWN_MAX) known.clear();
+    known.set(raw, out);
+  }
+  return out;
+};
+const words = (text: string) => text.split(/\s+/).flatMap(word);
 
 /** A long word also matches in another form: "комплекти" finds "комплект". */
-const stem = (word: string) => (word.length >= 6 && !/\d/.test(word) ? word.replace(/[aeiouy]+$/, '') : word);
+const stem = (w: string) => (w.length >= 6 && !/\d/.test(w) ? w.replace(/[aeiouy]+$/, '') : w);
 // Short words count only at the start: "ran" is a series, not a part of "филетиране".
-const matches = (word: string, token: string) => (token.length < 4 ? word.startsWith(token) : word.includes(token));
+const matches = (w: string, token: string) => (token.length < 4 ? w.startsWith(token) : w.includes(token));
 
 /** Ids of the products that have every word of the query, those with the words in their name first; else in the rows' order. */
 export function searchIds(rows: SearchRow[], query: string): string[] {

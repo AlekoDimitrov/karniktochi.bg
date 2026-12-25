@@ -1,12 +1,29 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-25, after the Yaxell import. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-25, after search, the menu groups and the reviews bar. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: Yaxell knives and the hover photo (user's request, 2026-12-25)
+## Latest task: search, menu groups, reviews bar (user's request, 2026-12-25)
 
-- 100 Yaxell products on **staging**, published, stock 1 each (placeholder, as for Global). Same rules as the Global import below: price before
+- **Search**: /tarsene/?q=… (`src/lib/search.ts`), the field is in the header. Cyrillic or Latin, model numbers with or without a dash. Not cached.
+- **Menu "Ножове"**: shop (all kitchen knives, new, best-selling, sets), by brand (/marka/{brand}/, from the products), by type and by use
+  (/kategoriya/{group}/). Groups are in `src/lib/collections.ts` and go by the product's Type; the admin form suggests the known types.
+  Only groups with products show. A new type has to be added there to appear in the menu.
+- **Best-selling** counts real orders (not cancelled or refused) and appears in the menu once 4 different products have been ordered. Staging has none yet.
+- **Reviews bar** replaces the free shipping bar (`ReviewsBar.astro`, texts in Texts → Menu, footer and contacts). The texts are a summary of the
+  52 Google reviews (4.8 of 5) read on 2026-12-25, not quotes. The rating and count are typed in: update them now and then.
+- **Free shipping is off** (`shipping.freeOver` empty); its sentences are out of legal.ts and the texts saved on staging
+  (backup: ~/karniktochi-backups/staging-legal-texts-before-removing-free-shipping-2026-12-25.json). The mechanism is still there.
+- **Product page**: lines like "Твърдост: 63 HRC." in a description are shown as rows of the table (`splitSpecs`, `specRows` in `src/lib/catalog.ts`).
+- Cards in a half-empty last row keep their size (`.grid` is a CSS grid).
+- The user confirmed: stock 1 per product is the real number for launch; the gamaelit.bg photo permission covers Yaxell.
+- After a deploy, new addresses can answer 404 for some minutes while the old version is still being replaced; seen on staging.
+- Open: the shop intro ("ASDLASDSAADS") and the care note in brackets, both in /admin/texts/.
+
+## Before that: Yaxell knives and the hover photo (user's request, 2026-12-25)
+
+- 100 Yaxell products on **staging**, published, stock 1 each. Same rules as the Global import below: price before
   the discount, own texts, white photos. 27 have the 30-day delivery sentence. SQL as imported: ~/karniktochi-backups/yaxell-products-2026-12-25.sql.
 - Left out of the source list (108 entries): a pot, a soap dispenser, a cheese knife, three Movax Blue Breeze items, a Global knife (G-77)
   and a double entry of the Kiritsuke YL-37234.
@@ -19,8 +36,6 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the Yaxell i
   old corner label would have covered the handles.
 - Removing a photo could leave two photos with the same position: fixed (`renumber` in `src/lib/photos.ts`), data repaired.
 - 45 replaced photo files of the Yaxell sets are still in the staging bucket; nothing links to them.
-- Open: real stock counts; the shop intro on /produkti/ reads "ASDLASDSAADS" and the care note on product pages is still a placeholder in brackets
-  (both in /admin/texts/).
 
 ## Before that: Global knives (user's request, 2026-12-25)
 
@@ -38,7 +53,6 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the Yaxell i
 - Main photos are on white again for all 114. Coloured paper was tried twice and dropped (DECISIONS); only GZ-80, which the user liked, keeps
   its paper photo, as the second one. Scripts and finished pictures: ~/karniktochi-backups/photo-paper-tool on the user's computer.
 - The returns page on staging now says team@karniktochi.com (was teams@).
-- Open: real stock counts.
 - For launch: copy the products from staging to production (LAUNCH step 11).
 
 ## Before that: free shipping above 120 € (user's request, 2026-12-25)

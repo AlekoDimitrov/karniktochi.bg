@@ -9,6 +9,7 @@ import {
   menuData,
   searchPublicPage,
   type ListingFilter,
+  type MenuData,
   type Visibility,
 } from './catalog';
 import { mediaBase } from './media-base';
@@ -21,7 +22,15 @@ export const visibility: Visibility = { includeDemo: import.meta.env.LAUNCH !== 
 /** One page of /produkti/, a category, a group (src/lib/collections.ts) or a brand. */
 export const getListingPage = (page: number, filter: ListingFilter = {}) => listPublicPage(env.DB, visibility, { ...filter, page });
 export const getSearchPage = (query: string, page: number) => searchPublicPage(env.DB, visibility, query, page);
-export const getMenu = () => menuData(env.DB, visibility);
+
+// Every page has the menu, and it changes only when a brand or type comes or goes: kept for a minute per Worker
+// instance (pages themselves are cached as long). `fresh` reads it again, for a brand it doesn't know yet.
+const MENU_MS = 60_000;
+let menu: { data: MenuData; at: number } | undefined;
+export async function getMenu({ fresh = false } = {}): Promise<MenuData> {
+  if (fresh || !menu || Date.now() - menu.at > MENU_MS) menu = { data: await menuData(env.DB, visibility), at: Date.now() };
+  return menu.data;
+}
 export const getLatestProducts = (limit: number) => latestPublicProducts(env.DB, visibility, limit);
 export const getProductPageData = (id: string) => getProductPage(env.DB, id, visibility);
 export const getCartLines = (ids: string[]) => cartLines(env.DB, ids, visibility, mediaBase(env));

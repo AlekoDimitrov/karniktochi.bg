@@ -309,18 +309,31 @@ export async function listPublicPage(
   const from = filter.bestSelling ? `products p JOIN ${SOLD} b ON b.id = p.id` : 'products p';
   const order = filter.bestSelling ? 'ORDER BY b.sold DESC, p.created_at DESC, p.id' : NEWEST;
   const list = (values?: readonly string[]) => (values ? JSON.stringify(values) : null);
-  const where4 = [vis.includeDemo ? 1 : 0, list(filter.category ? [filter.category] : filter.categories), list(filter.types), list(filter.brands)];
   const max = filter.newest ?? Number.MAX_SAFE_INTEGER;
   const offset = (page - 1) * perPage;
-  // The page's ids first, in order; the products' own queries then use exactly those.
-  const [count, picked] = await db.batch<{ n: number; id: string }>([
-    db.prepare(`SELECT COUNT(*) AS n FROM ${from} WHERE ${where}`).bind(...where4),
-    db.prepare(`SELECT p.id FROM ${from} WHERE ${where} ${order} LIMIT ?5 OFFSET ?6`).bind(...where4, Math.max(0, Math.min(perPage, max - offset)), offset),
+  const which = [vis.includeDemo ? 1 : 0, list(filter.category ? [filter.category] : filter.categories), list(filter.types), list(filter.brands)];
+  const args = [...which, Math.max(0, Math.min(perPage, max - offset)), offset];
+  const ids = `SELECT p.id FROM ${from} WHERE ${where} ${order} LIMIT ?5 OFFSET ?6`;
+  const [count, products, variants, photos, sold] = await db.batch([
+    db.prepare(`SELECT COUNT(*) AS n FROM ${from} WHERE ${where}`).bind(...which),
+    ...productsAndVariants(db, ids, args),
+    // The products come newest first; for best-sellers their real order is needed too.
+    ...(filter.bestSelling ? [db.prepare(ids).bind(...args)] : []),
   ]);
-  const total = Math.min(count.results[0].n, max);
-  const products = await productsByIds(db, vis, picked.results.map((r) => r.id));
-  return { products, total, page, pages: Math.max(1, Math.ceil(total / perPage)) };
+  const total = Math.min((count.results[0] as { n: number }).n, max);
+  const found = assemble(products.results as ProductRow[], variants.results as VariantRow[], photos.results as PhotoRow[]);
+  return {
+    products: sold ? inOrder(found, (sold.results as { id: string }[]).map((r) => r.id)) : found,
+    total,
+    page,
+    pages: Math.max(1, Math.ceil(total / perPage)),
+  };
 }
+
+const inOrder = (products: Product[], ids: string[]) => {
+  const at = new Map(ids.map((id, i) => [id, i]));
+  return products.sort((a, b) => at.get(a.id)! - at.get(b.id)!);
+};
 
 /** Which products a listing shows; every field given must match. */
 export type ListingFilter = {
@@ -342,8 +355,7 @@ async function productsByIds(db: D1Database, vis: Visibility, ids: string[]): Pr
   if (!ids.length) return [];
   const select = `SELECT p.id FROM products p WHERE ${LISTED} AND p.id IN (SELECT value FROM json_each(?2))`;
   const [products, variants, photos] = await db.batch(productsAndVariants(db, select, [vis.includeDemo ? 1 : 0, JSON.stringify(ids)]));
-  const at = new Map(ids.map((id, i) => [id, i]));
-  return assemble(products.results as ProductRow[], variants.results as VariantRow[], photos.results as PhotoRow[]).sort((a, b) => at.get(a.id)! - at.get(b.id)!);
+  return inOrder(assemble(products.results as ProductRow[], variants.results as VariantRow[], photos.results as PhotoRow[]), ids);
 }
 
 /** One page of the products that match a search (src/lib/search.ts). */
