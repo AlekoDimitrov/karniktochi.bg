@@ -148,8 +148,6 @@ export function createViewer(dialog: HTMLDialogElement, photos: ViewerPhoto[]) {
   addEventListener('popstate', () => {
     if (dialog.open) dialog.close();
   });
-  // Reloading the page while the view was open leaves its history entry: step back over it.
-  if (history.state?.photoViewer) history.back();
   addEventListener('resize', () => dialog.open && layout());
 
   // ---- Buttons and keys ---------------------------------------------------------------------------------

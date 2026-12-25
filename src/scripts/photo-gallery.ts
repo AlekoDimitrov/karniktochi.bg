@@ -10,6 +10,8 @@ export function enhanceGallery(root: ParentNode = document) {
   const main = root.querySelector<HTMLImageElement>('#pdp-main-photo');
   const dialog = root.querySelector<HTMLDialogElement>('[data-viewer]');
   const data = root.querySelector('#gallery');
+  // Reloading the page while the fullscreen view was open leaves its history entry: step back over it.
+  if (history.state?.photoViewer) history.back();
   if (!link || !main || !dialog || !data) return;
   const photos: ViewerPhoto[] = JSON.parse(data.textContent!);
   const thumbs = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-thumbs] a'));
