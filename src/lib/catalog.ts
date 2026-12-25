@@ -50,8 +50,8 @@ export type Product = {
   /** Ordered by position. Public reads include active variants only. */
   variants: Variant[];
   /**
-   * Ordered by position; the first is the main photo. Listings and cards load only the main photo, the
-   * product page all of them; reads that don't load photos leave it empty.
+   * Ordered by position; the first is the main photo. Listings and cards load the first two (the
+   * second shows on hover), the product page all of them; reads that don't load photos leave it empty.
    */
   photos: Photo[];
 };
@@ -235,9 +235,9 @@ export const RELATED_LIMIT = 4;
 export const OTHER_MODELS_LIMIT = 24;
 
 // Statements for the products whose ids `ids` selects (a subquery using ?1 and its own parameters), with their
-// active variants and photos: only the main one (position 0) for cards, or all of them. All three are bound to
+// active variants and photos: the first two for cards (the second is shown on hover), or all of them. All three are bound to
 // `args`, so they can go in one batch with other statements.
-function productsAndVariants(db: D1Database, ids: string, args: unknown[], photos: 'main' | 'all' = 'main') {
+function productsAndVariants(db: D1Database, ids: string, args: unknown[], photos: 'card' | 'all' = 'card') {
   return [
     db.prepare(`SELECT p.* FROM products p WHERE p.id IN (${ids}) ${NEWEST}`).bind(...args),
     db
@@ -249,7 +249,7 @@ function productsAndVariants(db: D1Database, ids: string, args: unknown[], photo
     db
       .prepare(
         `SELECT ${PHOTO_COLUMNS} FROM product_photos ph WHERE ph.product_id IN (${ids})
-         ${photos === 'main' ? 'AND ph.position = 0' : ''} ORDER BY ph.position, ph.id`,
+         ${photos === 'card' ? 'AND ph.position < 2' : ''} ORDER BY ph.position, ph.id`,
       )
       .bind(...args),
   ];

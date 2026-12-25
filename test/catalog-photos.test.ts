@@ -5,7 +5,7 @@ import { uploadOf } from './photo-fixtures';
 import { cartLines, getProductPage, latestPublicProducts, listPublicPage, type Category } from '../src/lib/catalog';
 import { addPhoto, movePhoto, type Photo } from '../src/lib/photos';
 
-// Photos in the storefront reads: cards get the main photo, the product page all photos in order, the cart the
+// Photos in the storefront reads: cards get the first two (the second shows on hover), the product page all photos in order, the cart the
 // main photo's small rendition. Products without photos get none.
 
 let db: D1Database;
@@ -34,10 +34,11 @@ async function addAt(name: string, minute: number, over: { category?: Category; 
 const ids = (photos: Photo[]) => photos.map((p) => p.id);
 
 describe('photos in the catalog', () => {
-  it('gives listing, category and home cards only the main photo, and none to a product without photos', async () => {
+  it('gives listing, category and home cards the first two photos, and none to a product without photos', async () => {
     const a = await addAt('А', 1, { category: 'malki' });
     const b = await addAt('Б', 2, { category: 'malki' });
     const [a1, a2] = [await photo(a, 1), await photo(a, 2)];
+    await photo(a, 3);
     await movePhoto(db, a, a2.id, -1);
 
     for (const page of [
@@ -46,25 +47,24 @@ describe('photos in the catalog', () => {
       await latestPublicProducts(db, live, 4),
     ]) {
       const byId = Object.fromEntries(page.map((p) => [p.id, p]));
-      expect(ids(byId[a].photos)).toEqual([a2.id]);
+      expect(ids(byId[a].photos)).toEqual([a2.id, a1.id]);
       expect(byId[b].photos).toEqual([]);
     }
-    expect(a1.id).not.toBe(a2.id);
   });
 
-  it('gives the product page every photo in order, and other models and related products their main photo', async () => {
+  it('gives the product page every photo in order, and other models and related products their first two', async () => {
     const self = await addAt('Гюто 210', 1, { series: 'shibata' });
     const other = await addAt('Гюто 240', 2, { series: 'shibata' });
     const related = await addAt('Сантоку', 3);
     const s = [await photo(self, 1), await photo(self, 2), await photo(self, 3)];
     await movePhoto(db, self, s[2].id, -1);
-    const o = [await photo(other, 4), await photo(other, 5)];
-    const r = await photo(related, 6);
+    const o = [await photo(other, 4), await photo(other, 5), await photo(other, 6)];
+    const r = await photo(related, 7);
 
     const data = await getProductPage(db, self, live);
     expect(ids(data!.product.photos)).toEqual([s[0].id, s[2].id, s[1].id]);
     expect(data!.product.photos.map((p) => p.position)).toEqual([0, 1, 2]);
-    expect(ids(data!.otherModels[0].photos)).toEqual([o[0].id]);
+    expect(ids(data!.otherModels[0].photos)).toEqual([o[0].id, o[1].id]);
     expect(ids(data!.related[0].photos)).toEqual([r.id]);
   });
 

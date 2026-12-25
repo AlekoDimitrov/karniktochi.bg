@@ -159,6 +159,15 @@ h1, h2, h3, p { margin: 0; }
   position: absolute; top: 12px; left: 12px; z-index: 2; background: #b3261e; color: #fff;
   font-size: 12px; font-weight: 700; letter-spacing: 0.1em; padding: 4px 10px; border-radius: 999px;
 }
+/* The second photo, shown while the mouse is over the card. Not rendered on touch screens, so phones never load it. */
+.card__second { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card__second { display: block; position: absolute; inset: 0; background: var(--photo-shown); opacity: 0; }
+  .card:hover .card__second, .card:focus-visible .card__second { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card__second { transition: opacity 0.2s ease; }
+}
 /* A longer delivery time, on the photo's free corner (the knives lie from top left to bottom right). */
 .card__delivery {
   position: absolute; left: 10px; bottom: 10px; z-index: 2; max-width: 128px; padding: 6px 10px; border-radius: 8px;
