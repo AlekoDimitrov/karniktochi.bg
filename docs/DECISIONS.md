@@ -132,3 +132,26 @@ Reason: the user's choice (2026-11-25).
 - Desktop hover zoom is drawn inside the photo frame. No third-party library (PhotoSwipe 5 is the fallback
   if the phone gestures turn out poor).
 Reason: the user's answers to the plan's decisions (2026-11-26).
+
+**2026-12-25: Choices Claude made alone during the autonomous launch run.** Each can be changed.
+- Zoom file over its 2.5 MB cap: the photo is uploaded without it instead of being refused. Reason: the photo is complete
+  without it.
+- Without JavaScript the main photo links to its 1,800 px file, not the largest one. Reason: only the fullscreen view may
+  load the 2,400 px file (2026-11-26).
+- Fullscreen zoom goes to the file's full detail, but always at least 2.5×. Reason: on a phone the full detail alone would
+  allow only about 1.6×, hardly a zoom.
+- `site` is https://karniktochi.com, and https://staging.karniktochi.com for a staging build. Reason: staging must never
+  name production addresses.
+- The sitemap lists the home page, the listing, the categories, every visible product and reviewed legal pages; it is
+  cached and purged like the listing.
+- An order whose size has no stock row can't be reopened ("not enough stock"). Reason: reopening it would promise a knife
+  without reserving one.
+- Admin search needs every word to match, in any order and case.
+- Cart details are asked for a second time when the first request fails.
+- Legal pages: /dostavka/, /vrashtane/, /obshti-usloviya/, /poveritelnost/. While a page is a draft it has the banner,
+  noindex (even after launch), and no place in the sitemap. No cookie notice: the site sets no non-essential cookies.
+- The LAUNCH=1 build warns about drafts and unfilled placeholders but doesn't fail. Reason: whether to launch is the
+  user's decision.
+- Production is the top level of `wrangler.jsonc`, with the karniktochi.com domain in it. The runbook makes the first production
+  deploy still hidden (no LAUNCH=1), so products can be entered in the real admin before the shop is public.
+- `scripts/reset-db.mjs production` works only for a person typing in a terminal, after a backup. Reason: it deletes everything.
