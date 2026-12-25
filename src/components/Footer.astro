@@ -1,5 +1,6 @@
 ---
 import { bg, categoryIds } from '../i18n/bg';
+import { delivery, privacy, returns, terms } from '../i18n/legal';
 import { social } from '../config/site';
 const f = bg.footer;
 ---
@@ -16,11 +17,10 @@ const f = bg.footer;
     </div>
     <div class="site-footer__col">
       <h3>{f.info}</h3>
-      <!-- TODO: link these once the legal pages exist -->
-      <a href="#">{f.shipping}</a>
-      <a href="#">{f.returns}</a>
-      <a href="#">{f.terms}</a>
-      <a href="#">{f.privacy}</a>
+      <a href={delivery.path}>{f.shipping}</a>
+      <a href={returns.path}>{f.returns}</a>
+      <a href={terms.path}>{f.terms}</a>
+      <a href={privacy.path}>{f.privacy}</a>
     </div>
     <div class="site-footer__col">
       <h3>{f.contact}</h3>

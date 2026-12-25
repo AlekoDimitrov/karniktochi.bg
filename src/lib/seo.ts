@@ -2,6 +2,7 @@
 // address comes from `site` in astro.config.mjs (staging has its own). Pure functions, tested in test/seo.test.ts.
 import { isCacheablePage } from './cache-policy';
 import type { Visibility } from './catalog';
+import { legalPages, type LegalPage } from '../i18n/legal';
 
 /** Most products listed in the sitemap (the format's limit is 50,000 addresses). */
 const SITEMAP_MAX = 45000;
@@ -22,6 +23,9 @@ export async function sitemapProducts(db: D1Database, vis: Visibility): Promise<
   return rows.results.map((r) => ({ path: `/produkti/${r.id}/`, lastmod: r.day }));
 }
 
+/** The legal pages for the sitemap: drafts are left out until their review is done. */
+export const sitemapLegal = (pages: LegalPage[] = legalPages) => pages.filter((p) => !p.draft).map(({ path }) => ({ path }));
+
 /** sitemap.xml for these paths on `site`. */
 export function sitemapXml(site: URL, pages: { path: string; lastmod?: string }[]): string {
   const urls = pages.map(({ path, lastmod }) => {
@@ -33,10 +37,11 @@ export function sitemapXml(site: URL, pages: { path: string; lastmod?: string }[
 
 /**
  * The one address search engines should list for a page: its path, plus the page number of a listing. The size
- * (?v=) and any tracking parameters are left out. Null for pages that aren't meant to be found (cart, checkout).
+ * (?v=) and any tracking parameters are left out. Null for pages that aren't meant to be found (cart, checkout,
+ * legal drafts).
  */
-export function canonicalUrl(site: URL, url: URL): string | null {
-  if (!isCacheablePage(url.pathname)) return null;
+export function canonicalUrl(site: URL, url: URL, legal: LegalPage[] = legalPages): string | null {
+  if (!isCacheablePage(url.pathname) && !legal.some((p) => !p.draft && p.path === url.pathname)) return null;
   const canonical = new URL(url.pathname, site);
   const page = url.searchParams.get('page');
   if (page && page !== '1') canonical.searchParams.set('page', page);

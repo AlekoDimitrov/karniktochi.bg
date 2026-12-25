@@ -1,0 +1,7 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { terms } from '../i18n/legal';
+
+export const prerender = true;
+---
+<LegalPage page={terms} />
