@@ -253,6 +253,39 @@ h1, h2, h3, p { margin: 0; }
 .thumbs .photo { aspect-ratio: 4 / 5; padding: 0; min-height: 44px; border: 2px solid transparent; }
 .thumbs .photo[aria-current='true'] { border-color: var(--ink); }
 .thumbs .photo:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* The main photo opens the fullscreen view; under the mouse it magnifies inside its frame (photo-zoom.ts) */
+.photo--main[data-photo-open] { cursor: zoom-in; touch-action: manipulation; }
+.photo--main:focus-visible { outline-offset: 2px; }
+.photo img.photo__zoom { max-width: none; background: var(--photo-shown); z-index: 1; pointer-events: none; }
+/* Fullscreen photo view (photo-viewer.ts). The stage handles all touches itself, so the page never zooms. */
+.viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: var(--ink); overflow: hidden; }
+.viewer__stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: zoom-in; }
+.viewer--zoomed .viewer__stage { cursor: zoom-out; }
+.viewer__track { position: absolute; inset: 0; }
+.viewer__slide { position: absolute; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.viewer__slide img { flex: none; max-width: none; -webkit-touch-callout: none; }
+.viewer__btn {
+  width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  border: 1px solid var(--muted); background: rgba(255, 255, 255, 0.92); color: var(--ink);
+  font: 500 22px/1 var(--font-body); cursor: pointer; touch-action: manipulation;
+}
+.viewer__btn:hover { background: var(--sand); }
+.viewer__btn[aria-disabled='true'] { opacity: 0.4; cursor: default; }
+.viewer__btn--close, .viewer__btn--prev, .viewer__btn--next, .viewer__zoom, .viewer__counter { position: absolute; z-index: 1; }
+.viewer__btn--close { top: max(12px, env(safe-area-inset-top)); right: 12px; }
+.viewer__btn--prev { left: 12px; top: calc(50% - 22px); }
+.viewer__btn--next { right: 12px; top: calc(50% - 22px); }
+.viewer__zoom { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+.viewer__counter { left: 12px; top: max(12px, env(safe-area-inset-top)); padding: 10px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 15px; font-weight: 600; }
+/* On a phone the arrows sit in the bottom row, off the photo; swiping does the same. */
+@media (max-width: 640px) {
+  .viewer__btn--prev, .viewer__btn--next { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .viewer__btn--next { left: 64px; right: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer__track { transition: transform 0.25s ease-out; }
+  .viewer--touching .viewer__track, .viewer__track.viewer__track--still { transition: none; }
+}
 .pdp__info { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .pdp__brand { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted); }
 .pdp h1 { font-family: var(--font-head); font-weight: 700; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; }

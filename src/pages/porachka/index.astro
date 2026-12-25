@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { jsonForScript } from '../../lib/json-script';
 import { bg } from '../../i18n/bg';
 import { bankTransfer } from '../../lib/config';
 
@@ -91,7 +92,7 @@ const bankEnabled = bankTransfer() !== null;
       <small class="muted">{t.callNote}</small>
     </form>
   </div>
-  <script type="application/json" id="checkout-data" set:html={JSON.stringify({ t })} />
+  <script type="application/json" id="checkout-data" set:html={jsonForScript({ t })} />
 </Layout>
 
 <script>

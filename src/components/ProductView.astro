@@ -6,6 +6,7 @@ import ProductCard from './ProductCard.astro';
 import ProductPhoto from './ProductPhoto.astro';
 import { env } from 'cloudflare:workers';
 import { mediaBase } from '../lib/media-base';
+import { jsonForScript } from '../lib/json-script';
 import { galleryPhotos } from '../lib/photos';
 import { bg } from '../i18n/bg';
 import { formatPrice } from '../lib/format';
@@ -50,10 +51,18 @@ const variantData = d.variants.map((v) => ({
   <div class="crumb"><a href="/produkti/">{bg.product.back}</a></div>
   <div class="pdp">
     <div class="pdp__gallery">
-      <div class:list={['photo photo--main', { 'has-photo': photos.length > 0 }]}>
-        {d.isDemo && <span class="ribbon">{bg.product.demo}</span>}
-        <ProductPhoto product={d} photo={photos[0]} maxSide={1800} eager priority sizes={mainSizes} id="pdp-main-photo" />
-      </div>
+      {photos.length > 0 ? (
+        <a class="photo photo--main has-photo" href={gallery.page[0].href} data-photo-open>
+          {d.isDemo && <span class="ribbon">{bg.product.demo}</span>}
+          <ProductPhoto product={d} photo={photos[0]} eager priority sizes={mainSizes} id="pdp-main-photo" />
+          <span class="visually-hidden">{bg.product.viewer.open}</span>
+        </a>
+      ) : (
+        <div class="photo photo--main">
+          {d.isDemo && <span class="ribbon">{bg.product.demo}</span>}
+          <ProductPhoto product={d} sizes={mainSizes} />
+        </div>
+      )}
       {photos.length > 1 && (
         <ul class="thumbs" data-thumbs>
           {gallery.page.map((t, i) => (
@@ -173,25 +182,31 @@ const variantData = d.variants.map((v) => ({
     </section>
   )
 }
-<script type="application/json" id="variants" set:html={JSON.stringify(variantData)} />
+<script type="application/json" id="variants" set:html={jsonForScript(variantData)} />
+{photos.length > 0 && (
+  <Fragment>
+    <script type="application/json" id="gallery" set:html={jsonForScript(gallery.viewer)} />
+    <dialog class="viewer" data-viewer data-counter={bg.product.viewer.counter} aria-labelledby="viewer-title">
+      <h2 class="visually-hidden" id="viewer-title">{bg.product.viewer.title.replace('{name}', d.name)}</h2>
+      <div class="viewer__stage" data-viewer-stage><div class="viewer__track" data-viewer-track></div></div>
+      <p class="viewer__counter" data-viewer-counter role="status"></p>
+      <button type="button" class="viewer__btn viewer__btn--close" data-viewer-close aria-label={bg.product.viewer.close}>✕</button>
+      {photos.length > 1 && (
+        <Fragment>
+          <button type="button" class="viewer__btn viewer__btn--prev" data-viewer-prev aria-label={bg.product.viewer.prev}>‹</button>
+          <button type="button" class="viewer__btn viewer__btn--next" data-viewer-next aria-label={bg.product.viewer.next}>›</button>
+        </Fragment>
+      )}
+      <div class="viewer__zoom">
+        <button type="button" class="viewer__btn" data-viewer-out aria-label={bg.product.viewer.zoomOut}>−</button>
+        <button type="button" class="viewer__btn" data-viewer-in aria-label={bg.product.viewer.zoomIn}>+</button>
+      </div>
+    </dialog>
+  </Fragment>
+)}
 <script>
-  // Thumbnails swap the main photo; without this script they are links to the large rendition.
-  const main = document.querySelector<HTMLImageElement>('#pdp-main-photo');
-  const thumbLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-thumbs] a'));
-  for (const link of thumbLinks) {
-    link.addEventListener('click', (event) => {
-      if (!main || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-      event.preventDefault();
-      const { src, srcset, width, height, alt } = link.dataset;
-      main.srcset = srcset ?? '';
-      main.src = src ?? '';
-      main.width = Number(width);
-      main.height = Number(height);
-      main.alt = alt ?? '';
-      for (const other of thumbLinks) other.removeAttribute('aria-current');
-      link.setAttribute('aria-current', 'true');
-    });
-  }
+  import { enhanceGallery } from '../scripts/photo-gallery';
+  enhanceGallery();
 </script>
 <script>
   import { addToCart, readCart } from '../scripts/cart';

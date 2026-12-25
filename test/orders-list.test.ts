@@ -9,21 +9,23 @@ afterEach(() => dispose());
 
 // 150 orders, more than D1's limit of 100 bound parameters per query; every third one cancelled.
 async function addOrders(n: number) {
-  const stmts: D1PreparedStatement[] = [];
-  for (let i = 1; i <= n; i++) {
-    stmts.push(
-      db
-        .prepare(
-          `INSERT INTO orders (id, public_id, status, customer_name, phone, city, delivery_method, delivery_details,
-             payment_method, total_cents) VALUES (?, ?, ?, 'Иван', '+359888123456', 'София', 'office', 'Еконт', 'cod', 10000)`,
-        )
-        .bind(i, i.toString(16).padStart(32, '0'), i % 3 === 0 ? 'cancelled' : 'new'),
-      db
-        .prepare(`INSERT INTO order_items (order_id, variant_id, product_id, name, unit_price_cents, quantity) VALUES (?, 'demo-1', 'demo-1', 'Нож', 10000, 1)`)
-        .bind(i),
-    );
-  }
-  await db.batch(stmts);
+  // One statement per table: hundreds of single inserts took seconds per test.
+  const ids = 'WITH RECURSIVE ids(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM ids WHERE i < ?)';
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO orders (id, public_id, status, customer_name, phone, city, delivery_method, delivery_details,
+           payment_method, total_cents)
+         ${ids} SELECT i, printf('%032x', i), iif(i % 3 = 0, 'cancelled', 'new'), 'Иван', '+359888123456', 'София', 'office', 'Еконт', 'cod', 10000 FROM ids`,
+      )
+      .bind(n),
+    db
+      .prepare(
+        `INSERT INTO order_items (order_id, variant_id, product_id, name, unit_price_cents, quantity)
+         ${ids} SELECT i, 'demo-1', 'demo-1', 'Нож', 10000, 1 FROM ids`,
+      )
+      .bind(n),
+  ]);
 }
 
 describe('listing orders in the admin', () => {

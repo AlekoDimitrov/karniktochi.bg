@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { jsonForScript } from '../../lib/json-script';
 import { bg } from '../../i18n/bg';
 
 // Rendered per request but never cached; the lines come from /api/cart-lines in the browser.
@@ -48,7 +49,7 @@ const t = bg.cart;
       </div>
     </li>
   </template>
-  <script type="application/json" id="cart-text" set:html={JSON.stringify(t)} />
+  <script type="application/json" id="cart-text" set:html={jsonForScript(t)} />
 </Layout>
 
 <script>
