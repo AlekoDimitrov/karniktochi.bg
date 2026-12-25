@@ -179,4 +179,4 @@ All decisions made alone: docs/DECISIONS.md, the two entries of 2026-12-25.
 - **Mistaken production deploy, 2026-12-25 21:48**: a chained command ran `wrangler deploy` after a failed check, with a production build in `dist/`. Worker
   `karniktochi` got version 63120150 (before: fa9a310d, from 2026-10-29), only on its workers.dev address, and its 12-hour cron was set. karniktochi.com was not
   attached (error 100117: it already has externally managed DNS records, which the launch will meet too). No migration or database command was run on
-  production. Undoing it is the user's decision.
+  production. Left in place (user asked for a suggestion, 2026-12-25): the launch deploy replaces it.
