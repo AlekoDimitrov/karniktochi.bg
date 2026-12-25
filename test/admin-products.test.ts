@@ -119,9 +119,19 @@ describe('the admin product list', () => {
     expect(await names('  ')).toHaveLength(3);
   });
 
-  it('tries the search as typed, in lower case and capitalised', () => {
-    expect(searchForms('гюто шибата')).toEqual(['гюто шибата', 'Гюто Шибата']);
-    expect(searchForms('Гюто')).toEqual(['Гюто', 'гюто']);
+  it('tries each word as typed, in lower case, in capitals and capitalised', () => {
+    expect(searchForms('гюто')).toEqual(['гюто', 'ГЮТО', 'Гюто']);
+    expect(searchForms('Гюто')).toEqual(['Гюто', 'гюто', 'ГЮТО']);
+  });
+
+  it('finds words in any order and any case, Cyrillic too, and needs every word', async () => {
+    await addProduct(db, { name: 'Гюто ШИБАТА Котецу', brand: 'Шибата' });
+    await addProduct(db, { name: 'Гюто Такамура' });
+    const names = async (q: string) => (await listAdminProducts(db, { q, category: 'gotvarski' })).products.map((p) => p.name);
+    for (const q of ['гюто шибата', 'котецу ГЮТО', '  Шибата   гюто ']) expect(await names(q)).toEqual(['Гюто ШИБАТА Котецу']);
+    expect(await names('шибата такамура')).toEqual([]);
+    // More words than fit D1's limit of bound parameters.
+    expect(await names('гюто '.repeat(20))).toHaveLength(2);
   });
 
   it('filters by category and status, and shows only active sizes with their stock', async () => {

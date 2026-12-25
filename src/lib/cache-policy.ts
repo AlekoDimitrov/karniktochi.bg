@@ -32,7 +32,7 @@ export function isCacheablePage(path: string): boolean {
 export function cacheControlFor(method: string, path: string, res: { status: number; setsCookie: boolean }): string {
   if ((method !== 'GET' && method !== 'HEAD') || res.status !== 200 || res.setsCookie) return NO_STORE;
   if (path === '/api/stock') return STOCK_CACHE;
-  return isCacheablePage(path) ? PAGE_CACHE : NO_STORE;
+  return isCacheablePage(path) || path === '/sitemap.xml' ? PAGE_CACHE : NO_STORE;
 }
 
 // Cache-Tag values. Tags are ASCII and product ids are slugs, so ids can go in as they are.

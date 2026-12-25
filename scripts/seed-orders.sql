@@ -2,8 +2,11 @@
 -- For clicking through the admin orders list and its pages. Remove them with `npm run unseed:orders`.
 --
 -- Every test order has a public_id starting with "seedorder" and one item whose variant id
--- ("seed-test-item") has no stock row, so changing a test order's status never changes any real stock.
+-- ("seed-test-item") isn't a product and has its own stock row, so changing a test order's status never changes
+-- any real stock.
 -- Running it twice adds nothing new.
+
+INSERT OR IGNORE INTO stock (variant_id, quantity) VALUES ('seed-test-item', 1000);
 
 WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 120)
 INSERT OR IGNORE INTO orders (public_id, status, customer_name, phone, email, city, delivery_method, delivery_details,

@@ -30,7 +30,8 @@ describe('seed:orders', () => {
     expect(await stockRows()).toEqual(before);
   });
 
-  it('unseed:orders removes only the test orders and their items', async () => {
+  it('unseed:orders removes only the test orders, their items and their stock row', async () => {
+    const stockBefore = await stockRows();
     await db
       .prepare(
         `INSERT INTO orders (public_id, customer_name, phone, city, delivery_method, delivery_details, payment_method, total_cents)
@@ -43,5 +44,6 @@ describe('seed:orders', () => {
     expect(left.results.map((r) => r.public_id)).toEqual(['realorder']);
     const items = await db.prepare(`SELECT COUNT(*) AS n FROM order_items WHERE variant_id = 'seed-test-item'`).first<number>('n');
     expect(items).toBe(0);
+    expect(await stockRows()).toEqual(stockBefore);
   });
 });

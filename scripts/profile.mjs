@@ -200,7 +200,7 @@ await measure(
 
 // Quick edit: alternate the stock of one size between two values; the shown stock is tracked here.
 let stockNow = null;
-await measure('`POST /admin/products/` (quick edit, price and stock)', (i) => {
+await measure('`POST /admin/products/` (quick edit, price and stock)', () => {
   const next = stockNow === 5 ? 6 : 5;
   const body = new URLSearchParams({ action: 'quick', id: 'pv-0900', price: next === 5 ? '199,00' : '199,50', stock: String(next), stock_was: String(stockNow ?? 0) });
   stockNow = next;

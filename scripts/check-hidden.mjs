@@ -43,6 +43,8 @@ const launched = process.env.LAUNCH === '1';
 if (!launched && robots !== 'User-agent: *\nDisallow: /\n') failures.push(`${client}/robots.txt: not "Disallow: /" in a build without LAUNCH=1`);
 if (launched && /^Disallow: \/$/m.test(robots)) failures.push(`${client}/robots.txt: still "Disallow: /" in a LAUNCH=1 build`);
 
+if (launched && !/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m.test(robots)) failures.push(`${client}/robots.txt: no Sitemap line in a LAUNCH=1 build`);
+
 if (failures.length) {
   console.error('check-hidden failed:\n  ' + failures.join('\n  '));
   process.exit(1);

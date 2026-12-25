@@ -4,7 +4,10 @@ import HeroBubble from '../components/HeroBubble.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { bg, categoryIds } from '../i18n/bg';
 import { cacheTagHeader, tags } from '../lib/cache-policy';
+import { address, social } from '../config/site';
+import { jsonForScript } from '../lib/json-script';
 import { getLatestProducts } from '../lib/products';
+import { organizationJsonLd } from '../lib/seo';
 import '../styles/caveat.css';
 
 export const prerender = false;
@@ -14,8 +17,16 @@ Astro.response.headers.set('Cache-Tag', cacheTagHeader([tags.home]));
 // Until the photo's year is known, the postmark shows dots instead of a made-up number
 const { workshopPostmarkPlace, workshopPostmarkYear } = bg.home;
 const postmarkRing = `${workshopPostmarkPlace} · ${workshopPostmarkYear || '• • •'} · `.repeat(2).trim();
+const organization = organizationJsonLd(Astro.site!, {
+  name: bg.siteName,
+  email: bg.footer.email,
+  phone: bg.footer.phone,
+  ...address,
+  profiles: Object.values(social),
+});
 ---
 <Layout active="home">
+  <script is:inline slot="head" type="application/ld+json" set:html={jsonForScript(organization)} />
   <section class="hero on-dark">
     <div class="hero__inner">
       <div class="hero__copy">

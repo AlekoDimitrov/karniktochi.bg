@@ -17,8 +17,13 @@ const devMedia = () => ({
   },
 });
 
+// The site's public address: canonical links, the sitemap and the Organization data start with it. Staging is a
+// separate site (CLOUDFLARE_ENV=staging at build time, see CLAUDE.md).
+const site = process.env.CLOUDFLARE_ENV === 'staging' ? 'https://staging.karniktochi.com' : 'https://karniktochi.com';
+
 // https://astro.build/config
 export default defineConfig({
+  site,
   // No server-side sessions: the cart is client-side (localStorage).
   // This stops the adapter from adding a SESSION KV binding.
   session: false,

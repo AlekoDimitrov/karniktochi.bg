@@ -34,14 +34,17 @@ const NOW = `strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`;
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, '\\$&');
 
+/** Most words of the search text used: each one adds bound parameters, and D1 allows 100 per query. */
+const SEARCH_WORDS = 8;
+
 /**
- * Spellings of the search text to match. SQLite's LIKE ignores case for ASCII only, so Cyrillic is also
- * tried in lower case and with each word capitalised ("гюто шибата" finds "Гюто Шибата").
+ * Spellings of one search word to match. SQLite's LIKE ignores case for ASCII only, so Cyrillic is also tried
+ * in lower case, capitals and with a capital first letter ("шибата" finds "Шибата" and "ШИБАТА").
  */
-export function searchForms(q: string): string[] {
-  const lower = q.toLocaleLowerCase('bg');
-  const capitalised = lower.replace(/(^|\s)(\S)/g, (_, space: string, c: string) => space + c.toLocaleUpperCase('bg'));
-  return [...new Set([q, lower, capitalised])];
+export function searchForms(word: string): string[] {
+  const lower = word.toLocaleLowerCase('bg');
+  const upper = word.toLocaleUpperCase('bg');
+  return [...new Set([word, lower, upper, upper.slice(0, 1) + lower.slice(1)])];
 }
 
 export type AdminListFilter = { q?: string; category?: Category; status?: ProductStatus; page?: number };
@@ -49,7 +52,7 @@ export type AdminListPage = { products: Product[]; total: number; page: number; 
 
 /**
  * One page of the admin product list, newest first, with each product's active sizes and their stock.
- * Search matches the name, the brand, the slug (the name in Latin letters) or any size's SKU. A page past
+ * Each word of the search must match the name, the brand, the slug (the name in Latin letters) or a size's SKU. A page past
  * the last one comes back empty.
  */
 export async function listAdminProducts(db: D1Database, filter: AdminListFilter = {}): Promise<AdminListPage> {
@@ -57,13 +60,13 @@ export async function listAdminProducts(db: D1Database, filter: AdminListFilter 
   const where: string[] = [];
   const params: unknown[] = [];
   const q = (filter.q ?? '').trim().slice(0, SEARCH_MAX);
-  if (q) {
-    const any = searchForms(q).map((form) => {
-      const like = `%${escapeLike(form)}%`;
-      params.push(like, like, like, like);
+  // Every word must be found somewhere, in any order and in any of its spellings.
+  for (const word of q.split(/\s+/).filter(Boolean).slice(0, SEARCH_WORDS)) {
+    const any = searchForms(word).map((form) => {
+      const like = `?${params.push(`%${escapeLike(form)}%`)}`;
       // The slug is the name in Latin letters, so "takamura" finds "Петти Такамура".
-      return `p.name LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\' OR p.id LIKE ? ESCAPE '\\'
-        OR EXISTS (SELECT 1 FROM variants sv WHERE sv.product_id = p.id AND sv.sku LIKE ? ESCAPE '\\')`;
+      return `p.name LIKE ${like} ESCAPE '\\' OR p.brand LIKE ${like} ESCAPE '\\' OR p.id LIKE ${like} ESCAPE '\\'
+        OR EXISTS (SELECT 1 FROM variants sv WHERE sv.product_id = p.id AND sv.sku LIKE ${like} ESCAPE '\\')`;
     });
     where.push(`(${any.join(' OR ')})`);
   }

@@ -165,6 +165,9 @@ export async function changeStatus(db: D1Database, id: number, expected: OrderSt
   const delta = holdsStock(expected) === holdsStock(next) ? 0 : holdsStock(next) ? -1 : 1;
   if (delta !== 0) {
     for (const item of items.results) {
+      // Taking stock for a variant without a stock row: the row starts at 0, so the batch fails as out of stock
+      // instead of reopening the order without reserving anything.
+      if (delta < 0) stmts.push(db.prepare('INSERT INTO stock (variant_id, quantity) VALUES (?, 0) ON CONFLICT (variant_id) DO NOTHING').bind(item.variant_id));
       stmts.push(
         db.prepare('UPDATE stock SET quantity = quantity + ? WHERE variant_id = ?').bind(delta * item.quantity, item.variant_id),
       );

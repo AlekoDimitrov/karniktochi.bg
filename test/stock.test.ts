@@ -121,6 +121,14 @@ describe('changing status', () => {
     expect((await stock()).petty).toBe(0);
   });
 
+  it('refuses to reopen an order whose size has no stock row, instead of taking nothing', async () => {
+    const { id } = await insertOrder(db, order([['petty', 1]]), fileStock);
+    await changeStatus(db, id, 'new', 'cancelled');
+    await db.prepare(`DELETE FROM stock WHERE variant_id = 'petty'`).run();
+    await expect(changeStatus(db, id, 'cancelled', 'new')).rejects.toBeInstanceOf(OutOfStockError);
+    expect((await getOrder(db, id))?.status).toBe('cancelled');
+  });
+
   it('releases only once when the same cancel is sent twice at the same time', async () => {
     const { id } = await insertOrder(db, order([['gyuto', 2]]), fileStock);
     const results = await Promise.allSettled([
