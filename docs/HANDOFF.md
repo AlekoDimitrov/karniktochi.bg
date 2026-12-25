@@ -17,12 +17,8 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the launch r
 - "Доставка до N работни дни" in a summary is shown in an orange box above the buy button (`splitDeliveryNote`); /dostavka/ has a section
   about it, in the file and in the text saved on staging (backup in ~/karniktochi-backups).
 - Phones show two products per row (`.grid`, max-width 640 px).
-- Main photos: 104 of 114 lie on coloured paper (six colour pairs; the paper is generated, the knife is the original photo with its white
-  edge and studio shadow removed). The white photo is kept as the second one, so going back means reordering or removing photos.
-  Still on white, because the cut-out wasn't clean: G-14R, GS-4R, GS-35, GSF-22, GN-008,
-  SAI-M02, the two Bunmei Deba, the Bunmei Yanagi 21 cm and the three-knife set.
-  The scripts and papers are on the user's computer in ~/karniktochi-backups/photo-paper-tool (not in the repo; paths inside point to a
-  temporary folder). Six unused files of the two earlier samples are left in the staging bucket (old.json there lists them).
+- Main photos are on white again for all 114. Coloured paper was tried twice and dropped (DECISIONS); only GZ-80, which the user liked, keeps
+  its paper photo, as the second one. Scripts and finished pictures: ~/karniktochi-backups/photo-paper-tool on the user's computer.
 - Product cards show the longer delivery time on the photo (`.card__delivery`).
 - The returns page on staging now says team@karniktochi.com (was teams@).
 - Open: real stock counts.

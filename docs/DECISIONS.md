@@ -200,3 +200,7 @@ cropped, turned and cleaned for a consistent look, not to hide where they come f
 
 **2026-12-25: Main product photos lie on coloured paper (the user's choice, after knifewear.com and sharpedgeshop.com).** Only where the
 result looks real; otherwise the white photo stays. The background is ours, the knife itself is not redrawn.
+
+**2026-12-25: Main product photos stay on white; coloured paper is dropped (replaces the entry above).** The user found the quality poor and
+left the choice to Claude. Many originals are small pictures enlarged to 3000 px, which a dark, detailed background shows and white
+hides. It needs sharp original photos, best taken on real paper.
