@@ -1,7 +1,7 @@
-// The check of the supplier's pages (gamaelit.bg). A cron trigger calls checkSupplier() every 12 hours (the owner's
-// choice) and it reads every product's page, a few at a time.
+// The check of the suppliers' pages (SUPPLIERS below). Cron triggers call checkSupplier() for each of them (the owner chose
+// every 12 hours) and it reads the products' pages, the longest unread first.
 //
-// All goods come from the supplier for now, so what it has is what we have (the owner's rule, 2026-12-25):
+// All goods come from the suppliers for now, so what they have is what we have (the owner's rule, 2026-12-25):
 // - sold out or removed there: our stock is 0 until it is back;
 // - a sold product goes back on sale at the next check, if they still have it;
 // - the delivery time in the summary follows theirs;
@@ -9,8 +9,21 @@
 // A stock of 0 typed by the owner stays 0. A page that can't be read or understood changes nothing. No Astro imports.
 import { splitDeliveryNote } from './catalog';
 
-/** Pages read at the same time. */
-const LANES = 3;
+export type Supplier = {
+  name: string;
+  host: string;
+  /** Pages read at the same time, the pause after each, and how many at most in one check (a cron run may last 15 minutes). */
+  lanes: number;
+  pauseMs: number;
+  limit: number;
+  read: (html: string) => Reading | 'gone' | null;
+};
+export const GAMA_ELIT: Supplier = { name: 'Gama Elit', host: 'gamaelit.bg', lanes: 3, pauseMs: 0, limit: 10_000, read: readSupplierPage };
+/** Its robots.txt asks for 10 seconds between pages, so each check reads a part; the crons in wrangler.jsonc add up to all of them. */
+export const NOJOVETE: Supplier = { name: 'nojovete.bg', host: 'nojovete.bg', lanes: 1, pauseMs: 10_000, limit: 60, read: readNojovetePage };
+export const SUPPLIERS = [GAMA_ELIT, NOJOVETE];
+export const supplierOf = (url: string) => (URL.canParse(url) ? SUPPLIERS.find((s) => new URL(url).hostname.replace(/^www\./, '') === s.host) : undefined);
+
 /** After this many unreadable pages in a row their site is down or blocks us: the rest waits for the next check. */
 export const GIVE_UP_AFTER = 12;
 const TIMEOUT_MS = 10_000;
@@ -34,6 +47,18 @@ export function readSupplierPage(html: string): Reading | null {
   if (/^В наличност/i.test(text)) return { state: 'in', days: null, priceCents };
   if (/неналич|изчерпан|няма в наличност|не е в наличност|няма наличност|out of stock/i.test(text)) return { state: 'out', days: null, priceCents };
   return null;
+}
+
+/**
+ * nojovete.bg writes ИЗЧЕРПАН in the product's name. Its prices are not in the page (a script loads them), so they are never
+ * read. For a product that no longer exists it answers with this PHP error and status 200.
+ */
+export function readNojovetePage(html: string): Reading | 'gone' | null {
+  if (/^\s*<br \/>\s*<b>Fatal error<\/b>[^\n]*Page::\$seo_title/.test(html)) return 'gone';
+  const title = /<title>([^<]+)<\/title>/.exec(html)?.[1].trim();
+  // Page type 13 is a product.
+  if (!title || !/const PAGEINIT = \{id: 13, target_id: \d+/.test(html)) return null;
+  return { state: /изчерпан/i.test(title) ? 'out' : 'in', days: null, priceCents: null };
 }
 
 type Link = {
@@ -61,18 +86,23 @@ const COLUMNS = `SELECT p.id, p.category, p.summary, l.url, l.state, l.days, l.p
       WHERE oi.product_id = l.product_id AND o.id > l.orders_seen AND o.status NOT IN ('cancelled', 'refused')) AS sold
   FROM supplier_links l JOIN products p ON p.id = l.product_id WHERE p.status != 'archived'`;
 
-/** Reads every followed product's page, the longest unread first. Returns those whose pages changed on our site, for purging the cache. */
-export async function checkSupplier(db: D1Database, get: typeof fetch = fetch): Promise<Changed[]> {
-  const { results } = await db.prepare(`${COLUMNS} ORDER BY l.checked_at`).all<Link>();
+/** Reads the pages of a supplier's products, the longest unread first. Returns those whose pages changed on our site, for purging the cache. */
+export async function checkSupplier(db: D1Database, get: typeof fetch = fetch, supplier = GAMA_ELIT): Promise<Changed[]> {
+  const all = await db.prepare(`${COLUMNS} ORDER BY l.checked_at`).all<Link>();
+  // An address of no known shop is read as Gama Elit's.
+  const results = all.results.filter((l) => (supplierOf(l.url) ?? GAMA_ELIT) === supplier).slice(0, supplier.limit);
   const changed: Changed[] = [];
   const queue = results.values();
   let unread = 0;
+  let first = true;
   const lane = async () => {
     for (const link of queue) {
       if (unread >= GIVE_UP_AFTER) return;
+      if (supplier.pauseMs && !first) await new Promise((done) => setTimeout(done, supplier.pauseMs));
+      first = false;
       // One product's trouble must not stop the others.
       try {
-        const done = await checkOne(db, link, get);
+        const done = await checkOne(db, link, get, supplier.read);
         unread = done.read ? 0 : unread + 1;
         if (done.changed) changed.push({ id: link.id, category: link.category });
       } catch (e) {
@@ -80,26 +110,30 @@ export async function checkSupplier(db: D1Database, get: typeof fetch = fetch): 
       }
     }
   };
-  await Promise.all(Array.from({ length: LANES }, lane));
-  if (unread >= GIVE_UP_AFTER) console.error('Supplier check stopped: their pages can’t be read.');
+  await Promise.all(Array.from({ length: supplier.lanes }, lane));
+  if (unread >= GIVE_UP_AFTER) console.error(`Supplier check stopped: the pages of ${supplier.name} can’t be read.`);
   return changed;
 }
 
-async function checkOne(db: D1Database, link: Link, get: typeof fetch): Promise<{ read: boolean; changed: boolean }> {
+async function checkOne(db: D1Database, link: Link, get: typeof fetch, read: Supplier['read']): Promise<{ read: boolean; changed: boolean }> {
   let status = 0;
   let reading: Reading | null = null;
+  let gone = false;
   try {
     const res = await get(link.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; StockCheck/1.0)' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     status = res.status;
-    if (res.ok) reading = readSupplierPage(await res.text());
-    else await res.body?.cancel();
+    if (res.ok) {
+      const answer = read(await res.text());
+      gone = answer === 'gone';
+      if (answer !== 'gone') reading = answer;
+    } else await res.body?.cancel();
   } catch (e) {
     console.error('Supplier page not read:', link.url, e);
   }
   const NOW = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now')";
   const log = (message: string) => db.prepare('INSERT INTO supplier_changes (product_id, message) VALUES (?, ?)').bind(link.id, message);
 
-  const notFound = status === 404 || status === 410;
+  const notFound = gone || status === 404 || status === 410;
   const missing = notFound ? link.missing + 1 : 0;
   // A sold product whose page can't be read stays sold out until the next check.
   if (!reading && !(missing >= MISSING_LIMIT)) {

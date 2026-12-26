@@ -5,7 +5,7 @@ import { careNotes } from '../src/lib/care';
 const notes = (steel: string, handle: string, category = 'gotvarski') => careNotes({ steel, handle, category });
 
 it('warns about the dishwasher for wooden handles only', () => {
-  for (const wood of ['Дърво хоноки', 'Пакауд, черна', 'Черен бук', 'Орех']) expect(notes('VG10', wood), wood).toEqual(['all', 'wood']);
+  for (const wood of ['Дърво хоноки', 'Пакауд, черна', 'Подсилен ламинат, черен', 'Черен бук', 'Орех']) expect(notes('VG10', wood), wood).toEqual(['all', 'wood']);
   for (const other of ['Микарта, черна', 'Неръждаема стомана', '']) expect(notes('VG10', other), other).toEqual(['all', 'dishwasher']);
 });
 

@@ -19,7 +19,7 @@ import {
   StatusConflictError,
   type OrderStatus,
 } from '../../lib/orders';
-import { supplierSays, supplierStatus } from '../../lib/supplier';
+import { supplierOf, supplierSays, supplierStatus } from '../../lib/supplier';
 import { ordersWithWithdrawal } from '../../lib/withdrawal';
 
 export const prerender = false;
@@ -138,7 +138,7 @@ const when = formatSofiaDateTime;
               return (
                 <li>
                   {i.quantity} × {itemTitle(i)} — {formatPrice(i.unitPriceCents * i.quantity)}
-                  {s && <div class="muted">Gama Elit: {supplierSays(s.state, s.days)}{s.at && ` (checked ${when(s.at)})`} · <a href={s.url} target="_blank" rel="noopener noreferrer">Check now</a></div>}
+                  {s && <div class="muted">{supplierOf(s.url)?.name ?? 'Supplier'}: {supplierSays(s.state, s.days)}{s.at && ` (checked ${when(s.at)})`} · <a href={s.url} target="_blank" rel="noopener noreferrer">Check now</a></div>}
                 </li>
               );
             })}

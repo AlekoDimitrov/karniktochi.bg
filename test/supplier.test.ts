@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addProduct, order, variantIds } from './catalog-fixtures';
 import { freshDb, setStock } from './d1';
 import { deleteDraftProduct } from '../src/lib/admin-products';
 import { changeStatus, insertOrder } from '../src/lib/orders';
-import { answerPrice, checkSupplier, FAILURE_LIMIT, GIVE_UP_AFTER, readSupplierPage, supplierOverview } from '../src/lib/supplier';
+import { answerPrice, checkSupplier, FAILURE_LIMIT, GAMA_ELIT, GIVE_UP_AFTER, NOJOVETE, readNojovetePage, readSupplierPage, supplierOf, supplierOverview } from '../src/lib/supplier';
 
 const page = (availability: string, price = '<div class="product-price-new">€90.00</div> <div class="product-price-old">€1,100.50</div>') =>
   `<style>.product-stock{}</style><div class="product-price-group"><div class="price-wrapper">${price}</div></div><ul class="list-unstyled"> <li class="product-stock x-stock"><b>Наличност:</b> <span>${availability}</span></li></ul>`;
@@ -19,6 +20,29 @@ describe('reading a supplier page', () => {
   });
   it('does not guess', () => {
     for (const html of ['', '<h1>Moment, checking your browser</h1>', page('Очаквайте скоро')]) expect(readSupplierPage(html)).toBeNull();
+  });
+});
+
+const nojovete = (name: string, type = 13) => `<title>${name}</title><script>const PAGEINIT = {id: ${type}, target_id: 3460  };</script>`;
+const REMOVED = '<br />\n<b>Fatal error</b>:  Uncaught TypeError: Cannot assign null to property Page::$seo_title of type string in /x.php:174';
+describe('nojovete.bg', () => {
+  it('reads sold out from the name, and no price', () => {
+    expect(readNojovetePage(nojovete('TOJIRO CLASSIC, 21 см, F-808'))).toEqual({ state: 'in', days: null, priceCents: null });
+    for (const name of ['ИЗЧЕРПАН * TOJIRO BASIC', '*ИЗЧЕРПАН / TOJIRO']) expect(readNojovetePage(nojovete(name))).toMatchObject({ state: 'out' });
+  });
+  it('knows a removed product and does not guess', () => {
+    expect(readNojovetePage(REMOVED)).toBe('gone');
+    for (const html of ['', '<title>Moment</title>', nojovete('Ножове TOJIRO', 14), '<br />\n<b>Fatal error</b>: Out of memory']) expect(readNojovetePage(html), html).toBeNull();
+  });
+  it('is told apart by the address', () => {
+    expect(supplierOf('https://nojovete.bg/bg/product/1-a.html')).toBe(NOJOVETE);
+    expect(supplierOf('https://www.gamaelit.bg/a')).toBe(GAMA_ELIT);
+    expect(supplierOf('https://nojovete.bg.example.com/')).toBeUndefined();
+  });
+  it('has its own cron, and a check fits in the 15 minutes a cron run may last', () => {
+    const cron = /NOJOVETE_CRON = '([^']+)'/.exec(readFileSync('src/worker.ts', 'utf8'))![1];
+    expect(readFileSync('wrangler.jsonc', 'utf8')).toContain(`"${cron}"`);
+    expect(NOJOVETE.limit * (NOJOVETE.pauseMs + 2_000)).toBeLessThan(15 * 60_000);
   });
 });
 
@@ -220,6 +244,20 @@ describe('the check', () => {
     expect((await now()).stock).toBe(0);
     await day(page('В наличност'));
     expect((await now()).stock).toBe(1);
+  });
+
+  it('reads each shop by itself, and sells out and back with nojovete.bg', async () => {
+    await db.prepare("UPDATE supplier_links SET url = 'https://nojovete.bg/bg/product/1-a.html'").run();
+    const get = vi.fn(answers(nojovete('ИЗЧЕРПАН * TOJIRO')));
+    await checkSupplier(db, get);
+    expect(get).not.toHaveBeenCalled();
+    await checkSupplier(db, get, NOJOVETE);
+    expect((await now()).stock).toBe(0);
+    await checkSupplier(db, answers(nojovete('TOJIRO')), NOJOVETE);
+    expect((await now()).stock).toBe(1);
+    expect(await db.prepare('SELECT price_cents FROM supplier_links').first('price_cents')).toBe(110050);
+    for (let i = 0; i < 2; i++) await checkSupplier(db, answers(REMOVED), NOJOVETE);
+    expect((await now()).stock).toBe(0);
   });
 
   it('does not stand in the way of deleting a draft', async () => {

@@ -2,8 +2,8 @@
 // bg.product.care. No Astro imports, so tests can run it.
 export type CareNote = 'all' | 'dishwasher' | 'wood' | 'carbon';
 
-// Pakkawood is wood too (veneers pressed with resin); micarta and steel are not.
-const WOOD = /дърв|пакауд|хоноки|магнолия|бук(?!\p{L})|дъб(?!\p{L})|орех|ясен(?!\p{L})|абанос|палисандър|кестен|wood|walnut|oak/iu;
+// Pakkawood and reinforced laminate are wood too (veneers pressed with resin); micarta and steel are not.
+const WOOD = /дърв|пакауд|ламинат|хоноки|магнолия|бук(?!\p{L})|дъб(?!\p{L})|орех|ясен(?!\p{L})|абанос|палисандър|кестен|wood|walnut|oak/iu;
 // Steels that rust by their nature, whatever they are clad with.
 const CARBON_STEEL = /(?:shiro|ao)gami|(?:широ|ао)гами|(?:white|blue) (?:steel|paper|#?\d)|(?:бяла|синя) (?:стомана|хартия)/iu;
 // "Въглеродна" alone is carbon steel; "високовъглеродна неръждаема" is not.

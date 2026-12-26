@@ -19,9 +19,9 @@ const msg = { saved: 'Saved.', changed: 'That price changed in the meantime. Not
 const o = await supplierOverview(env.DB);
 ---
 <AdminLayout title="Supplier" active="supplier">
-  <h1 class="page-h1">Supplier: Gama Elit</h1>
-  <p>Every product’s page at gamaelit.bg is checked every 12 hours, around 7:00 and 19:00 (an hour later in summer). If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. After you sell one, it stays sold out until the next check, and goes back on sale only if they still have it.</p>
-  <p style="margin-top: 12px">Your prices follow their regular price (before discount). A change of more than 30% waits here for your approval. A price you set yourself stays as you set it.</p>
+  <h1 class="page-h1">Suppliers</h1>
+  <p>Every product’s page at the supplier (gamaelit.bg, and nojovete.bg for Tojiro) is checked every 12 hours. If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. After you sell one, it stays sold out until the next check, and goes back on sale only if they still have it.</p>
+  <p style="margin-top: 12px">Your prices follow Gama Elit’s regular price (before discount). The Tojiro prices don’t change by themselves: nojovete.bg doesn’t allow automatic reading of its prices. A change of more than 30% waits here for your approval. A price you set yourself stays as you set it.</p>
   {msg && <div class="admin-msg" role="status">{msg}</div>}
   <p class="muted" style="margin-top: 16px">
     {o.total} products followed · {o.delayed} with a longer delivery time · {o.none} not available{o.unread > 0 && ` · ${o.unread} pages can’t be read`} · last check: {o.last ? formatSofiaDateTime(o.last) : 'not yet'}
