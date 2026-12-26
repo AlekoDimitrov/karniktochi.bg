@@ -23,6 +23,7 @@ describe('search', () => {
   it('finds names in Cyrillic or Latin, in any case and spelling', () => {
     for (const q of ['Santoku', 'сантоку', 'САНТОКУ ', 'яксел сантоку', 'santoku 16.5', 'сантоку 16,5 yaxell']) expect(find(q), q).toEqual(['ran']);
     expect(searchIds([{ id: 't', name: 'Tojiro Classic F-808', brand: 'Tojiro', type: 'Готварски нож', series: '', category: 'gotvarski', skus: 'F-808' }], 'тоджиро ф-808')).toEqual(['t']);
+    expect(searchIds([{ id: 't', name: 'Tojiro Classic F-808', brand: 'Tojiro', type: 'Готварски нож', series: '', category: 'gotvarski', skus: 'F-808' }], 'фуджитора')).toEqual(['t']);
     for (const q of ['глобал', 'GLOBAL']) expect(find(q), q).toEqual(['g2', 'g20']);
     expect(find('комплекти')).toEqual(['set']);
   });

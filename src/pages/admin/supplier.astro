@@ -4,6 +4,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import { productPurgeTags, purgerFrom, purgeTags } from '../../lib/cache-purge';
 import { formatPrice, formatSofiaDateTime } from '../../lib/format';
 import { answerPrice, supplierOverview } from '../../lib/supplier';
+import { supplierProblems } from '../../lib/supplier-alerts';
 
 export const prerender = false;
 
@@ -16,16 +17,20 @@ if (Astro.request.method === 'POST') {
   return Astro.redirect(`/admin/supplier/?msg=${done ? 'saved' : 'changed'}`, 303);
 }
 const msg = { saved: 'Saved.', changed: 'That price changed in the meantime. Nothing was saved; please look again.' }[Astro.url.searchParams.get('msg') ?? ''];
-const o = await supplierOverview(env.DB);
+const [o, problems] = await Promise.all([supplierOverview(env.DB), supplierProblems(env.DB)]);
 ---
 <AdminLayout title="Supplier" active="supplier">
   <h1 class="page-h1">Suppliers</h1>
-  <p>Every product’s page at the supplier (gamaelit.bg, and nojovete.bg for Tojiro) is checked every 12 hours. If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. After you sell one, it stays sold out until the next check, and goes back on sale only if they still have it.</p>
-  <p style="margin-top: 12px">Your prices follow Gama Elit’s regular price (before discount). The Tojiro prices don’t change by themselves: nojovete.bg doesn’t allow automatic reading of its prices. A change of more than 30% waits here for your approval. A price you set yourself stays as you set it.</p>
+  <p>Every product’s page at the supplier (gamaelit.bg, and nojovete.bg for Tojiro, Fuji Cutlery, Sakai Takayuki and Misono) is checked about every 12 hours. If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. After you sell one, it stays sold out until the next check, and goes back on sale only if they still have it.</p>
+  <p style="margin-top: 12px">Your prices follow Gama Elit’s regular price (before discount). The prices of the nojovete.bg products don’t change by themselves: its pages don’t contain them. A change of more than 30% waits here for your approval. A price you set yourself stays as you set it.</p>
+  <p style="margin-top: 12px">If a check fails, you get an email at {env.SHOP_NOTIFY_EMAIL}, once per problem and again after a week if it lasts.</p>
   {msg && <div class="admin-msg" role="status">{msg}</div>}
   <p class="muted" style="margin-top: 16px">
-    {o.total} products followed · {o.delayed} with a longer delivery time · {o.none} not available{o.unread > 0 && ` · ${o.unread} pages can’t be read`} · last check: {o.last ? formatSofiaDateTime(o.last) : 'not yet'}
+    {o.total} products followed · {o.delayed} with a longer delivery time · {o.none} not available · last check: {o.last ? formatSofiaDateTime(o.last) : 'not yet'}
   </p>
+  {problems.length > 0 ? (
+    <div class="admin-msg" role="alert"><strong>Problems with the checks</strong>{problems.map((p) => <p style="margin-top: 8px">{p.text}</p>)}</div>
+  ) : <p class="muted" style="margin-top: 8px">The automatic checks are working.</p>}
   {o.waiting.length > 0 && (
     <>
       <h2 style="margin: 32px 0 12px">Prices waiting for you</h2>

@@ -1,23 +1,38 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-26, after the Tojiro import. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-26, after the Sakai Takayuki and Misono import. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: Tojiro from nojovete.bg (user's request, 2026-12-26)
+## Latest task: Sakai Takayuki, Misono, Fuji Cutlery, alerts, the duck (user's requests, 2026-12-26)
+
+- **85 more products from nojovete.bg** on staging, published: 72 Sakai Takayuki, 10 Misono, 2 King stones, 1 Naniwa stone holder. 25 are sold out there and here. Left out:
+  the camellia oil (already in the shop) and the second listing of Ginga Gyuto 21 cm (their number 07884 stands twice, €255.13 and €299; the €299 one is in). SQL:
+  ~/karniktochi-backups/sakai-misono-products-2026-12-26.sql; staging before it: staging-before-sakai-2026-12-26.sql.
+- Photos as the standard asks. 24 come from other dealers (seisukeknife, globalkitchenjapan, tallinn-cutlery and others): the user says there is permission from nojovete.bg and
+  the seven dealers of the Tojiro and earlier photos; for these new ones none has been mentioned. Sources: ~/karniktochi-backups/sakai-photo-sources-2026-12-26.json.
+  The set with the magnetic stand is put together from the single photos of its models. The Misono UX10 Gyuto 21 cm photo shows the back, where the hollows are faint.
+- **Fuji Cutlery is a brand of its own**: the 8 FC- knives (Toushu, Reigetsu), with new page addresses, all made in Japan (the user's word; the supplier's page says otherwise for
+  Reigetsu). The Tojiro texts say it is also known as Fujitora and belongs to Fuji Cutlery Corporation; search finds "Fujitora". AJ-3: cherry wood, ebony ring only.
+- **Failed supplier checks are emailed** to `SHOP_NOTIFY_EMAIL` (`src/lib/supplier-alerts.ts`, migration 0009): site down or changed, a page unreadable or without a price 3 checks in a
+  row, a supplier not checked for 24 hours. Once per problem, again after a week. The same list is in /admin/supplier/. If the cron stops altogether no email can go out; only
+  that page shows it. No alert has gone out for real yet.
+- nojovete.bg is read every 3 hours now (60 pages a run, up to 240 products every 12 hours).
+- **Prices of nojovete.bg are still not followed.** Needed from them: a product feed (XML or CSV with number, price, availability). Then: a reader for it, and `prices: true`.
+- **The duck waits paused up to 910 px wide**; pressing play starts it with a grin, on every screen and also with reduced motion.
+
+## Before that: Tojiro from nojovete.bg (user's request, 2026-12-26)
 
 - 111 products on **staging**, published: 100 single knives, 8 sets, a knife bag, camellia oil (brand Tsubaki), a blade protector in 7 sizes. 12 were "изчерпан" there and are
   sold out here (`supplier_links.state` out, `paused_stock` 1, so they return by themselves). The others have stock 1. SQL as imported (as drafts, published after
   the photos): ~/karniktochi-backups/tojiro-products-2026-12-26.sql.
 - Prices are nojovete.bg's before discount and are **not followed**: change them by hand in the admin.
-- **Supplier check**: `SUPPLIERS` in `src/lib/supplier.ts`; nojovete.bg has its own cron (`0 0,6,12,18 * * *`, 60 pages a run; over 120 products need more runs).
-- 126 photos (111 main, 15 extra). 7 main photos are from other dealers; no permission from them or from nojovete.bg has been seen. Sources:
+- **Supplier check**: `SUPPLIERS` in `src/lib/supplier.ts`; nojovete.bg has its own cron (60 pages a run).
+- 126 photos (111 main, 15 extra). 7 main photos are from other dealers; the user says there is permission from them and nojovete.bg. Sources:
   ~/karniktochi-backups/tojiro-photo-sources-2026-12-26.json.
 - Checked on staging: all 111 pages open with the right name, price, photo and sold-out state. The first automatic nojovete.bg run hasn't been seen yet:
   look at /admin/supplier/ the day after.
 - Search finds "тоджиро" (dzh = j in `src/lib/search.ts`).
-- Fuji Reigetsu yanagibas are made in China (their page says so) and say it; the other Fuji knives name no country. The supplier's page contradicts itself on
-  the second handle material of AJ-3, so only the cherry wood is named.
 - F-902 to F-906, F-908, F-912, F-941 and F-741 are carbon steel, the first in the shop: they show the carbon steel care note.
 
 ## Before that: online withdrawal, care texts (user's requests, 2026-12-26)
@@ -154,7 +169,7 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the Tojiro i
 ## State
 
 - Branch `products-in-d1`, pushed to GitHub. Not merged into main.
-- https://staging.karniktochi.com runs this branch, with 325 published products (114 Global, 100 Yaxell, 111 from nojovete.bg) and their photos.
+- https://staging.karniktochi.com runs this branch, with 410 published products (114 Global, 100 Yaxell, 196 from nojovete.bg) and their photos.
 - Checks: `astro check` 0 errors, 506 tests pass, build and `check:admin-paths` pass.
 - CPU, local, 1,000 sizes: every customer page 3–8 ms, placing an order 9.5 ms. On staging single first requests took up to 16 ms
   (Workers Paid is on; most page views come from the cache and use none).

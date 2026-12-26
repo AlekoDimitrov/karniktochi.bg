@@ -9,9 +9,9 @@
 	// Turned off as the last launch step, once karniktochi.com serves the shop.
 	"workers_dev": true,
 	"main": "./src/worker.ts",
-	// The suppliers' pages (src/lib/supplier.ts). Gama Elit: all, every 12 hours. nojovete.bg: 60 at a time, every 6 hours, so
-	// each of up to 120 products is read every 12 hours. In UTC: Bulgaria is 2 hours ahead, 3 in summer. Staging inherits it.
-	"triggers": { "crons": ["0 5,17 * * *", "0 0,6,12,18 * * *"] },
+	// The suppliers' pages (src/lib/supplier.ts). Gama Elit: all, every 12 hours. nojovete.bg: 60 at a time, every 3 hours, so
+	// each of up to 240 products is read every 12 hours. In UTC: Bulgaria is 2 hours ahead, 3 in summer. Staging inherits it.
+	"triggers": { "crons": ["0 5,17 * * *", "0 */3 * * *"] },
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS"

@@ -17,10 +17,12 @@ export type Supplier = {
   pauseMs: number;
   limit: number;
   read: (html: string) => Reading | 'gone' | null;
+  /** Whether its pages show the price. */
+  prices: boolean;
 };
-export const GAMA_ELIT: Supplier = { name: 'Gama Elit', host: 'gamaelit.bg', lanes: 3, pauseMs: 0, limit: 10_000, read: readSupplierPage };
+export const GAMA_ELIT: Supplier = { name: 'Gama Elit', host: 'gamaelit.bg', lanes: 3, pauseMs: 0, limit: 10_000, read: readSupplierPage, prices: true };
 /** Its robots.txt asks for 10 seconds between pages, so each check reads a part; the crons in wrangler.jsonc add up to all of them. */
-export const NOJOVETE: Supplier = { name: 'nojovete.bg', host: 'nojovete.bg', lanes: 1, pauseMs: 10_000, limit: 60, read: readNojovetePage };
+export const NOJOVETE: Supplier = { name: 'nojovete.bg', host: 'nojovete.bg', lanes: 1, pauseMs: 10_000, limit: 60, read: readNojovetePage, prices: false };
 export const SUPPLIERS = [GAMA_ELIT, NOJOVETE];
 export const supplierOf = (url: string) => (URL.canParse(url) ? SUPPLIERS.find((s) => new URL(url).hostname.replace(/^www\./, '') === s.host) : undefined);
 
@@ -86,8 +88,11 @@ const COLUMNS = `SELECT p.id, p.category, p.summary, l.url, l.state, l.days, l.p
       WHERE oi.product_id = l.product_id AND o.id > l.orders_seen AND o.status NOT IN ('cancelled', 'refused')) AS sold
   FROM supplier_links l JOIN products p ON p.id = l.product_id WHERE p.status != 'archived'`;
 
-/** Reads the pages of a supplier's products, the longest unread first. Returns those whose pages changed on our site, for purging the cache. */
-export async function checkSupplier(db: D1Database, get: typeof fetch = fetch, supplier = GAMA_ELIT): Promise<Changed[]> {
+/**
+ * Reads the pages of a supplier's products, the longest unread first. Returns those whose pages changed on our site, for
+ * purging the cache, and whether it gave up because their site can't be read.
+ */
+export async function checkSupplier(db: D1Database, get: typeof fetch = fetch, supplier = GAMA_ELIT): Promise<{ changed: Changed[]; gaveUp: boolean }> {
   const all = await db.prepare(`${COLUMNS} ORDER BY l.checked_at`).all<Link>();
   // An address of no known shop is read as Gama Elit's.
   const results = all.results.filter((l) => (supplierOf(l.url) ?? GAMA_ELIT) === supplier).slice(0, supplier.limit);
@@ -102,7 +107,7 @@ export async function checkSupplier(db: D1Database, get: typeof fetch = fetch, s
       first = false;
       // One product's trouble must not stop the others.
       try {
-        const done = await checkOne(db, link, get, supplier.read);
+        const done = await checkOne(db, link, get, supplier);
         unread = done.read ? 0 : unread + 1;
         if (done.changed) changed.push({ id: link.id, category: link.category });
       } catch (e) {
@@ -111,11 +116,12 @@ export async function checkSupplier(db: D1Database, get: typeof fetch = fetch, s
     }
   };
   await Promise.all(Array.from({ length: supplier.lanes }, lane));
-  if (unread >= GIVE_UP_AFTER) console.error(`Supplier check stopped: the pages of ${supplier.name} can’t be read.`);
-  return changed;
+  const gaveUp = unread >= GIVE_UP_AFTER;
+  if (gaveUp) console.error(`Supplier check stopped: the pages of ${supplier.name} can’t be read.`);
+  return { changed, gaveUp };
 }
 
-async function checkOne(db: D1Database, link: Link, get: typeof fetch, read: Supplier['read']): Promise<{ read: boolean; changed: boolean }> {
+async function checkOne(db: D1Database, link: Link, get: typeof fetch, supplier: Supplier): Promise<{ read: boolean; changed: boolean }> {
   let status = 0;
   let reading: Reading | null = null;
   let gone = false;
@@ -123,7 +129,7 @@ async function checkOne(db: D1Database, link: Link, get: typeof fetch, read: Sup
     const res = await get(link.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; StockCheck/1.0)' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     status = res.status;
     if (res.ok) {
-      const answer = read(await res.text());
+      const answer = supplier.read(await res.text());
       gone = answer === 'gone';
       if (answer !== 'gone') reading = answer;
     } else await res.body?.cancel();
@@ -148,10 +154,12 @@ async function checkOne(db: D1Database, link: Link, get: typeof fetch, read: Sup
   const state = reading?.state ?? 'gone';
   const days = reading?.days ?? null;
   const price = reading?.priceCents ?? link.price_cents;
+  // A product they still sell should show its price; without one, ours can't follow it.
+  const noPrice = supplier.prices && !none(state) && !reading?.priceCents;
   const writes = [
     db
-      .prepare(`UPDATE supplier_links SET checked_at = ${NOW}, state = ?, days = ?, price_cents = ?, failures = 0, missing = ?, orders_seen = MAX(orders_seen, ?) WHERE product_id = ?`)
-      .bind(state, days, price, missing, link.sold ?? 0, link.id),
+      .prepare(`UPDATE supplier_links SET checked_at = ${NOW}, state = ?, days = ?, price_cents = ?, failures = 0, no_price = CASE WHEN ? THEN no_price + 1 ELSE 0 END, missing = ?, orders_seen = MAX(orders_seen, ?) WHERE product_id = ?`)
+      .bind(state, days, price, noPrice ? 1 : 0, missing, link.sold ?? 0, link.id),
   ];
   let changed = false;
   let effect = '';
@@ -261,7 +269,7 @@ export async function supplierStatus(db: D1Database, ids: string[]) {
 }
 
 export type SupplierOverview = {
-  total: number; delayed: number; none: number; unread: number; last: string | null;
+  total: number; delayed: number; none: number; last: string | null;
   changes: { id: string; name: string; url: string; message: string; at: string }[];
   waiting: { id: string; name: string; url: string; ours: number; theirs: number }[];
 };
@@ -269,7 +277,7 @@ export async function supplierOverview(db: D1Database): Promise<SupplierOverview
   const [counts, changes, waiting] = await db.batch([
     db.prepare(
       `SELECT COUNT(*) AS total, COALESCE(SUM(state = 'delayed'), 0) AS delayed, COALESCE(SUM(state IN ('out', 'gone')), 0) AS none,
-         COALESCE(SUM(failures >= ${FAILURE_LIMIT}), 0) AS unread, MAX(checked_at) AS last FROM supplier_links`,
+         MAX(checked_at) AS last FROM supplier_links`,
     ),
     db.prepare(
       `SELECT p.id, p.name, l.url, c.message, c.created_at AS at FROM supplier_changes c JOIN products p ON p.id = c.product_id

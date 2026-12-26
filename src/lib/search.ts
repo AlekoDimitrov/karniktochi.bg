@@ -7,6 +7,8 @@ export type SearchRow = { id: string; name: string; brand: string; type: string;
 
 /** What customers also call these knives; the products' names no longer say it. */
 const ALSO: Record<string, string> = { Paring: 'за белене почистване', 'Petty / Utility': 'универсален универсални пети ютилити', 'Нож за дране': 'skinning skinner knife месо' };
+/** Other names of a brand. */
+const BRAND_ALSO: Record<string, string> = { Tojiro: 'fujitora' };
 
 const plain = (text: string) =>
   transliterate(text.normalize('NFKD').replace(/и\u0306/gi, 'й').replace(/[\u0300-\u036f]/g, ''))
@@ -42,7 +44,7 @@ export function searchIds(rows: SearchRow[], query: string): string[] {
   for (const r of rows) {
     const name = words(`${r.name} ${r.skus ?? ''}`);
     const knife = r.category === 'gotvarski' || r.category === 'malki' ? 'нож ножове ножа' : '';
-    const other = words(`${r.brand} ${r.type} ${r.series} ${knife} ${ALSO[r.type] ?? ''}`);
+    const other = words(`${r.brand} ${r.type} ${r.series} ${knife} ${ALSO[r.type] ?? ''} ${BRAND_ALSO[r.brand] ?? ''}`);
     let score = 0;
     const all = tokens.every((t) => {
       if (name.includes(t)) score += 3;

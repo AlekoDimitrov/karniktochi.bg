@@ -49,7 +49,7 @@ export const BY_USE: readonly Collection[] = [
   { slug: 'za-vsichko', title: 'Ножове за всичко', short: 'За всичко', types: [...CHEF, 'Сантоку', 'Кирицуке', ...SMALL] },
   { slug: 'za-zelenchutsi', title: 'Ножове за зеленчуци и плодове', short: 'За зеленчуци и плодове', types: ['Накири', 'Усуба', ...SMALL] },
   { slug: 'za-meso', title: 'Ножове за месо', short: 'За месо', types: [...MEAT, 'Нож за обезкостяване', 'Нож за филетиране', 'Сатър'] },
-  { slug: 'za-riba', title: 'Ножове за риба и суши', short: 'За риба и суши', types: [...JAPANESE_FISH, 'Нож за филетиране', 'Нож за месо и риба', 'Нож за шунка и сьомга'] },
+  { slug: 'za-riba', title: 'Ножове за риба и суши', short: 'За риба и суши', types: [...JAPANESE_FISH, 'Нож за филетиране', 'Нож за месо и риба', 'Нож за шунка и сьомга', 'Нож за стриди'] },
   { slug: 'za-hlyab', title: 'Ножове за хляб', short: 'За хляб', types: ['Нож за хляб'] },
   { slug: 'za-sirena', title: 'Ножове за сирена', short: 'За сирена', types: ['Нож за сирена'] },
   { slug: 'za-stek', title: 'Ножове за стек', short: 'За стек', types: ['Нож за стек', 'Комплект ножове за стек'] },

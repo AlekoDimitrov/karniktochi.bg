@@ -315,3 +315,17 @@ automated visits. Its robots.txt asks for 10 seconds between pages, so a check r
 
 **2026-12-26: Main photos of all knives: white, tip up, same tilt; another dealer's photo of the same model when the supplier's can't be brought to that.** The user's
 instruction. Turned, never mirrored, so a knife photographed from its other side points up-left.
+
+**2026-12-26: Fuji Cutlery is a brand of its own (everything numbered FC-), made in Japan; Tojiro's texts mention Fujitora and Fuji Cutlery Corporation.** The user's correction.
+
+**2026-12-26: Permission for photos: the user says there is one from nojovete.bg and the seven other dealers used until then.** New dealers since then are listed in HANDOFF.
+
+**2026-12-26: Kengata counts as a chef's knife, Mukimono as Usuba, Sabaki and Garasuki as boning knives.** So they appear in the menu's existing groups; the names keep the Japanese word.
+
+**2026-12-26: A failed supplier check is emailed to the shop, once per problem and again after a week.** The user asked for a way to know. Not after every check, or the
+emails would be ignored. nojovete.bg is read every 3 hours (replaces every 6), because it now has 196 products.
+
+**2026-12-26: nojovete.bg's prices are followed only once they give a feed or agree in writing to the price address being read.** That address forbids automated visits; the
+user's permission from them was about photos.
+
+**2026-12-26: The duck is paused at first on screens up to 910 px, and grins when play is pressed.** The user's wish: too much motion. The moving emojis and reviews stay.

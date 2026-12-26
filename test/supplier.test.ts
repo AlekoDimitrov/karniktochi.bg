@@ -5,6 +5,7 @@ import { freshDb, setStock } from './d1';
 import { deleteDraftProduct } from '../src/lib/admin-products';
 import { changeStatus, insertOrder } from '../src/lib/orders';
 import { answerPrice, checkSupplier, FAILURE_LIMIT, GAMA_ELIT, GIVE_UP_AFTER, NOJOVETE, readNojovetePage, readSupplierPage, supplierOf, supplierOverview } from '../src/lib/supplier';
+import { supplierProblems } from '../src/lib/supplier-alerts';
 
 const page = (availability: string, price = '<div class="product-price-new">€90.00</div> <div class="product-price-old">€1,100.50</div>') =>
   `<style>.product-stock{}</style><div class="product-price-group"><div class="price-wrapper">${price}</div></div><ul class="list-unstyled"> <li class="product-stock x-stock"><b>Наличност:</b> <span>${availability}</span></li></ul>`;
@@ -67,10 +68,10 @@ describe('the check', () => {
   /** At the next check, the supplier's page answers this. */
   const day = async (body: string | Error, status = 200) => {
     await db.prepare("UPDATE supplier_links SET checked_at = '2020-01-01T00:00:00Z'").run();
-    return checkSupplier(db, (async () => {
+    return (await checkSupplier(db, (async () => {
       if (body instanceof Error) throw body;
       return new Response(body, { status });
-    }) as unknown as typeof fetch);
+    }) as unknown as typeof fetch)).changed;
   };
   const now = async () => ({
     stock: await db.prepare('SELECT quantity FROM stock WHERE variant_id = ?').bind(variant).first<number>('quantity'),
@@ -139,7 +140,7 @@ describe('the check', () => {
     };
     it('puts it back on sale only if the supplier still has it', async () => {
       await sell();
-      expect(await checkSupplier(db, answers(page('В наличност')))).toEqual([{ id, category: 'gotvarski' }]);
+      expect((await checkSupplier(db, answers(page('В наличност')))).changed).toEqual([{ id, category: 'gotvarski' }]);
       expect((await now()).stock).toBe(1);
       // Only once per sale: a 0 typed afterwards stays.
       await setStock(db, variant, 0);
@@ -174,7 +175,7 @@ describe('the check', () => {
     for (const [body, status] of [[new Error('timeout'), 0], ['busy', 503], ['<h1>Нов сайт</h1>', 200], ['no', 403]] as const) await day(body, status || 200);
     expect(await now()).toEqual(start);
     expect(await messages()).toHaveLength(1);
-    expect((await supplierOverview(db)).unread).toBe(1);
+    expect((await supplierProblems(db))[0].text).toContain('1 of 1 pages can’t be read');
     expect(FAILURE_LIMIT).toBeLessThanOrEqual(4);
   });
 
