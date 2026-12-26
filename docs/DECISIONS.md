@@ -274,3 +274,8 @@ user didn't like the duck alone. Phones have no room for the name, so it is left
 
 **2026-12-25: Staging is deployed only with `scripts/deploy-staging.sh`.** A bare `wrangler deploy` after an ordinary build published to production by
 mistake that day.
+
+**2026-12-26: Main photos may come from other dealers when gamaelit.bg has no sharp one.** The user asked for it and states there is permission. Only a
+picture of exactly the same model, whole, on white; never mirrored or redrawn. Sites that refuse automated visits are left alone.
+
+**2026-12-26: Sharpening prices stay off the site for now.** The user's choice.

@@ -376,7 +376,7 @@ export const bg = {
   // The company behind the shop, shown on the legal pages.
   company: {
     name: "МАЙСТОРЛЪК ЕООД (MAISTORLUK LTD)",
-    eik: "BG204951634",
+    eik: "204951634",
     address: "ул. Рали Мавридов, 35, гр. Варна",
     returnsAddress: "[АДРЕС ЗА ВРЪЩАНЕ НА СТОКИ]",
   },

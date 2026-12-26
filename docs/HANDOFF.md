@@ -1,10 +1,23 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-25, after the categories, sharpening page, quiz and daily supplier check. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-26, after the sharper photos. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: categories, sharpening page, quiz, daily supplier check (user's requests, 2026-12-25)
+## Latest task: sharper photos, ЕИК (user's requests, 2026-12-26)
+
+- 127 of the 214 main photos showed a knife under 1,000 real pixels long, enlarged to 1,800. **36 were replaced** on staging: 20 with the full-size
+  original from gamaelit.bg (its pages show enlarged copies; the original is the same address without `cache/` and without `-3000x3000`), 16 with the product shots of
+  chefscomplements.co.nz (a New Zealand dealer). The user said to look on the internet and that there is permission; no written one has been seen.
+- 91 stay as they were: no sharper picture of exactly that knife, whole and on white, was found. The makers' official shops
+  (globalknives.co.uk, globalcutleryusa.com, yaxell.co.jp) refuse automated visits. Best next step: ask Gama Elit for Global's and Yaxell's own picture files.
+- Not to use: the dealer's G-11 photo is the left-handed G-11L, its GN oriental 20 cm has hollows ours doesn't have.
+- Records before and the source of each photo: ~/karniktochi-backups/staging-photo-rows-before-sharper-2026-12-26.json and sharper-photo-sources-2026-12-26.json.
+  The replaced files are still in the staging bucket, so a photo can be put back.
+- The supplier link of "Yaxell Ran 69 нож на готвача 25,5 см" was unreadable (a space in the address); corrected on staging, the page opens and
+  matches our price and delivery time.
+
+## Before that: categories, sharpening page, quiz, daily supplier check (user's requests, 2026-12-25)
 
 - **Types**: Nakiri, Usuba, Deba and Yanagiba are separate menu groups; "Сашими" is gone (its two knives are Янаги). Knives under 16 cm are
   Paring (up to 10 cm) or Petty / Utility (one group, above 10 cm). Kept their own type: small Santoku, Deba 12, bread, cheese, steak, filleting and boning knives, sets.
@@ -12,7 +25,8 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
   Product names say Paring and Petty (user's wish); knives named for one job ("нож за домати/зеленчуци", "нож на готвача") keep that name.
   Search still finds them by "белене" and "универсален". Texts before: ~/karniktochi-backups/staging-product-texts-before-paring-petty-names-2026-12-25.json.
 - **/zatochvane/** (`src/pages/zatochvane.astro`, texts in Texts → Sharpening page). Facts from nojovete.bg (same company) and its 2020 page in the
-  web archive. For the user to confirm: the list of tools; prices, opening hours and return courier cost are not on the page because only old ones were found.
+  web archive. For the user to confirm: the list of tools; prices stay off the page for now (the user, 2026-12-26); opening hours and return courier cost
+  are missing because only old ones were found.
 - **Quiz** beside the duck and at /izberi-nozh/ (`src/lib/quiz.ts`, `Quiz.astro`, texts in Texts → Knife quiz). Fixed rules, no AI, only products in stock.
 - **Supplier check** (`src/lib/supplier.ts`, tables of `migrations/0006_supplier.sql`, page /admin/supplier/): a cron trigger every 12 hours (05:00 and 17:00 UTC) reads
   all gamaelit.bg product pages, 3 at a time. It changes the 30-day note, the stock (0 while they have none) and the price (theirs before discount; over 30% waits for a yes on that page; a price
@@ -48,8 +62,8 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
   the discount, own texts, white photos. 27 have the 30-day delivery sentence. SQL as imported: ~/karniktochi-backups/yaxell-products-2026-12-25.sql.
 - Left out of the source list (108 entries): a pot, a soap dispenser, a cheese knife, three Movax Blue Breeze items, a Global knife (G-77)
   and a double entry of the Kiritsuke YL-37234.
-- "Yaxell Ran 69 нож на готвача 25,5 см" has no model number: its page on gamaelit.bg couldn't be opened, so name, price and delivery time come
-  from the list there. The year 1932 in the company story is from gamaelit.bg only.
+- "Yaxell Ran 69 нож на готвача 25,5 см" has no model number: its name, price and delivery time come
+  from the list on gamaelit.bg; its page opens since 2026-12-26 and agrees. The year 1932 in the company story is from gamaelit.bg only.
 - 203 photos, from gamaelit.bg; the user's permission was given for the Global photos and is taken to cover these (DECISIONS).
 - The sets have a `created_at` one hour earlier than the single knives, so the shop doesn't open with a page of sets.
 - Product cards show the second photo while the mouse is over them (`.card__second`); not on touch screens, and only where there is a second photo.
@@ -92,23 +106,22 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
 - Pushed and deployed to staging on 2026-12-25 (migration 0004 applied). Customer pages checked there; saving a text in the staging
   admin needs the user's login and hasn't been tried there yet.
 - The user looks at changes on staging, not on a local version.
-- Open: the ЕИК is shown as the user gave it, "BG204951634"; with "BG" in front it is the form of a VAT number, the ЕИК itself would be
-  204951634. The return address is still a placeholder. /dostavka/ still says "Не доставяме извън България".
+- The ЕИК is 204951634 (the VAT number is BG204951634): right on staging, and since 2026-12-26 in the file too. The return address is filled in on
+  staging (ул. Цар Самуил 123, София). /dostavka/ in the file still says "Не доставяме извън България".
 
-## State (as deployed on staging, before the texts page)
+## State
 
-- Branch `products-in-d1`, pushed. Not merged into main.
-- https://staging.karniktochi.com runs this branch (deployed 2026-12-25), with an emptied database: one cancelled test order,
-  the 6 demo products archived, no photos. So the shop there is empty until a product is published.
+- Branch `products-in-d1`, pushed to GitHub. Not merged into main.
+- https://staging.karniktochi.com runs this branch, with 214 published products (114 Global, 100 Yaxell) and their photos.
 - Checks: `astro check` 0 errors, 419 tests pass, build and `check:admin-paths` pass.
 - CPU, local, 1,000 sizes: every customer page 3–8 ms, placing an order 9.5 ms. On staging single first requests took up to 16 ms
   (Workers Paid is on; most page views come from the cache and use none).
 
 ## Needs me
 
-1. Real products, prices and photos.
+1. Look through the products, prices and photos on staging.
 2. Choose the texts in docs/content-proposals.md.
-3. A lawyer's review of the four legal pages, and the company details. Ask also about: the online "withdraw from the contract"
+3. A lawyer's review of the four legal pages. Ask also about: the online "withdraw from the contract"
    function (Directive (EU) 2023/2673, required since June 2026; the site has none), who pays the delivery cost of a returned order,
    and VAT registration.
 4. The accountant's answer on receipts for cash on delivery.
@@ -119,7 +132,7 @@ Rewritten at the end of every task. Last updated: 2026-12-25, after the categori
 
 ## Click list for staging (with a real phone where it says so)
 
-1. Log in at https://staging.karniktochi.com/admin/products/ and publish "ДЕМО продукт 1". It should show in the shop at once.
+1. Log in at https://staging.karniktochi.com/admin/products/ and publish the archived "ДЕМО продукт 1" (only for this test). It should show in the shop at once.
 2. Add three photos to it from the phone, one of them large (over 2,100 px).
 3. Drag the photos into another order on the phone; reload; the order stays.
 4. On the phone, open the product, tap the photo, swipe, pinch and double-tap; Back closes the photo.

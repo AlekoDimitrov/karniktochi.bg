@@ -36,7 +36,7 @@ describe('legal pages', () => {
 
   it('name the company, without a VAT number, and leave out what the owner removed', () => {
     const shown = legalPage(new Map(), 'terms').sections.flatMap((s) => s.body.flat()).join('\n');
-    expect(shown).toContain('Търговец: МАЙСТОРЛЪК ЕООД (MAISTORLUK LTD)\nЕИК: BG204951634\nСедалище и адрес на управление: ул. Рали Мавридов, 35, гр. Варна');
+    expect(shown).toContain('Търговец: МАЙСТОРЛЪК ЕООД (MAISTORLUK LTD)\nЕИК: 204951634\nСедалище и адрес на управление: ул. Рали Мавридов, 35, гр. Варна');
     expect(shown).not.toMatch(/ДДС номер|само на територията на България|Продаваме ножове/);
   });
 });
