@@ -1,5 +1,5 @@
 // Search on /tarsene/. It compares words in Latin letters without case, accents or doubled letters, so "сантоку" finds
-// "Santoku", "глобал" finds "Global" and "яксел" finds "Yaxell". No Astro imports, so tests can run it.
+// "Santoku", "глобал" finds "Global" "яксел" finds "Yaxell" and "тоджиро" finds "Tojiro". No Astro imports, so tests can run it.
 import { transliterate } from './catalog';
 
 export const QUERY_MAX = 80;
@@ -13,6 +13,7 @@ const plain = (text: string) =>
     .replace(/(\d)[.,](\d)/g, '$1p$2') // 16,5 and 16.5 are one word
     .replace(/[-–]/g, '') // G-2 and G2, YL-36000 and YL36000
     .replace(/x/g, 'ks')
+    .replace(/dzh/g, 'j') // тоджиро is Tojiro
     .replace(/([a-z])\1/g, '$1');
 // Product names share most of their words, so each word is worked out once and kept (up to a limit) while the Worker lives.
 const known = new Map<string, string[]>();
