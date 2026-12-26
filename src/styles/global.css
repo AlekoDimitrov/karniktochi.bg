@@ -235,12 +235,12 @@ html { scroll-padding-top: 80px; }
 .service-shop__contact { margin-top: auto; line-height: 1.9; }
 .service-note { margin-top: 24px; font-size: 18px; font-weight: 500; }
 .service-steps { counter-reset: step; }
-.service-steps li { counter-increment: step; }
-.service-steps h3 { display: flex; align-items: center; gap: 8px; }
-.service-steps h3 span { text-wrap: balance; }
-.service-steps h3::before { content: counter(step); flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); font-family: var(--font-head); font-weight: 700; font-size: 18px; }
-.step-duck { flex: none; width: 50px; height: 46px; }
-@media (max-width: 640px) { .service-steps h3 { font-size: 17px; } .service-steps h3::before { width: 34px; height: 34px; font-size: 17px; } .step-duck { width: 46px; height: 42px; } }
+/* Number top left, duck top right, the words under them. */
+.service-steps li { counter-increment: step; display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: center; }
+.service-steps li::before { content: counter(step); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); font-family: var(--font-head); font-weight: 700; font-size: 18px; }
+.service-steps h3, .service-steps p { grid-column: 1 / -1; }
+.service-steps h3 { margin-top: 14px; }
+.step-duck { width: 50px; height: 46px; }
 .service-story, .service-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 40px 56px; }
 .service-story { align-items: center; }
 .service-story img { width: 100%; height: auto; border-radius: var(--radius); }
@@ -790,6 +790,5 @@ input[aria-invalid='true'] { border-color: #b3261e; }
   .home .quiz h2 { text-align: left; }
   .home .section__head { flex-direction: column; align-items: center; }
   .home .tile { align-items: center; text-align: center; }
-  .home .service-steps h3 { justify-content: center; }
-  .home .trust__inner, .home .service-steps, .home .sharpen__more { text-align: center; }
+  .home .trust__inner, .home .sharpen__more { text-align: center; }
 }

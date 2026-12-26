@@ -10,5 +10,5 @@ const steps = [
 ] as const;
 ---
 <ol class="service-steps">
-  {steps.map(({ pose, title, text }) => <li><h3><span>{title}</span><StepDuck pose={pose} /></h3><p>{text}</p></li>)}
+  {steps.map(({ pose, title, text }) => <li class="service-card"><StepDuck pose={pose} /><h3>{title}</h3><p>{text}</p></li>)}
 </ol>

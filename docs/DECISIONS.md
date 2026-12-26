@@ -305,4 +305,4 @@ division. The page says what each is best at, never that another is worse.
 **2026-12-26: Sofia's card says it is specialised in knives and also takes the rest (replaces "for everything"); no "едра работа" for Майстор Иво, just the list of what he is best at.** The user's correction.
 
 **2026-12-26: Drawings of the duck keep the logo's look: its body, face, feet and colours, and its calm expression.** The user's wish, after two freer versions. Only the
-last sharpening step (sharp tools back) is overjoyed. They are small, emoji-sized, right of the step titles.
+last sharpening step (sharp tools back) is overjoyed. They are small, emoji-sized, top right in each step's card.
