@@ -7,7 +7,7 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 ## Latest task: online withdrawal, care texts (user's requests, 2026-12-26)
 
 - **/otkaz/** (`src/lib/withdrawal.ts`, `src/pages/otkaz/`, table `withdrawals` in migration 0008): form → check → "Потвърждавам отказа" → page with date
-  and time, plus the confirmation email (`RESEND_API_KEY` needed). Linked as „Отказ от поръчка в срок“ from the footer of every page and the returns page; not from
+  and time, plus the confirmation email (`RESEND_API_KEY` needed). Linked as „Отказ от поръчка“ from the footer of every page and the returns page; not from
   the thank-you page or the order email (the user's choice).
   Why it is built this way: DECISIONS 2026-12-26. Texts in Texts → Online withdrawal.
 - **Admin → Withdrawals**: the matching order, the refund date, a warning when neither name nor email matches, "Mark as done", "Send confirmation again".
@@ -15,6 +15,8 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 - The saved returns, terms and privacy texts on staging got only the sentences about it. All saved texts before:
   ~/karniktochi-backups/staging-texts-before-withdrawal-2026-12-26.json.
 - The three care texts (all knives, dishwasher, wood) are the user's own wording.
+- **/zatochvane/** has a section "Ремонт и работа по поръчка" with six services (the user's list): stone sharpening, edge repair, thinning, custom grinds, polishing,
+  handles. The wording is mine, for the user to check; it is editable in Texts → Sharpening page. The user edits that page there, so look at the saved texts first.
 
 ## Before that: sharper photos, ЕИК (user's requests, 2026-12-26)
 
@@ -133,7 +135,7 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 
 1. Look through the products, prices and photos on staging.
 2. Choose the texts in docs/content-proposals.md.
-3. A lawyer's review of the four legal pages. Ask also about: the online withdrawal function (built, not checked by a lawyer; is „Отказ от поръчка в срок“ clear enough
+3. A lawyer's review of the four legal pages. Ask also about: the online withdrawal function (built, not checked by a lawyer; is „Отказ от поръчка“ clear enough
    under чл. 52а ал. 2, and where do customers get the written withdrawal information, now that the order email has none), VAT registration, and two
    points in the saved returns text: чл. 54 ал. 1 ЗЗП says the delivery cost is refunded too (the text promises only the price; here the customer pays the courier directly), and ал. 4
    lets the shop wait for the goods *or proof they were sent*, whichever is first (the saved text says only the goods; the withdrawal page says both).

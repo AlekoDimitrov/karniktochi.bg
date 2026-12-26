@@ -138,7 +138,7 @@ it('the admin sees the matching order, what is open and what is done', async () 
 describe('what the law asks for', () => {
   it('its words, which the admin can’t change', () => {
     const t = siteTexts(new Map([['withdrawal.link', 'Връщане'], ['withdrawal.confirm', 'Изпрати']]));
-    expect(t.withdrawal.link).toBe('Отказ от поръчка в срок');
+    expect(t.withdrawal.link).toBe('Отказ от поръчка');
     expect(t.withdrawal.confirm).toBe('Потвърждавам отказа');
   });
 

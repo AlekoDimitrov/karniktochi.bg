@@ -13,6 +13,14 @@ const what = [
   [t.what.workshopTitle, t.what.workshop],
   [t.what.gardenTitle, t.what.garden],
 ];
+const more = [
+  [t.more.stonesTitle, t.more.stones],
+  [t.more.repairTitle, t.more.repair],
+  [t.more.thinningTitle, t.more.thinning],
+  [t.more.grindsTitle, t.more.grinds],
+  [t.more.polishTitle, t.more.polish],
+  [t.more.handlesTitle, t.more.handles],
+];
 const how = [[t.how.step1Title, t.how.step1], [t.how.step2Title, t.how.step2], [t.how.step3Title, t.how.step3]];
 const map = (street: string, city: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street}, ${city}`)}`;
 ---
@@ -38,6 +46,15 @@ const map = (street: string, city: string) => `https://www.google.com/maps/searc
 
   <section class="section service-sand">
     <div class="container">
+      <h2>{t.moreTitle}</h2>
+      <div class="service-grid service-grid--three">
+        {more.map(([title, text]) => <div class="service-card"><h3>{title}</h3><p>{text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
       <h2>{t.howTitle}</h2>
       <ol class="service-steps">
         {how.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
@@ -45,7 +62,7 @@ const map = (street: string, city: string) => `https://www.google.com/maps/searc
     </div>
   </section>
 
-  <section class="section">
+  <section class="section service-sand">
     <div class="container service-story">
       <img src="/images/workshop.webp" width="613" height="600" alt={bg.home.workshopCaption} loading="lazy" decoding="async" />
       <div>
@@ -56,7 +73,7 @@ const map = (street: string, city: string) => `https://www.google.com/maps/searc
     </div>
   </section>
 
-  <section class="section service-sand">
+  <section class="section">
     <div class="container service-two">
       <div>
         <h2>{t.whenTitle}</h2>

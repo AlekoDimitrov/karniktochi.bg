@@ -294,3 +294,7 @@ breach, and an answer about the number would tell strangers which orders exist. 
 
 **2026-12-26: The withdrawal link says "Отказ от поръчка в срок" and is only in the footer and on the returns page.** The user's choice; replaces the wording and
 the order email paragraph of the two entries above. The law allows "a similar unambiguous phrase". The confirm button keeps the law's words.
+
+**2026-12-26: The withdrawal link says just "Отказ от поръчка".** The user dropped "в срок".
+
+**2026-12-26: Repairs and custom work are a section of the sharpening page, not a page of their own.** The user's list of services; no prices, as for sharpening.
