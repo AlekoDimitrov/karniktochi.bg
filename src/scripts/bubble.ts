@@ -57,7 +57,7 @@ const TUNING = {
   blinkEvery: [3, 6], // random interval between blinks (s)
   blinkDuration: 0.12, // (s)
 
-  // Grin (not in calm mode). Lengths are in the duck image's 600×600 pixels; times in seconds from the start.
+  // Grin (in calm mode only when play is pressed). Lengths are in the duck image's 600×600 pixels; times in seconds from the start.
   grinEvery: [8, 15], // random interval between grins (s)
   grinOnTap: true, // a tap on the glass also sets off a grin once the startle is over, if none is running
   grinDrop: 11.4, // how far the lower beak drops (px): 12% of the beak's 95 px height
@@ -90,7 +90,7 @@ const TAU = Math.PI * 2;
 export function initBubble(bubble: HTMLElement, duck: HTMLElement, toggle?: HTMLButtonElement | null) {
   const T = TUNING;
   // If the visitor's system asks for reduced motion, run a calm version (slow drift, blinking and
-  // half-strength breathing only: no tilt, squash, ripples or tap reactions).
+  // half-strength breathing only: no tilt, squash, ripples or tap reactions; it grins only when play is pressed).
   // Everyone gets a pause button (WCAG 2.2.2); once the duck has settled, nothing moves or blinks.
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const speed = calm ? T.calmSpeed : 1;
@@ -103,7 +103,7 @@ export function initBubble(bubble: HTMLElement, duck: HTMLElement, toggle?: HTML
   const spark = eyes?.querySelector<SVGElement>('[data-spark]');
   const eyeEls = all('[data-eye]'), winkEls = all('[data-wink]'), twinkles = all('[data-twinkle]');
   const teeth = all('[data-tooth]').map((el) => (el.dataset.tooth ?? '').split(' ').map(Number));
-  const canGrin = !calm && !!(grinBox && jaw && glow && spark) && eyeEls.length === 2 && winkEls.length === 2 && teeth.length > 2;
+  const canGrin = !!(grinBox && jaw && glow && spark) && eyeEls.length === 2 && winkEls.length === 2 && teeth.length > 2;
   const twinkleAt = [[-32, -16], [28, -26], [24, 20]]; // dot offsets from the sparkle (px)
   const ringBox = bubble.querySelector<HTMLElement>('[data-ripples]');
   const rings = Array.from({ length: ringBox ? T.rippleMax : 0 }, () => {
@@ -183,7 +183,7 @@ export function initBubble(bubble: HTMLElement, duck: HTMLElement, toggle?: HTML
 
   // Grin timeline while running: start one when it is due and nothing else is going on.
   const grinStep = (rdt: number) => {
-    if (grinT < 0 && canGrin && (clock >= nextGrin || grinQueued) && startle < 0 && blinkEnd < 0 && gOpen === 0) {
+    if (grinT < 0 && canGrin && ((!calm && clock >= nextGrin) || grinQueued) && startle < 0 && blinkEnd < 0 && gOpen === 0) {
       // Wait (briefly) for the duck to be about upright.
       const due = grinQueued ? queuedAt : nextGrin;
       if (Math.abs(th) <= T.grinUpright || clock - due >= T.grinUprightWait) startGrin();
@@ -461,12 +461,17 @@ export function initBubble(bubble: HTMLElement, duck: HTMLElement, toggle?: HTML
   });
   io.observe(bubble);
 
+  const showPaused = (paused: boolean) => {
+    if (!toggle) return;
+    toggle.dataset.paused = String(paused);
+    toggle.setAttribute('aria-label', (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? '');
+  };
+
   // Pause / play button. Pause glides to the calm pose, blinks once and stops; play picks up from
-  // wherever the duck is (calm pose or mid-glide) with a small random push.
+  // wherever the duck is (calm pose or mid-glide) with a small random push and a toothy grin.
   toggle?.addEventListener('click', () => {
     const pausing = phase === 'run';
-    toggle.dataset.paused = String(pausing);
-    toggle.setAttribute('aria-label', pausing ? (toggle.dataset.labelPlay ?? '') : (toggle.dataset.labelPause ?? ''));
+    showPaused(pausing);
     if (pausing) {
       phase = 'settle';
       settleT = 0;
@@ -480,6 +485,8 @@ export function initBubble(bubble: HTMLElement, duck: HTMLElement, toggle?: HTML
       vy += Math.sin(a) * T.resumeSpeed;
       scheduleBlink();
       scheduleGrin();
+      grinQueued = canGrin;
+      queuedAt = clock;
       start();
     }
   });
@@ -503,5 +510,11 @@ export function initBubble(bubble: HTMLElement, duck: HTMLElement, toggle?: HTML
     };
   }
 
+  // On phones and tablets (one column) the duck waits, still and centred, until play is pressed.
+  if (toggle && window.matchMedia('(max-width: 910px)').matches) {
+    phase = 'stopped';
+    x = y = vx = vy = env = 0;
+    showPaused(true);
+  }
   start();
 }
