@@ -42,6 +42,7 @@ const organization = organizationJsonLd(Astro.site!, {
       <div class="hero__copy">
         <span class="eyebrow">{bg.hero.eyebrow}</span>
         <h1>{bg.hero.title}</h1>
+        <div class="hero__actions">
         {tools.length > 0 && (
           <div class="tools" aria-hidden="true">
             <div class="tools__track">{[0, 1].map(() => <span>{row.map((tool) => <i>{tool}</i>)}</span>)}</div>
@@ -50,6 +51,7 @@ const organization = organizationJsonLd(Astro.site!, {
         <div class="hero__cta">
           <a class="btn btn--accent" href="/produkti/">{bg.hero.shop}</a>
           <a class="btn btn--ghost" href="/zatochvane/">{bg.hero.sharpening}</a>
+        </div>
         </div>
       </div>
       <div class="hero__visual">

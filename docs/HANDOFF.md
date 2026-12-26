@@ -23,7 +23,8 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 - **The sharpening steps** are white cards, number top left, 📞, 📦 and the logo's duck overjoyed with its knife (`StepDuck.astro`, SVG) top right. The user liked only the
   last duck, so the first two are ordinary emojis. The steps
   (`SharpeningSteps.astro`) are on /zatochvane/ and on the home page, there instead of the line about the workshops (`home.sharpeningText` is gone).
-- **Moving emojis** of what the workshop sharpens, under the home page title (`hero.tools`, editable in Texts → Home page; the reviews bar's pause button stops them too).
+- **Moving emojis** of what the workshop sharpens, under the home page title (`hero.tools`, editable in Texts → Home page; the reviews bar's pause button stops them too; on desktop
+  exactly as wide as the two buttons under them).
 - **Arrow back to the top** on every shop page, bottom right, once the visitor is a screen down (`src/scripts/to-top.ts`, in `Layout.astro`). Not in the admin.
 - The workshop photo's caption says "~1980" instead of "1970-1985" (the user).
 - **/zatochvane/** has a section "Ремонт и работа по поръчка" with six services (the user's list): stone sharpening, edge repair, thinning, custom grinds, polishing,

@@ -148,8 +148,10 @@ html { scroll-padding-top: 80px; }
 .tools span { display: flex; }
 .tools i { flex: none; width: 76px; font-style: normal; font-size: 36px; line-height: 1.4; }
 .tools:hover .tools__track, body:has(.reviews[data-paused]) .tools__track { animation-play-state: paused; }
-/* Wide screens: half the column and wider gaps, so only about three show; the same speed. */
-@media (min-width: 900px) { .tools { max-width: 50%; } .tools i { width: 108px; } .tools__track { animation-duration: 71s; } }
+/* Wide screens: exactly as wide as the two buttons under them, whatever those say (the row itself doesn't count towards the
+   width), and wider gaps at the same speed. */
+.hero__actions { display: contents; }
+@media (min-width: 911px) { .hero__actions { display: flex; flex-direction: column; gap: 24px; width: fit-content; max-width: 100%; } .tools { contain: inline-size; } .tools i { width: 108px; } .tools__track { animation-duration: 71s; } }
 @media (prefers-reduced-motion: reduce) { .tools__track { animation-duration: 160s; } }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
 /* The duck is small enough for the quiz under it to be seen with it. */
