@@ -21,15 +21,18 @@ const more = [
   [t.more.polishTitle, t.more.polish],
   [t.more.handlesTitle, t.more.handles],
 ];
+// The cities in the intro lead down to their workshops, whatever else the owner writes there.
+const anchors: Record<string, string> = { София: 'sofia', Варна: 'varna' };
+const intro = t.intro.split(/(София|Варна)/);
 const how = [[t.how.step1Title, t.how.step1], [t.how.step2Title, t.how.step2], [t.how.step3Title, t.how.step3]];
 // They link to their Google listings (the owner's links).
 const shops = [
   {
-    name: t.sofia, text: t.sofiaText, address: [bg.footer.street, t.sofiaNote], phone: bg.footer.phone, hours: t.sofiaHours,
+    id: 'sofia', name: t.sofia, text: t.sofiaText, address: [bg.footer.street, t.sofiaNote], phone: bg.footer.phone, hours: t.sofiaHours,
     map: 'https://share.google/b9KdLG2v0rPvYxmrC',
   },
-  { name: t.varna, text: t.varnaText, address: [t.varnaStreet], phone: t.varnaPhone, hours: t.varnaHours, map: 'https://share.google/E0gHTjJkrUXHVZEtk' },
-  { name: t.ivo, text: t.ivoText, address: [t.ivoStreet, t.ivoNote], phone: t.ivoPhone, hours: t.ivoHours, map: 'https://share.google/jTsJMwlLuxbw46Zx9' },
+  { id: 'varna', name: t.varna, text: t.varnaText, address: [t.varnaStreet], phone: t.varnaPhone, hours: t.varnaHours, map: 'https://share.google/E0gHTjJkrUXHVZEtk' },
+  { id: 'ivo', name: t.ivo, text: t.ivoText, address: [t.ivoStreet, t.ivoNote], phone: t.ivoPhone, hours: t.ivoHours, map: 'https://share.google/jTsJMwlLuxbw46Zx9' },
 ];
 ---
 <Layout title={`${t.title} — ${bg.siteName}`} description={t.description}>
@@ -37,7 +40,7 @@ const shops = [
     <div class="page-title__inner">
       <span class="eyebrow">{t.eyebrow}</span>
       <h1>{t.title}</h1>
-      <p>{t.intro}</p>
+      <p>{intro.map((part) => (part in anchors ? <a class="page-title__link" href={`#${anchors[part]}`}>{part}</a> : part))}</p>
       <p><a class="btn btn--accent" href={tel(bg.footer.phone)}>{t.call.replace('{phone}', bg.footer.phone)}</a></p>
     </div>
   </section>
@@ -66,7 +69,7 @@ const shops = [
       <h2>{t.whereTitle}</h2>
       <div class="service-grid service-grid--three">
         {shops.map((s) => (
-          <div class="service-card service-shop">
+          <div class="service-card service-shop" id={s.id}>
             <h3>{s.name}</h3>
             <p>{s.text}</p>
             <p class="service-shop__contact">
