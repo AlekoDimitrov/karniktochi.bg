@@ -8,7 +8,7 @@ import { sendSupplierAlerts } from './lib/supplier-alerts';
 import { retryAcknowledgements } from './lib/withdrawal';
 
 /** The same text as in wrangler.jsonc (a test compares them). */
-const NOJOVETE_CRON = '0 */3 * * *';
+const NOJOVETE_CRON = '0 7,19 * * *';
 
 export default {
   fetch: handle,

@@ -4,7 +4,7 @@ import { addProduct, order, variantIds } from './catalog-fixtures';
 import { freshDb, setStock } from './d1';
 import { deleteDraftProduct } from '../src/lib/admin-products';
 import { changeStatus, insertOrder } from '../src/lib/orders';
-import { answerPrice, checkSupplier, FAILURE_LIMIT, GAMA_ELIT, GIVE_UP_AFTER, NOJOVETE, readNojovetePage, readSupplierPage, supplierOf, supplierOverview } from '../src/lib/supplier';
+import { answerPrice, checkSupplier, FAILURE_LIMIT, GAMA_ELIT, GIVE_UP_AFTER, NOJOVETE, readNojoveteList, readSupplierPage, supplierOf, supplierOverview } from '../src/lib/supplier';
 import { supplierProblems } from '../src/lib/supplier-alerts';
 
 const page = (availability: string, price = '<div class="product-price-new">€90.00</div> <div class="product-price-old">€1,100.50</div>') =>
@@ -24,26 +24,31 @@ describe('reading a supplier page', () => {
   });
 });
 
-const nojovete = (name: string, type = 13) => `<title>${name}</title><script>const PAGEINIT = {id: ${type}, target_id: 3460  };</script>`;
-const REMOVED = '<br />\n<b>Fatal error</b>:  Uncaught TypeError: Cannot assign null to property Page::$seo_title of type string in /x.php:174';
+const item = (id: number, title: string, price: number, sizes = 1) => ({ id, title, variations: Array.from({ length: sizes }, () => ({ price, selling_price: price / 2, currency: '€' })) });
+/** nojovete.bg's list, two products a page. */
+const listed = (items: ReturnType<typeof item>[], total = items.length) =>
+  (async (url: string) => {
+    const page = Number(new URL(url).searchParams.get('page'));
+    return Response.json({ pagination: { total_results: total, total_pages: Math.ceil(items.length / 2) }, result: items.slice(page * 2 - 2, page * 2) });
+  }) as unknown as typeof fetch;
 describe('nojovete.bg', () => {
-  it('reads sold out from the name, and no price', () => {
-    expect(readNojovetePage(nojovete('TOJIRO CLASSIC, 21 см, F-808'))).toEqual({ state: 'in', days: null, priceCents: null });
-    for (const name of ['ИЗЧЕРПАН * TOJIRO BASIC', '*ИЗЧЕРПАН / TOJIRO']) expect(readNojovetePage(nojovete(name))).toMatchObject({ state: 'out' });
+  it('reads all pages of the list: sold out from the name, the price before discount', async () => {
+    const list = await readNojoveteList(listed([item(1, 'TOJIRO CLASSIC, F-808', 61.7), item(2, '*ИЗЧЕРПАН / TOJIRO', 219), item(3, 'MISONO', 5, 2)]), 0);
+    expect(Object.fromEntries(list)).toEqual({
+      1: { state: 'in', days: null, priceCents: 6170 }, 2: { state: 'out', days: null, priceCents: 21900 }, 3: { state: 'in', days: null, priceCents: null },
+    });
   });
-  it('knows a removed product and does not guess', () => {
-    expect(readNojovetePage(REMOVED)).toBe('gone');
-    for (const html of ['', '<title>Moment</title>', nojovete('Ножове TOJIRO', 14), '<br />\n<b>Fatal error</b>: Out of memory']) expect(readNojovetePage(html), html).toBeNull();
+  it('refuses half a list, an empty one, a refusal and anything else', async () => {
+    for (const get of [listed([item(1, 'A', 5)], 2), listed([]), answers('{}'), answers('<title>Just a moment...</title>'), answers('', 403)]) await expect(readNojoveteList(get, 0)).rejects.toThrow();
   });
   it('is told apart by the address', () => {
     expect(supplierOf('https://nojovete.bg/bg/product/1-a.html')).toBe(NOJOVETE);
     expect(supplierOf('https://www.gamaelit.bg/a')).toBe(GAMA_ELIT);
     expect(supplierOf('https://nojovete.bg.example.com/')).toBeUndefined();
   });
-  it('has its own cron, and a check fits in the 15 minutes a cron run may last', () => {
+  it('has its own cron', () => {
     const cron = /NOJOVETE_CRON = '([^']+)'/.exec(readFileSync('src/worker.ts', 'utf8'))![1];
     expect(readFileSync('wrangler.jsonc', 'utf8')).toContain(`"${cron}"`);
-    expect(NOJOVETE.limit * (NOJOVETE.pauseMs + 2_000)).toBeLessThan(15 * 60_000);
   });
 });
 
@@ -249,15 +254,18 @@ describe('the check', () => {
 
   it('reads each shop by itself, and sells out and back with nojovete.bg', async () => {
     await db.prepare("UPDATE supplier_links SET url = 'https://nojovete.bg/bg/product/1-a.html'").run();
-    const get = vi.fn(answers(nojovete('ИЗЧЕРПАН * TOJIRO')));
+    const get = vi.fn(listed([item(1, 'ИЗЧЕРПАН * TOJIRO', 1100.5)]));
     await checkSupplier(db, get);
     expect(get).not.toHaveBeenCalled();
     await checkSupplier(db, get, NOJOVETE);
     expect((await now()).stock).toBe(0);
-    await checkSupplier(db, answers(nojovete('TOJIRO')), NOJOVETE);
+    await checkSupplier(db, listed([item(1, 'TOJIRO', 1000)]), NOJOVETE);
     expect((await now()).stock).toBe(1);
-    expect(await db.prepare('SELECT price_cents FROM supplier_links').first('price_cents')).toBe(110050);
-    for (let i = 0; i < 2; i++) await checkSupplier(db, answers(REMOVED), NOJOVETE);
+    expect(await db.prepare('SELECT price_cents FROM supplier_links').first('price_cents')).toBe(100000);
+    // A list that can't be read changes nothing and counts no product as removed.
+    for (let i = 0; i < 3; i++) expect(await checkSupplier(db, answers('', 403), NOJOVETE)).toEqual({ changed: [], gaveUp: true });
+    expect((await now()).stock).toBe(1);
+    for (let i = 0; i < 2; i++) await checkSupplier(db, listed([item(2, 'Друг', 5)]), NOJOVETE);
     expect((await now()).stock).toBe(0);
   });
 

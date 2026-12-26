@@ -22,7 +22,7 @@ const [o, problems] = await Promise.all([supplierOverview(env.DB), supplierProbl
 <AdminLayout title="Supplier" active="supplier">
   <h1 class="page-h1">Suppliers</h1>
   <p>Every product’s page at the supplier (gamaelit.bg, and nojovete.bg for Tojiro, Fuji Cutlery, Sakai Takayuki and Misono) is checked about every 12 hours. If they run out or remove a product, it shows as sold out on your site until they have it again. The “Доставка до 30 работни дни” note is added and removed the same way. After you sell one, it stays sold out until the next check, and goes back on sale only if they still have it.</p>
-  <p style="margin-top: 12px">Your prices follow Gama Elit’s regular price (before discount). The prices of the nojovete.bg products don’t change by themselves: its pages don’t contain them. A change of more than 30% waits here for your approval. A price you set yourself stays as you set it.</p>
+  <p style="margin-top: 12px">Your prices follow the supplier’s regular price (before discount). A change of more than 30% waits here for your approval. A price you set yourself stays as you set it.</p>
   <p style="margin-top: 12px">If a check fails, you get an email at {env.SHOP_NOTIFY_EMAIL}, once per problem and again after a week if it lasts.</p>
   {msg && <div class="admin-msg" role="status">{msg}</div>}
   <p class="muted" style="margin-top: 16px">

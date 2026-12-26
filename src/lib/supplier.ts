@@ -1,4 +1,4 @@
-// The check of the suppliers' pages (SUPPLIERS below). Cron triggers call checkSupplier() for each of them (the owner chose
+// The check of the suppliers' pages (SUPPLIERS below; for nojovete.bg, its list of products). Cron triggers call checkSupplier() for each of them (the owner chose
 // every 12 hours) and it reads the products' pages, the longest unread first.
 //
 // All goods come from the suppliers for now, so what they have is what we have (the owner's rule, 2026-12-25):
@@ -12,23 +12,21 @@ import { splitDeliveryNote } from './catalog';
 export type Supplier = {
   name: string;
   host: string;
-  /** Pages read at the same time, the pause after each, and how many at most in one check (a cron run may last 15 minutes). */
-  lanes: number;
-  pauseMs: number;
-  limit: number;
-  read: (html: string) => Reading | 'gone' | null;
-  /** Whether its pages show the price. */
-  prices: boolean;
+  /** Whether each product's page is read, or the whole list of products at once (by the number in the address). */
+  list?: (get: typeof fetch) => Promise<Map<string, Reading>>;
 };
-export const GAMA_ELIT: Supplier = { name: 'Gama Elit', host: 'gamaelit.bg', lanes: 3, pauseMs: 0, limit: 10_000, read: readSupplierPage, prices: true };
-/** Its robots.txt asks for 10 seconds between pages, so each check reads a part; the crons in wrangler.jsonc add up to all of them. */
-export const NOJOVETE: Supplier = { name: 'nojovete.bg', host: 'nojovete.bg', lanes: 1, pauseMs: 10_000, limit: 60, read: readNojovetePage, prices: false };
+export const GAMA_ELIT: Supplier = { name: 'Gama Elit', host: 'gamaelit.bg' };
+/** Its pages refuse automated visits, so its products come from the address its own pages load them from (DECISIONS 2026-12-26). */
+export const NOJOVETE: Supplier = { name: 'nojovete.bg', host: 'nojovete.bg', list: readNojoveteList };
 export const SUPPLIERS = [GAMA_ELIT, NOJOVETE];
 export const supplierOf = (url: string) => (URL.canParse(url) ? SUPPLIERS.find((s) => new URL(url).hostname.replace(/^www\./, '') === s.host) : undefined);
 
 /** After this many unreadable pages in a row their site is down or blocks us: the rest waits for the next check. */
 export const GIVE_UP_AFTER = 12;
-const TIMEOUT_MS = 10_000;
+const TIMEOUT_MS = 15_000;
+const USER_AGENT = 'Mozilla/5.0 (compatible; StockCheck/1.0)';
+/** Pages of Gama Elit read at the same time. */
+const LANES = 3;
 /** The page must be missing this many checks in a row before the product counts as removed. */
 export const MISSING_LIMIT = 2;
 /** After this many unreadable checks in a row the admin says so. */
@@ -51,16 +49,40 @@ export function readSupplierPage(html: string): Reading | null {
   return null;
 }
 
-/**
- * nojovete.bg writes ИЗЧЕРПАН in the product's name. Its prices are not in the page (a script loads them), so they are never
- * read. For a product that no longer exists it answers with this PHP error and status 200.
- */
-export function readNojovetePage(html: string): Reading | 'gone' | null {
-  if (/^\s*<br \/>\s*<b>Fatal error<\/b>[^\n]*Page::\$seo_title/.test(html)) return 'gone';
-  const title = /<title>([^<]+)<\/title>/.exec(html)?.[1].trim();
-  // Page type 13 is a product.
-  if (!title || !/const PAGEINIT = \{id: 13, target_id: \d+/.test(html)) return null;
-  return { state: /изчерпан/i.test(title) ? 'out' : 'in', days: null, priceCents: null };
+const NOJOVETE_LIST = 'https://core.expozy.com/api/products?lang=bg&currency=EUR&limit=100&page=';
+/** The key of their shop, written in each of its public pages. */
+const NOJOVETE_KEY = 'RTQ9fEjI9k9CZIfTzR';
+const NOJOVETE_PAUSE_MS = 2_000;
+type NojoveteList = {
+  pagination: { total_results: number; total_pages: number };
+  result: { id: number; title: string; variations: { price: number | string; currency: string }[] }[];
+};
+
+/** All products of nojovete.bg by number. Sold out is written in the name (ИЗЧЕРПАН); the price is the one before discount. Throws unless the whole list was read. */
+export async function readNojoveteList(get: typeof fetch, pauseMs = NOJOVETE_PAUSE_MS): Promise<Map<string, Reading>> {
+  const products = new Map<string, Reading>();
+  let pages = 1;
+  let total = 0;
+  for (let page = 1; page <= pages; page++) {
+    if (page > 1) await new Promise((done) => setTimeout(done, pauseMs));
+    const res = await get(NOJOVETE_LIST + page, {
+      headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/json', authentication: `basic ${NOJOVETE_KEY}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`nojovete.bg's list answered ${res.status}`);
+    const { pagination, result } = await res.json<NojoveteList>();
+    pages = pagination.total_pages;
+    total = pagination.total_results;
+    if (!(pages <= 100)) throw new Error('nojovete.bg’s list looks different');
+    for (const p of result) {
+      const [only, ...others] = p.variations;
+      const cents = only && !others.length && only.currency === '€' ? Math.round(Number(only.price) * 100) : 0;
+      products.set(String(p.id), { state: /изчерпан/i.test(p.title) ? 'out' : 'in', days: null, priceCents: cents > 0 ? cents : null });
+    }
+  }
+  // Products missing from a half-read list would count as removed.
+  if (!products.size || products.size < total) throw new Error(`nojovete.bg's list has ${products.size} of ${total} products`);
+  return products;
 }
 
 type Link = {
@@ -93,21 +115,26 @@ const COLUMNS = `SELECT p.id, p.category, p.summary, l.url, l.state, l.days, l.p
  * purging the cache, and whether it gave up because their site can't be read.
  */
 export async function checkSupplier(db: D1Database, get: typeof fetch = fetch, supplier = GAMA_ELIT): Promise<{ changed: Changed[]; gaveUp: boolean }> {
+  // Before our stock is read, so an order placed meanwhile isn't overwritten.
+  let list: Map<string, Reading> | undefined;
+  try {
+    list = await supplier.list?.(get);
+  } catch (e) {
+    console.error(`Supplier check stopped: the list of ${supplier.name} can’t be read.`, e);
+    return { changed: [], gaveUp: true };
+  }
   const all = await db.prepare(`${COLUMNS} ORDER BY l.checked_at`).all<Link>();
   // An address of no known shop is read as Gama Elit's.
-  const results = all.results.filter((l) => (supplierOf(l.url) ?? GAMA_ELIT) === supplier).slice(0, supplier.limit);
+  const results = all.results.filter((l) => (supplierOf(l.url) ?? GAMA_ELIT) === supplier);
   const changed: Changed[] = [];
   const queue = results.values();
   let unread = 0;
-  let first = true;
   const lane = async () => {
     for (const link of queue) {
       if (unread >= GIVE_UP_AFTER) return;
-      if (supplier.pauseMs && !first) await new Promise((done) => setTimeout(done, supplier.pauseMs));
-      first = false;
       // One product's trouble must not stop the others.
       try {
-        const done = await checkOne(db, link, get, supplier);
+        const done = await checkOne(db, link, get, list);
         unread = done.read ? 0 : unread + 1;
         if (done.changed) changed.push({ id: link.id, category: link.category });
       } catch (e) {
@@ -115,24 +142,25 @@ export async function checkSupplier(db: D1Database, get: typeof fetch = fetch, s
       }
     }
   };
-  await Promise.all(Array.from({ length: supplier.lanes }, lane));
+  await Promise.all(Array.from({ length: LANES }, lane));
   const gaveUp = unread >= GIVE_UP_AFTER;
   if (gaveUp) console.error(`Supplier check stopped: the pages of ${supplier.name} can’t be read.`);
   return { changed, gaveUp };
 }
 
-async function checkOne(db: D1Database, link: Link, get: typeof fetch, supplier: Supplier): Promise<{ read: boolean; changed: boolean }> {
+async function checkOne(db: D1Database, link: Link, get: typeof fetch, list?: Map<string, Reading>): Promise<{ read: boolean; changed: boolean }> {
   let status = 0;
   let reading: Reading | null = null;
   let gone = false;
-  try {
-    const res = await get(link.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; StockCheck/1.0)' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (list) {
+    const number = /\/product\/(\d+)-/.exec(link.url)?.[1];
+    reading = (number && list.get(number)) || null;
+    gone = !!number && !reading;
+  } else try {
+    const res = await get(link.url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     status = res.status;
-    if (res.ok) {
-      const answer = supplier.read(await res.text());
-      gone = answer === 'gone';
-      if (answer !== 'gone') reading = answer;
-    } else await res.body?.cancel();
+    if (res.ok) reading = readSupplierPage(await res.text());
+    else await res.body?.cancel();
   } catch (e) {
     console.error('Supplier page not read:', link.url, e);
   }
@@ -155,7 +183,7 @@ async function checkOne(db: D1Database, link: Link, get: typeof fetch, supplier:
   const days = reading?.days ?? null;
   const price = reading?.priceCents ?? link.price_cents;
   // A product they still sell should show its price; without one, ours can't follow it.
-  const noPrice = supplier.prices && !none(state) && !reading?.priceCents;
+  const noPrice = !none(state) && !reading?.priceCents;
   const writes = [
     db
       .prepare(`UPDATE supplier_links SET checked_at = ${NOW}, state = ?, days = ?, price_cents = ?, failures = 0, no_price = CASE WHEN ? THEN no_price + 1 ELSE 0 END, missing = ?, orders_seen = MAX(orders_seen, ?) WHERE product_id = ?`)

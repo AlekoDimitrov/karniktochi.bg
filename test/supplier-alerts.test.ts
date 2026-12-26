@@ -24,7 +24,7 @@ describe('alerts about failed supplier checks', () => {
     sent = [];
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await link('Нож А', 'https://gamaelit.bg/a');
-    await link('Нож Б', 'https://nojovete.bg/bg/product/b');
+    await link('Нож Б', 'https://nojovete.bg/bg/product/5-b.html');
   });
   afterEach(async () => {
     vi.restoreAllMocks();
@@ -70,14 +70,12 @@ describe('alerts about failed supplier checks', () => {
     expect(sent[1].text).toContain('Нож Б');
   });
 
-  it('notices a page without a price, but not at nojovete.bg, which shows none', async () => {
+  it('notices a product without a price', async () => {
     for (let i = 0; i < FAILURE_LIMIT; i++) {
       await checkSupplier(db, answers(page('')));
-      await checkSupplier(db, answers('<title>Нож</title><script>const PAGEINIT = {id: 13, target_id: 5};</script>'), NOJOVETE);
     }
     await alert();
     expect(sent[0].text).toContain('1 of 1 pages show no price');
-    expect(sent[0].text).not.toContain('nojovete');
     await checkSupplier(db, answers(page('<div class="product-price">€100.00</div>')));
     expect(await supplierProblems(db)).toEqual([]);
   });

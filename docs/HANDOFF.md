@@ -16,9 +16,10 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the Sakai Ta
   Reigetsu). The Tojiro texts say it is also known as Fujitora and belongs to Fuji Cutlery Corporation; search finds "Fujitora". AJ-3: cherry wood, ebony ring only.
 - **Failed supplier checks are emailed** to `SHOP_NOTIFY_EMAIL` (`src/lib/supplier-alerts.ts`, migration 0009): site down or changed, a page unreadable or without a price 3 checks in a
   row, a supplier not checked for 24 hours. Once per problem, again after a week. The same list is in /admin/supplier/. If the cron stops altogether no email can go out; only
-  that page shows it. No alert has gone out for real yet.
-- nojovete.bg is read every 3 hours now (60 pages a run, up to 240 products every 12 hours).
-- **Prices of nojovete.bg are still not followed.** Needed from them: a product feed (XML or CSV with number, price, availability). Then: a reader for it, and `prices: true`.
+  that page shows it. The first real alert went out on 2026-12-26 (nojovete.bg).
+- **nojovete.bg: prices and stock are both followed now, from its product list** (`readNojoveteList` in `src/lib/supplier.ts`; core.expozy.com, 13 requests, at 7 and 19 UTC). Its
+  product pages show our server a "Just a moment" check (403), which failed the first automatic run on 2026-12-26. The list answers our server. Compared before the switch:
+  195 of 196 products read, all with our stored price and stock (the blade protector has 7 sizes, so its prices are set by hand).
 - **The duck waits paused up to 910 px wide**; pressing play starts it with a grin, on every screen and also with reduced motion.
 
 ## Before that: Tojiro from nojovete.bg (user's request, 2026-12-26)
@@ -26,8 +27,8 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the Sakai Ta
 - 111 products on **staging**, published: 100 single knives, 8 sets, a knife bag, camellia oil (brand Tsubaki), a blade protector in 7 sizes. 12 were "изчерпан" there and are
   sold out here (`supplier_links.state` out, `paused_stock` 1, so they return by themselves). The others have stock 1. SQL as imported (as drafts, published after
   the photos): ~/karniktochi-backups/tojiro-products-2026-12-26.sql.
-- Prices are nojovete.bg's before discount and are **not followed**: change them by hand in the admin.
-- **Supplier check**: `SUPPLIERS` in `src/lib/supplier.ts`; nojovete.bg has its own cron (60 pages a run).
+- Prices are nojovete.bg's before discount.
+- **Supplier check**: `SUPPLIERS` in `src/lib/supplier.ts`; nojovete.bg has its own cron.
 - 126 photos (111 main, 15 extra). 7 main photos are from other dealers; the user says there is permission from them and nojovete.bg. Sources:
   ~/karniktochi-backups/tojiro-photo-sources-2026-12-26.json.
 - Checked on staging: all 111 pages open with the right name, price, photo and sold-out state. The first automatic nojovete.bg run hasn't been seen yet:

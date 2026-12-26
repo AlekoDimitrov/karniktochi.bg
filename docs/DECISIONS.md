@@ -329,3 +329,7 @@ emails would be ignored. nojovete.bg is read every 3 hours (replaces every 6), b
 user's permission from them was about photos.
 
 **2026-12-26: The duck is paused at first on screens up to 910 px, and grins when play is pressed.** The user's wish: too much motion. The moving emojis and reviews stay.
+
+**2026-12-26: nojovete.bg is read from the address its own pages load products from (core.expozy.com), with prices.** The user says nojovete.bg permits it; that replaces
+the entry above about waiting for a feed, and its robots.txt is overridden only by that permission. Its product pages refuse our server with a human check, which we don't
+get around. The whole list is read (13 requests, 2 seconds apart, every 12 hours); half a list changes nothing.
