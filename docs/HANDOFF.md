@@ -13,6 +13,9 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the Tojiro i
 - **Supplier check**: `SUPPLIERS` in `src/lib/supplier.ts`; nojovete.bg has its own cron (`0 0,6,12,18 * * *`, 60 pages a run; over 120 products need more runs).
 - 126 photos (111 main, 15 extra). 7 main photos are from other dealers; no permission from them or from nojovete.bg has been seen. Sources:
   ~/karniktochi-backups/tojiro-photo-sources-2026-12-26.json.
+- Checked on staging: all 111 pages open with the right name, price, photo and sold-out state. The first automatic nojovete.bg run hasn't been seen yet:
+  look at /admin/supplier/ the day after.
+- Search finds "тоджиро" (dzh = j in `src/lib/search.ts`).
 - Fuji Reigetsu yanagibas are made in China (their page says so) and say it; the other Fuji knives name no country. The supplier's page contradicts itself on
   the second handle material of AJ-3, so only the cherry wood is named.
 - F-902 to F-906, F-908, F-912, F-941 and F-741 are carbon steel, the first in the shop: they show the carbon steel care note.
@@ -152,7 +155,7 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the Tojiro i
 
 - Branch `products-in-d1`, pushed to GitHub. Not merged into main.
 - https://staging.karniktochi.com runs this branch, with 325 published products (114 Global, 100 Yaxell, 111 from nojovete.bg) and their photos.
-- Checks: `astro check` 0 errors, 501 tests pass, build and `check:admin-paths` pass.
+- Checks: `astro check` 0 errors, 506 tests pass, build and `check:admin-paths` pass.
 - CPU, local, 1,000 sizes: every customer page 3–8 ms, placing an order 9.5 ms. On staging single first requests took up to 16 ms
   (Workers Paid is on; most page views come from the cache and use none).
 
