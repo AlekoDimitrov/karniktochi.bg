@@ -88,6 +88,13 @@ describe('alerts about failed supplier checks', () => {
     expect(sent[0].text).toContain('nojovete.bg has not been checked for more than 24 hours');
   });
 
+  it('notices a shop that was never checked, once its products are a day old', async () => {
+    await db.prepare("UPDATE supplier_links SET checked_at = NULL WHERE url LIKE '%nojovete%'").run();
+    expect(await supplierProblems(db)).toEqual([]);
+    await db.prepare("UPDATE products SET created_at = '2020-01-01T00:00:00Z'").run();
+    expect((await supplierProblems(db)).map((p) => p.keys)).toEqual([['overdue:nojovete.bg']]);
+  });
+
   it('tries again when the email didn’t go out', async () => {
     await sendSupplierAlerts(env(), GAMA_ELIT, true, async () => { throw new Error('refused'); });
     await alert(true);
