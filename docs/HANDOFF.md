@@ -1,6 +1,9 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-26, after the Sakai Takayuki and Misono import. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-26, after the nojovete.bg price check. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+
+**Check first next session:** the first nojovete.bg run from its product list (2026-12-26, 19:00 UTC) had not happened when the session ended. In /admin/supplier/: no problem listed,
+nojovete.bg products checked after that time, and no unexpected price changes.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
