@@ -241,6 +241,7 @@ html { scroll-padding-top: 80px; }
 .service-steps h3, .service-steps p { grid-column: 1 / -1; }
 .service-steps h3 { margin-top: 14px; }
 .step-duck { width: 50px; height: 46px; }
+.step-emoji { height: 46px; font-size: 36px; line-height: 46px; }
 .service-story, .service-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 40px 56px; }
 .service-story { align-items: center; }
 .service-story img { width: 100%; height: auto; border-radius: var(--radius); }

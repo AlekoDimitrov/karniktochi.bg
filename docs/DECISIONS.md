@@ -306,3 +306,5 @@ division. The page says what each is best at, never that another is worse.
 
 **2026-12-26: Drawings of the duck keep the logo's look: its body, face, feet and colours, and its calm expression.** The user's wish, after two freer versions. Only the
 last sharpening step (sharp tools back) is overjoyed. They are small, emoji-sized, top right in each step's card.
+
+**2026-12-26: The first two sharpening steps have ordinary emojis (📞, 📦); only the last has the duck.** The user's choice.

@@ -1,14 +1,14 @@
 ---
-// How the sharpening service works, in three steps with the duck: on /zatochvane/ and on the home page.
+// How the sharpening service works, in three steps, the last one with the happy duck: on /zatochvane/ and on the home page.
 import StepDuck from './StepDuck.astro';
 
 const t = Astro.locals.bg.sharpening.how;
 const steps = [
-  { pose: 'call', title: t.step1Title, text: t.step1 },
-  { pose: 'bring', title: t.step2Title, text: t.step2 },
-  { pose: 'cut', title: t.step3Title, text: t.step3 },
+  { emoji: '📞', title: t.step1Title, text: t.step1 },
+  { emoji: '📦', title: t.step2Title, text: t.step2 },
+  { emoji: null, title: t.step3Title, text: t.step3 },
 ] as const;
 ---
 <ol class="service-steps">
-  {steps.map(({ pose, title, text }) => <li class="service-card"><StepDuck pose={pose} /><h3>{title}</h3><p>{text}</p></li>)}
+  {steps.map(({ emoji, title, text }) => <li class="service-card">{emoji ? <span class="step-emoji" aria-hidden="true">{emoji}</span> : <StepDuck />}<h3>{title}</h3><p>{text}</p></li>)}
 </ol>

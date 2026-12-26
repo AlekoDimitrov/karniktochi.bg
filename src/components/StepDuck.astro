@@ -1,12 +1,7 @@
 ---
-// The logo's duck as a small emoji beside each step's title: on the phone, with a parcel, and overjoyed with the sharp
-// knife. Traced from public/images/duck.webp, in its 600×600 pixels: same body, face, feet and colours, only with a
-// heavier outline, because it is shown at about 50 px. The first two keep the logo's calm face. Decorative.
-interface Props {
-  pose: 'call' | 'bring' | 'cut';
-}
-const { pose } = Astro.props;
-
+// The logo's duck, overjoyed with the sharp knife: the last step of the sharpening service. Traced from
+// public/images/duck.webp, in its 600×600 pixels: same body, face, feet and colours, only with a heavier outline,
+// because it is shown at about 50 px. Decorative.
 const YELLOW = '#fff800';
 const ORANGE = '#ff9326';
 const PURPLE = '#a93cff';
@@ -15,55 +10,22 @@ const RIGHT_WING = 'M508 222C560 256 596 320 592 366C588 392 556 392 538 370L508
 <svg class="step-duck" viewBox="-8 -8 676 616" aria-hidden="true" stroke="#0b0b0b" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none">
   <path d="M118 505C95 525 94 548 112 554C130 554 126 572 138 582C152 590 165 574 178 582C192 596 212 596 220 580C232 572 240 565 240 545Z" fill={ORANGE} />
   <path d="M478 480C500 500 496 530 474 538C462 544 462 562 446 568C434 570 426 562 414 572C400 580 386 574 378 558L400 510Z" fill={ORANGE} />
-  {pose === 'call' && <path d="M80 236C30 262 4 326 10 370C16 396 52 392 80 356Z" fill={YELLOW} />}
-  {pose === 'cut' && <path d={RIGHT_WING} fill={YELLOW} />}
+  <path d={RIGHT_WING} fill={YELLOW} />
   <path d="M283 6C410 6 497 110 512 245C528 390 512 480 455 522C400 560 205 568 130 525C72 490 62 420 66 330C58 130 130 6 283 6Z" fill={YELLOW} />
 
-  {pose === 'cut' ? (
-    <>
-      <path d="M124 162Q162 94 200 162M390 157Q427 89 464 157" stroke-width="21" />
-      <g fill="#ff9a5c" stroke="none"><ellipse cx="138" cy="226" rx="34" ry="21" /><ellipse cx="466" cy="220" rx="32" ry="21" /></g>
-      <path d="M206 212C212 344 396 344 406 204C340 192 272 196 206 212Z" fill={ORANGE} />
-      <path d="M236 216C246 314 364 312 376 210Q306 198 236 216Z" fill="#7a1f1a" stroke="none" />
-      <path d="M260 274Q306 238 352 270Q306 316 260 274Z" fill="#ff7d8c" stroke="none" />
-      <path d="M196 214C206 136 406 130 416 204C346 190 266 194 196 214Z" fill={ORANGE} />
-    </>
-  ) : (
-    <>
-      <g fill="#0b0b0b" stroke="none"><ellipse cx="185" cy="172" rx="22" ry="29" /><ellipse cx="414" cy="167" rx="22" ry="29" /></g>
-      <ellipse cx="306" cy="220" rx="99" ry="46" fill={ORANGE} />
-      <path d="M210 224Q306 206 402 213" stroke-width="12" />
-    </>
-  )}
+  <path d="M124 162Q162 94 200 162M390 157Q427 89 464 157" stroke-width="21" />
+  <g fill="#ff9a5c" stroke="none"><ellipse cx="138" cy="226" rx="34" ry="21" /><ellipse cx="466" cy="220" rx="32" ry="21" /></g>
+  <path d="M206 212C212 344 396 344 406 204C340 192 272 196 206 212Z" fill={ORANGE} />
+  <path d="M236 216C246 314 364 312 376 210Q306 198 236 216Z" fill="#7a1f1a" stroke="none" />
+  <path d="M260 274Q306 238 352 270Q306 316 260 274Z" fill="#ff7d8c" stroke="none" />
+  <path d="M196 214C206 136 406 130 416 204C346 190 266 194 196 214Z" fill={ORANGE} />
 
-  {pose === 'call' && (
-    <>
-      {/* The receiver lies against the head; the raised wing, a broad leaf like the other one, presses on its back. */}
-      <path d="M0 58C0 14 54 0 120 0C186 0 240 14 240 58V76Q240 92 224 92H184Q168 92 168 76V64Q168 54 157 52Q120 45 83 52Q72 54 72 64V76Q72 92 56 92H16Q0 92 0 76Z" transform="translate(556 84) rotate(84) scale(1.04)" fill={PURPLE} />
-      <path d="M440 440L494 446C572 440 650 350 648 236C648 178 634 128 610 112C578 128 552 182 550 236C549 270 550 296 552 318L553 345L512 352L440 384Z" fill={YELLOW} stroke="none" />
-      <path d="M496 446C572 440 650 350 648 236C648 178 634 128 610 112C578 128 552 182 550 236C549 270 550 296 552 318" />
-    </>
-  )}
-  {pose === 'bring' && (
-    <>
-      <path d="M150 316H430V498H150Z" fill="#dba763" />
-      <path d="M264 316H318V372L291 352L264 372Z" fill="#fff" stroke-width="12" />
-      <path d="M130 270L72 256C12 312 20 436 112 452C168 460 208 444 202 418C196 396 168 402 150 394L130 340Z" fill={YELLOW} stroke="none" />
-      <path d="M70 258C12 312 20 436 112 452C168 460 208 444 202 418C196 396 168 402 150 394" />
-      <path d="M450 270L508 256C568 312 560 436 468 452C412 460 372 444 378 418C384 396 412 402 430 394L450 340Z" fill={YELLOW} stroke="none" />
-      <path d="M512 258C568 312 560 436 468 452C412 460 372 444 378 418C384 396 412 402 430 394" />
-    </>
-  )}
-  {pose === 'cut' && (
-    <>
-      <g transform="translate(6 34)">
-        <path d="M130 366L362 320C366 360 346 410 302 430C252 448 190 444 158 416C142 402 132 384 130 366Z" fill="#808080" />
-        <path d="M80 378L130 366L140 408L84 420Z" fill={PURPLE} stroke-width="14" />
-      </g>
-      <path d="M8 380L48 462L14 456Q0 420 8 380Z" fill={PURPLE} stroke-width="14" />
-      <path d="M110 256L66 242C18 270 -2 344 12 392C26 432 48 458 70 456C92 450 84 420 92 396C98 380 108 370 122 366L140 300Z" fill={YELLOW} stroke="none" />
-      <path d="M66 242C18 270 -2 344 12 392C26 432 48 458 70 456C92 450 84 420 92 396C98 380 108 370 122 366" />
-      <path d="M574 34Q584 92 640 102Q584 112 574 170Q564 112 508 102Q564 92 574 34Z" fill="#fff" stroke-width="14" />
-    </>
-  )}
+  <g transform="translate(6 34)">
+    <path d="M130 366L362 320C366 360 346 410 302 430C252 448 190 444 158 416C142 402 132 384 130 366Z" fill="#808080" />
+    <path d="M80 378L130 366L140 408L84 420Z" fill={PURPLE} stroke-width="14" />
+  </g>
+  <path d="M8 380L48 462L14 456Q0 420 8 380Z" fill={PURPLE} stroke-width="14" />
+  <path d="M110 256L66 242C18 270 -2 344 12 392C26 432 48 458 70 456C92 450 84 420 92 396C98 380 108 370 122 366L140 300Z" fill={YELLOW} stroke="none" />
+  <path d="M66 242C18 270 -2 344 12 392C26 432 48 458 70 456C92 450 84 420 92 396C98 380 108 370 122 366" />
+  <path d="M574 34Q584 92 640 102Q584 112 574 170Q564 112 508 102Q564 92 574 34Z" fill="#fff" stroke-width="14" />
 </svg>
