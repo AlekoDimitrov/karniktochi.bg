@@ -773,3 +773,17 @@ input[aria-invalid='true'] { border-color: #b3261e; }
 /* /otkaz/: long values wrap instead of widening the page. */
 .withdrawal dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .withdrawal dl { grid-template-columns: 1fr; gap: 0; } .withdrawal dd { margin-bottom: 10px; } }
+
+/* Home page, once it is a single column: titles, texts and buttons in the middle. Product cards and the quiz keep theirs. */
+@media (max-width: 910px) {
+  .home .hero__copy, .home .band__copy, .home .sharpen__copy { align-items: center; text-align: center; }
+  .home .hero__copy, .home .band__copy { flex-basis: 100%; }
+  .home .hero__cta, .home .trust__inner { justify-content: center; }
+  .home .hero__visual { margin: 0 auto; }
+  .home .tools { max-width: min(100%, 420px); }
+  .home h2 { text-align: center; }
+  .home .quiz h2 { text-align: left; }
+  .home .section__head { flex-direction: column; align-items: center; }
+  .home .tile { align-items: center; text-align: center; }
+  .home .trust__inner { text-align: center; }
+}

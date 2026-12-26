@@ -35,6 +35,7 @@ const organization = organizationJsonLd(Astro.site!, {
 ---
 <Layout active="home">
   <script is:inline slot="head" type="application/ld+json" set:html={jsonForScript(organization)} />
+  <div class="home">
   <section class="hero on-dark">
     <div class="hero__inner">
       <div class="hero__copy">
@@ -145,4 +146,5 @@ const organization = organizationJsonLd(Astro.site!, {
       {bg.home.trust.filter(Boolean).map((t) => <span>{t}</span>)}
     </div>
   </section>
+  </div>
 </Layout>

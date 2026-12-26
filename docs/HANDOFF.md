@@ -18,6 +18,8 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 - **/zatochvane/ names three workshops** (Карник Точи in Sofia; Майстор Карник, ул. Рали Мавридов 35, and Майстор Иво in Varna) and what each is best at, from the
   user's words. The Varna phones are from the Google listings the user sent. Varna opening hours are from there too (2026-12-26). Missing: Майстор Иво's street
   and Sofia's usual hours (its listing showed only the holiday closing, 26 December to 1 January); a field for them is in Texts → Sharpening page.
+- **The home page is centred up to 910 px wide** (one column): titles, texts, buttons, category tiles. Product cards and the quiz keep their layout.
+- The user wants the shop's mail at another address than the Proton one: in Cloudflare Email Routing, both team@ and orders@; the new address isn't known yet.
 - **Moving emojis** of what the workshop sharpens, under the home page title (`hero.tools`, editable in Texts → Home page; the reviews bar's pause button stops them too).
 - **Arrow back to the top** on every shop page, bottom right, once the visitor is a screen down (`src/scripts/to-top.ts`, in `Layout.astro`). Not in the admin.
 - The workshop photo's caption says "~1980" instead of "1970-1985" (the user).
