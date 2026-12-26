@@ -18,6 +18,9 @@ const { bg } = Astro.locals;
 const latest = await getLatestProducts(4);
 Astro.response.headers.set('Cache-Tag', cacheTagHeader([tags.home]));
 // Until the photo's year is known, the postmark shows dots instead of a made-up number
+// Repeated until one row is wider than the column, then twice, so the movement has no gap.
+const tools = bg.hero.tools.split(/\s+/).filter(Boolean);
+const row = Array.from({ length: Math.ceil(21 / Math.max(1, tools.length)) }, () => tools).flat();
 const { workshopPostmarkPlace, workshopPostmarkYear } = bg.home;
 const postmarkRing = `${workshopPostmarkPlace} · ${workshopPostmarkYear || '• • •'} · `.repeat(2).trim();
 const organization = organizationJsonLd(Astro.site!, {
@@ -37,6 +40,11 @@ const organization = organizationJsonLd(Astro.site!, {
       <div class="hero__copy">
         <span class="eyebrow">{bg.hero.eyebrow}</span>
         <h1>{bg.hero.title}</h1>
+        {tools.length > 0 && (
+          <div class="tools" aria-hidden="true">
+            <div class="tools__track">{[0, 1].map(() => <span>{row.map((tool) => <i>{tool}</i>)}</span>)}</div>
+          </div>
+        )}
         <div class="hero__cta">
           <a class="btn btn--accent" href="/produkti/">{bg.hero.shop}</a>
           <a class="btn btn--ghost" href="/zatochvane/">{bg.hero.sharpening}</a>

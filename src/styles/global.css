@@ -142,6 +142,13 @@ html { scroll-padding-top: 80px; }
   font-family: var(--font-head); font-weight: 700; line-height: 1.1;
   font-size: clamp(32px, 4.6vw, 60px); text-wrap: balance;
 }
+/* What we sharpen, moving like the reviews bar; that bar's pause button stops it too. */
+.tools { max-width: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.tools__track { display: flex; width: max-content; animation: reviews 50s linear infinite; }
+.tools span { display: flex; }
+.tools i { flex: none; width: 76px; font-style: normal; font-size: 36px; line-height: 1.4; }
+.tools:hover .tools__track, body:has(.reviews[data-paused]) .tools__track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .tools__track { animation-duration: 160s; } }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
 /* The duck is small enough for the quiz under it to be seen with it. */
 .hero__visual .bubble-wrap { width: min(290px, 70%); margin: 0 auto; }
@@ -512,6 +519,13 @@ html { scroll-padding-top: 80px; }
 .legal li { overflow-wrap: anywhere; }
 .legal mark { background: #ffe9a8; color: var(--ink); }
 .legal__draft { margin-bottom: 24px; padding: 14px 18px; border: 2px solid #b3261e; border-radius: var(--radius); color: #8c1d18; font-weight: 700; }
+/* Back to the top (src/scripts/to-top.ts). Under the menu bar; the light ring keeps it visible over the dark footer. */
+.to-top {
+  position: fixed; z-index: 25; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0;
+  border: 2px solid var(--cream); border-radius: 50%; background: var(--ink); color: var(--accent); cursor: pointer;
+}
+.to-top[hidden] { display: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .link-btn { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 15px; color: var(--orange-text); font-weight: 600; cursor: pointer; }
 .pdp__added { font-weight: 500; }

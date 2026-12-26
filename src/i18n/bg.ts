@@ -21,6 +21,7 @@ export const bg = {
     sharpening: "Заточване",
     about: "За нас",
     cart: "Количка",
+    toTop: "Към началото на страницата",
   },
   // The bar moving above the menu. A summary, in our words, of the Google reviews as read on 2026-12-25 (4.8 of 5 from
   // 52 reviews); not quotes. Keep it true to them when changing it.
@@ -56,6 +57,8 @@ export const bg = {
   hero: {
     eyebrow: "СТАРТИРАХМЕ 1939 Г.",
     title: "Ножове, инструменти и точиларски услуги.",
+    // What we sharpen, passing by under the title: emojis with spaces between them.
+    tools: "🔪 ✂️ 🪓 🪚 🗡️ ⚙️ ⛏️",
     shop: "Към ножовете",
     sharpening: "Услуга заточване",
     duckAlt: "Жълто патенце с нож",
