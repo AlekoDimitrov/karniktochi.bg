@@ -1,10 +1,23 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-26, after the online withdrawal function. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-26, after the Tojiro import. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: online withdrawal, care texts (user's requests, 2026-12-26)
+## Latest task: Tojiro from nojovete.bg (user's request, 2026-12-26)
+
+- 111 products on **staging**, published: 100 single knives, 8 sets, a knife bag, camellia oil (brand Tsubaki), a blade protector in 7 sizes. 12 were "изчерпан" there and are
+  sold out here (`supplier_links.state` out, `paused_stock` 1, so they return by themselves). The others have stock 1. SQL as imported (as drafts, published after
+  the photos): ~/karniktochi-backups/tojiro-products-2026-12-26.sql.
+- Prices are nojovete.bg's before discount and are **not followed**: change them by hand in the admin.
+- **Supplier check**: `SUPPLIERS` in `src/lib/supplier.ts`; nojovete.bg has its own cron (`0 0,6,12,18 * * *`, 60 pages a run; over 120 products need more runs).
+- 126 photos (111 main, 15 extra). 7 main photos are from other dealers; no permission from them or from nojovete.bg has been seen. Sources:
+  ~/karniktochi-backups/tojiro-photo-sources-2026-12-26.json.
+- Fuji Reigetsu yanagibas are made in China (their page says so) and say it; the other Fuji knives name no country. The supplier's page contradicts itself on
+  the second handle material of AJ-3, so only the cherry wood is named.
+- F-902 to F-906, F-908, F-912, F-941 and F-741 are carbon steel, the first in the shop: they show the carbon steel care note.
+
+## Before that: online withdrawal, care texts (user's requests, 2026-12-26)
 
 - **/otkaz/** (`src/lib/withdrawal.ts`, `src/pages/otkaz/`, table `withdrawals` in migration 0008): form → check → "Потвърждавам отказа" → page with date
   and time, plus the confirmation email (`RESEND_API_KEY` needed). Linked as „Отказ от поръчка“ from the footer of every page and the returns page; not from
@@ -62,7 +75,7 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 
 - **Sticky menu**: past the header, `.is-stuck` turns it into a slim fixed bar (script in `Header.astro`) with the shop's name instead of the logo; up to 1040 px without the search field, on phones also without the name.
 - **Care notes** on product pages depend on the knife (`src/lib/care.ts`): every knife, dishwasher, wooden handle (also pakkawood), carbon steel. Read from the
-  Steel and Handle fields. No carbon steel knife is in the shop yet. Texts in Texts → Shop and product pages.
+  Steel and Handle fields. Texts in Texts → Shop and product pages.
 - **Specs table**: "Стомана", "Твърдост" and "Острие" are separate rows. One merged row was tried on 2026-12-25 and the user preferred them apart.
 
 ## Before that: search, menu groups, reviews bar (user's request, 2026-12-25)
@@ -138,7 +151,7 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 ## State
 
 - Branch `products-in-d1`, pushed to GitHub. Not merged into main.
-- https://staging.karniktochi.com runs this branch, with 214 published products (114 Global, 100 Yaxell) and their photos.
+- https://staging.karniktochi.com runs this branch, with 325 published products (114 Global, 100 Yaxell, 111 from nojovete.bg) and their photos.
 - Checks: `astro check` 0 errors, 501 tests pass, build and `check:admin-paths` pass.
 - CPU, local, 1,000 sizes: every customer page 3–8 ms, placing an order 9.5 ms. On staging single first requests took up to 16 ms
   (Workers Paid is on; most page views come from the cache and use none).

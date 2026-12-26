@@ -12,7 +12,7 @@ See also @AGENTS.md (dev server usage and Astro docs links).
 - **Prices are in EUR.** Store amounts as integer cents; format for display only (`formatPrice()`).
 - **Menu groups and search**: `src/lib/collections.ts` groups knives by the product's Type (by type, by use, sets, new, best-selling) at /kategoriya/{group}/; brands at /marka/{brand}/ come from the products; search is /tarsene/ (`src/lib/search.ts`).
 - **Knife quiz**: `src/lib/quiz.ts` (fixed rules), beside the duck on the home page and at /izberi-nozh/.
-- **Supplier check**: `src/worker.ts` is the Worker's entry; its cron trigger runs `src/lib/supplier.ts`, which reads the gamaelit.bg pages in `supplier_links` every 12 hours. Results in /admin/supplier/.
+- **Supplier check**: `src/worker.ts` is the Worker's entry; its cron triggers run `src/lib/supplier.ts`, which reads the gamaelit.bg and nojovete.bg pages in `supplier_links` every 12 hours (nojovete.bg: availability only, one page per 10 seconds). Results in /admin/supplier/.
 - **Cart** is client-side (`src/scripts/cart.ts`, localStorage). The server recomputes all prices from D1.
 - **Orders** live in **Cloudflare D1** (binding `DB`, schema in `migrations/`). `src/lib/orders.ts` holds the SQL; `createOrder()` in `src/lib/checkout.ts` is the single entry point for placing an order (rate limit `ORDER_LIMIT`; a captcha would go there).
 - **Stock**: the D1 `stock` table holds the live count per variant. Orders reserve stock; `cancelled`/`refused` release it. The CHECK constraints make overselling and stale status changes roll back.

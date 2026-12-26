@@ -308,3 +308,10 @@ division. The page says what each is best at, never that another is worse.
 last sharpening step (sharp tools back) is overjoyed. They are small, emoji-sized, top right in each step's card.
 
 **2026-12-26: The first two sharpening steps have ordinary emojis (📞, 📦); only the last has the duck.** The user's choice.
+
+**2026-12-26: Tojiro comes from a second supplier, nojovete.bg, with the same rules as Gama Elit.** The user's request: all products of its list, "изчерпан" there is
+sold out here, price before discount. Its prices are not followed automatically: they are not in its pages, and the address that serves them forbids
+automated visits. Its robots.txt asks for 10 seconds between pages, so a check reads 60 pages and runs every 6 hours.
+
+**2026-12-26: Main photos of all knives: white, tip up, same tilt; another dealer's photo of the same model when the supplier's can't be brought to that.** The user's
+instruction. Turned, never mirrored, so a knife photographed from its other side points up-left.
