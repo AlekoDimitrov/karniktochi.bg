@@ -22,14 +22,14 @@ const more = [
   [t.more.handlesTitle, t.more.handles],
 ];
 const how = [[t.how.step1Title, t.how.step1], [t.how.step2Title, t.how.step2], [t.how.step3Title, t.how.step3]];
-// They link to their Google listings (the owner's links); Майстор Иво has no street address there.
+// They link to their Google listings (the owner's links).
 const shops = [
   {
     name: t.sofia, text: t.sofiaText, address: [bg.footer.street, t.sofiaNote], phone: bg.footer.phone, hours: t.sofiaHours,
     map: 'https://share.google/b9KdLG2v0rPvYxmrC',
   },
   { name: t.varna, text: t.varnaText, address: [t.varnaStreet], phone: t.varnaPhone, hours: t.varnaHours, map: 'https://share.google/E0gHTjJkrUXHVZEtk' },
-  { name: t.ivo, text: t.ivoText, address: [], phone: t.ivoPhone, hours: t.ivoHours, map: 'https://share.google/jTsJMwlLuxbw46Zx9' },
+  { name: t.ivo, text: t.ivoText, address: [t.ivoStreet, t.ivoNote], phone: t.ivoPhone, hours: t.ivoHours, map: 'https://share.google/jTsJMwlLuxbw46Zx9' },
 ];
 ---
 <Layout title={`${t.title} — ${bg.siteName}`} description={t.description}>

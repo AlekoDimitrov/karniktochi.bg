@@ -301,3 +301,5 @@ the order email paragraph of the two entries above. The law allows "a similar un
 
 **2026-12-26: The sharpening page sends coarse work in Varna to Майстор Иво and Japanese knives to ул. Рали Мавридов 35; Sofia takes everything.** The user's
 division. The page says what each is best at, never that another is worse.
+
+**2026-12-26: Sofia's card says it is specialised in knives and also takes the rest (replaces "for everything"); no "едра работа" for Майстор Иво, just the list of what he is best at.** The user's correction.
