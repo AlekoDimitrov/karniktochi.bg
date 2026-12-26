@@ -238,7 +238,7 @@ html { scroll-padding-top: 80px; }
 .service-steps li { counter-increment: step; }
 .service-steps h3 { display: flex; align-items: center; gap: 12px; }
 .service-steps h3::before { content: counter(step); flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); font-family: var(--font-head); font-weight: 700; font-size: 20px; }
-.step-duck { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 18px; }
+.step-duck { display: block; width: 100%; max-width: 250px; height: auto; margin: 0 0 16px; }
 .service-story, .service-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 40px 56px; }
 .service-story { align-items: center; }
 .service-story img { width: 100%; height: auto; border-radius: var(--radius); }
@@ -789,5 +789,6 @@ input[aria-invalid='true'] { border-color: #b3261e; }
   .home .section__head { flex-direction: column; align-items: center; }
   .home .tile { align-items: center; text-align: center; }
   .home .service-steps h3 { justify-content: center; }
+  .home .step-duck { margin-inline: auto; }
   .home .trust__inner, .home .service-steps, .home .sharpen__more { text-align: center; }
 }

@@ -1,127 +1,161 @@
 ---
-// The logo's duck doing each step of the sharpening service (/zatochvane/): calling, bringing the parcel, cutting with
-// the sharp knife. Drawn after public/images/duck.webp: same shape, colours and outline. Decorative, the text says it all.
+// The logo's duck doing each step of the sharpening service: calling, bringing the parcel, cutting with the sharp
+// knife. Drawn after public/images/duck.webp: same shape, colours and outline. Decorative, the text says it all.
+// An arm in front of the body is drawn twice: `fill` reaches well into the body, so its outline doesn't shine through,
+// and `line` is only the arm's own edge.
 interface Props {
   pose: 'call' | 'bring' | 'cut';
 }
 const { pose } = Astro.props;
 
+const INK = '#0b0b0b';
+const YELLOW = '#fff800';
+const ORANGE = '#ff9326';
+const PURPLE = '#a93cff';
 const BODY = 'M283 6C410 6 497 110 512 245C528 390 512 480 455 522C400 560 205 568 130 525C72 490 62 420 66 330C58 130 130 6 283 6Z';
 const FOOT_L = 'M118 505C95 525 94 548 112 554C130 554 126 572 138 582C152 590 165 574 178 582C192 596 212 596 220 580C232 572 240 565 240 545Z';
 const FOOT_R = 'M478 480C500 500 496 530 474 538C462 544 462 562 446 568C434 570 426 562 414 572C400 580 386 574 378 558L400 510Z';
-const WING_L = 'M66 236C22 268 2 330 8 372C14 398 50 394 66 368';
+// From the side, the ankle at 0 0, the toes to the right.
+const FOOT_SIDE = 'M-15 -8C-34 4 -38 24 -23 32C-12 38 -3 31 4 33C9 47 32 48 40 36C50 46 74 43 75 29C92 29 98 13 84 7C60 2 36 2 15 -10Z';
+const BLADE = 'M70 14L186 6C184 50 146 74 106 72C84 70 72 56 70 40Z';
+const HANDLE = 'M8 22Q6 14 16 14H70V42L18 46Q8 46 8 36Z';
+// The iconic receiver, lying with both ends down.
+const RECEIVER = 'M0 58C0 14 54 0 120 0C186 0 240 14 240 58V76Q240 92 224 92H184Q168 92 168 76V64Q168 54 157 52Q120 45 83 52Q72 54 72 64V76Q72 92 56 92H16Q0 92 0 76Z';
 ---
-<svg class="step-duck" viewBox="0 0 900 600" aria-hidden="true" stroke="#0b0b0b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<svg class="step-duck" viewBox="0 0 900 640" aria-hidden="true" stroke={INK} stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <ellipse cx="450" cy="335" rx="400" ry="285" fill="#d3e4dc" stroke="none" />
+  {pose !== 'cut' && <ellipse cx={pose === 'call' ? 492 : 350} cy="596" rx={pose === 'call' ? 190 : 170} ry="15" fill="#a9c4b8" stroke="none" />}
+
+  {pose === 'bring' && <ellipse cx="734" cy="598" rx="126" ry="13" fill="#a9c4b8" stroke="none" />}
+
   {pose === 'call' && (
     <>
-      <path d="M40 58Q40 24 74 24H246Q280 24 280 58V150Q280 184 246 184H236L290 236L176 184H74Q40 184 40 150Z" fill="#fff" />
-      <g transform="translate(66 62) rotate(-6 95 40)" stroke-width="8">
-        <path d="M70 16L186 8C184 50 146 74 106 72C84 70 72 56 70 40Z" fill="#808080" />
-        <path d="M8 22Q6 14 16 14L70 14V42L18 46Q8 46 8 36Z" fill="#a93cff" />
+      <path d="M70 60Q70 34 96 34H252Q278 34 278 60V152Q278 178 252 178H248L282 222L196 178H96Q70 178 70 152Z" fill="#fff" />
+      <g transform="translate(84 66) rotate(-6 95 40) scale(.94)" stroke-width="8">
+        <path d={BLADE} fill="#a3a3a3" />
+        <path d={HANDLE} fill={PURPLE} />
       </g>
-      <g transform="translate(256 4) scale(.98)">
-        <path d={FOOT_L} fill="#ff9326" />
-        <path d={FOOT_R} fill="#ff9326" />
-        <path d={BODY} fill="#fff800" />
-        <path d={WING_L} fill="#fff800" />
-        <g fill="#0b0b0b" stroke="none">
-          <ellipse cx="185" cy="172" rx="20" ry="27" />
-          <ellipse cx="400" cy="167" rx="20" ry="27" />
+      <g transform="translate(226 48) scale(.92)">
+        <path d={FOOT_L} fill={ORANGE} />
+        <path d={FOOT_R} fill={ORANGE} />
+        <path d="M80 236C30 262 2 326 8 370C14 398 52 394 80 356" fill={YELLOW} />
+        <path d={BODY} fill={YELLOW} />
+        <g fill={INK} stroke="none">
+          <ellipse cx="176" cy="176" rx="19" ry="26" />
+          <ellipse cx="388" cy="171" rx="19" ry="26" />
         </g>
-        <path d="M212 226C222 304 386 302 398 218Z" fill="#ff9326" />
-        <path d="M230 228C246 276 364 274 382 220Z" fill="#5b1d14" stroke-width="7" />
-        <path d="M205 226C226 166 384 160 406 216C340 206 265 212 205 226Z" fill="#ff9326" />
-        <path d="M500 74C572 112 574 240 508 296" stroke-width="58" />
-        <path d="M500 74C572 112 574 240 508 296" stroke="#a93cff" stroke-width="38" />
-        <path d="M452 82Q446 42 486 36Q526 36 528 74Q524 104 494 110Q460 110 452 82Z" fill="#a93cff" />
-        <path d="M462 304Q460 268 496 266Q532 270 534 304Q530 340 498 344Q464 340 462 304Z" fill="#a93cff" />
-        <path d="M504 436C574 440 628 356 618 246C612 190 562 176 534 202C518 224 532 252 558 262C566 306 548 340 514 360" fill="#fff800" />
-        <path d="M540 226Q556 236 574 234" stroke-width="8" />
-        <path d="M566 52Q584 36 582 14M594 84Q624 58 624 18" stroke-width="9" />
+        <path d="M198 226C212 296 364 296 380 220C318 211 256 215 198 226Z" fill={ORANGE} />
+        <path d="M222 226C240 270 342 270 358 222Z" fill="#8c2f22" stroke="none" />
+        <path d="M250 246Q290 226 332 244Q292 268 250 246Z" fill="#ff7d8c" stroke="none" />
+        <path d="M190 228C212 170 366 166 386 220C320 210 252 214 190 228Z" fill={ORANGE} />
+        <path d="M430 420L500 425C612 438 706 356 692 250C682 186 624 142 576 146L566 210C600 220 622 240 618 268C610 316 566 344 506 340L430 330Z" fill={YELLOW} stroke="none" />
+        <path d="M503 425C612 438 706 356 692 250C682 186 624 142 576 146M566 210C600 220 622 240 618 268C610 316 566 344 514 340" />
+        <g transform="translate(548 52) rotate(77)">
+          <path d={RECEIVER} fill={PURPLE} />
+          <path d="M26 44C40 24 80 18 112 17" stroke="#d9a8ff" stroke-width="8" />
+          <path d="M8 74H64M176 74H232" stroke-width="7" />
+        </g>
+        <path d="M576 146C534 153 530 204 566 210C600 220 622 240 618 268L664 268L672 220C650 172 612 148 576 146Z" fill={YELLOW} stroke="none" />
+        <path d="M600 147C534 140 526 202 566 210C600 220 622 240 618 268" />
+        <path d="M568 180H594" stroke-width="7" />
+        <path d="M606 60Q628 42 628 16M640 92Q672 66 674 28" stroke-width="9" />
       </g>
     </>
   )}
+
   {pose === 'bring' && (
     <>
-      <path d="M20 578H880" />
-      <path d="M640 210H870V578H640Z" fill="#f6f5ef" />
-      <path d="M770 360H842V578H770Z" fill="#27403b" />
-      <circle cx="786" cy="474" r="4" fill="#fff800" stroke="#fff800" stroke-width="6" />
-      <path d="M662 360H744V470H662Z" fill="#cfe6e0" />
-      <g transform="translate(672 398) scale(.34)" stroke-width="16">
-        <path d="M70 16L186 8C184 50 146 74 106 72C84 70 72 56 70 40Z" fill="#808080" />
-        <path d="M8 22Q6 14 16 14L70 14V42L18 46Q8 46 8 36Z" fill="#a93cff" />
-      </g>
-      <path d="M646 130H864V212H646Z" fill="#27403b" />
-      <g transform="translate(662 134) scale(.98)" stroke-width="8">
-        <path d="M70 16L186 8C184 50 146 74 106 72C84 70 72 56 70 40Z" fill="#c9c9c9" />
-        <path d="M8 22Q6 14 16 14L70 14V42L18 46Q8 46 8 36Z" fill="#a93cff" />
-      </g>
-      <path d="M622 212H888V276Q866 306 843 276Q821 306 799 276Q777 306 755 276Q733 306 711 276Q689 306 666 276Q644 306 622 276Z" fill="#fff" />
-      <path d="M666 212H711V276Q689 306 666 276ZM755 212H799V276Q777 306 755 276ZM843 212H888V276Q866 306 843 276Z" fill="#fff800" />
-      <path d="M58 250H14M66 330H26M60 410H8" stroke-width="9" />
-      <g transform="translate(92 34) rotate(4 290 560) scale(.9)">
-        <path d={FOOT_L} fill="#ff9326" transform="rotate(28 180 540) translate(-6 -6)" />
-        <path d={FOOT_R} fill="#ff9326" transform="translate(6 14) rotate(-14 430 530)" />
-        <path d={BODY} fill="#fff800" />
-        <g fill="#0b0b0b" stroke="none">
-          <ellipse cx="226" cy="150" rx="20" ry="27" />
-          <ellipse cx="438" cy="146" rx="19" ry="27" />
+      <g transform="translate(-22 18)">
+        <path d="M650 210H862V580H650Z" fill="#f6f5ef" />
+        <path d="M770 366H838V580H770Z" fill="#27403b" />
+        <circle cx="784" cy="476" r="6" fill={YELLOW} stroke="none" />
+        <path d="M672 366H748V466H672Z" fill="#fff" stroke-width="8" />
+        <g transform="translate(680 400) scale(.31)" stroke-width="18">
+          <path d={BLADE} fill="#a3a3a3" />
+          <path d={HANDLE} fill={PURPLE} />
         </g>
-        <path d="M250 200C272 144 430 140 450 192C440 256 268 262 250 200Z" fill="#ff9326" />
-        <path d="M250 200C310 214 390 210 450 188" stroke-width="7" />
-        <path d="M158 300H458V486H158Z" fill="#d9a05b" />
-        <path d="M280 300H336V486H280Z" fill="#f0d9a8" stroke-width="7" />
-        <path d="M368 418H430M368 446H412" stroke-width="7" />
-        <path d="M70 262C20 316 28 430 116 446C170 454 208 440 204 414C200 392 168 396 150 384" fill="#fff800" />
-        <path d="M512 262C560 316 556 424 486 442C440 450 408 438 412 414C416 394 448 396 464 384" fill="#fff800" />
+        <path d="M664 126Q664 116 674 116H838Q848 116 848 126V212H664Z" fill="#27403b" />
+        <g transform="translate(672 126) scale(.86)" stroke-width="8">
+          <path d={BLADE} fill="#d6d6d6" />
+          <path d={HANDLE} fill={PURPLE} />
+        </g>
+        <path d="M634 208H878V268Q858 298 837 268Q817 298 797 268Q776 298 756 268Q736 298 715 268Q695 298 675 268Q654 298 634 268Z" fill="#fff" />
+        <path d="M675 208H715V268Q695 298 675 268ZM756 208H797V268Q776 298 756 268ZM837 208H878V268Q858 298 837 268Z" fill={YELLOW} />
+      </g>
+      <path d="M94 250H46M84 336H24M100 422H56" stroke-width="9" />
+      {/* The back foot pushes off with its toes, the front one lands on its heel. */}
+      {[
+        { leg: 'M292 490L238 530', foot: 'translate(238 530) rotate(32)' },
+        { leg: 'M404 490L440 550', foot: 'translate(440 550) rotate(-18)' },
+      ].map(({ leg, foot }) => (
+        <>
+          <path d={leg} stroke-width="38" />
+          <path d={FOOT_SIDE} transform={foot} fill={ORANGE} />
+          <path d={leg} stroke={ORANGE} stroke-width="19" />
+        </>
+      ))}
+      <g transform="translate(112 76) rotate(5 290 560) scale(.82)">
+        <path d={BODY} fill={YELLOW} />
+        <g fill={INK} stroke="none">
+          <ellipse cx="222" cy="146" rx="19" ry="26" />
+          <ellipse cx="446" cy="140" rx="18" ry="26" />
+        </g>
+        <path d="M246 206C266 150 426 146 446 198C434 256 264 262 246 206Z" fill={ORANGE} />
+        <path d="M248 205C306 228 388 226 445 198" stroke-width="8" />
+        <path d="M158 304Q158 296 166 296H450Q458 296 458 304V478Q458 486 450 486H166Q158 486 158 478Z" fill="#dba763" />
+        <path d="M282 296H334V350L321 340L308 350L295 340L282 350Z" fill="#f6e3b8" stroke-width="7" />
+        <path d="M364 430H426M364 456H404" stroke-width="7" />
+        <path d="M130 262L76 256C16 312 24 432 116 448C172 456 212 440 206 414C200 392 172 398 154 390L130 340Z" fill={YELLOW} stroke="none" />
+        <path d="M74 258C16 312 24 432 116 448C172 456 212 440 206 414C200 392 172 398 154 390" />
+        <path d="M450 262L508 256C564 312 560 430 484 446C438 454 404 440 410 416C416 394 446 398 462 390L470 340Z" fill={YELLOW} stroke="none" />
+        <path d="M511 258C564 312 560 430 484 446C438 454 404 440 410 416C416 394 446 398 462 390" />
       </g>
     </>
   )}
+
   {pose === 'cut' && (
     <>
-      <g transform="translate(166 3) scale(.97)">
-        <path d={BODY} fill="#fff800" />
-        <path d="M160 176Q185 140 210 176M376 171Q401 135 426 171" stroke-width="12" />
-        <g fill="#ffb27a" stroke="none">
-          <ellipse cx="136" cy="216" rx="26" ry="15" />
-          <ellipse cx="452" cy="210" rx="26" ry="15" />
+      <g transform="translate(176 40) scale(.95)">
+        <path d={BODY} fill={YELLOW} />
+        <path d="M144 180Q170 144 196 180M388 174Q414 138 440 174" stroke-width="11" />
+        <g fill="#ffb03a" stroke="none">
+          <ellipse cx="130" cy="222" rx="25" ry="14" />
+          <ellipse cx="446" cy="216" rx="25" ry="14" />
         </g>
-        <path d="M212 212C222 304 386 302 398 204Z" fill="#ff9326" />
-        <path d="M230 214C246 278 364 276 382 206Z" fill="#5b1d14" stroke-width="7" />
-        <path d="M262 252Q306 226 350 250Q306 276 262 252Z" fill="#ff7d8c" stroke="none" />
-        <path d="M205 212C226 154 384 148 406 202C340 194 265 198 205 212Z" fill="#ff9326" />
+        <path d="M204 216C214 306 374 306 388 208C326 199 262 204 204 216Z" fill={ORANGE} />
+        <path d="M226 216C244 278 348 278 366 210Z" fill="#8c2f22" stroke="none" />
+        <path d="M250 252Q296 222 344 248Q298 286 250 252Z" fill="#ff7d8c" stroke="none" />
+        <path d="M196 218C218 158 374 154 396 208C330 198 258 204 196 218Z" fill={ORANGE} />
       </g>
-      <path d="M20 500H880V592H20Z" fill="#27403b" />
-      <path d="M130 470H770Q788 470 788 486V506H112V486Q112 470 130 470Z" fill="#d9a05b" />
-      <g fill="#e5382b">
-        <path d="M352 470C318 446 316 372 372 360C404 350 470 350 492 372C524 402 512 450 486 470Z" />
+      <path d="M96 520H804Q818 520 818 534V590Q818 604 804 604H96Q82 604 82 590V534Q82 520 96 520Z" fill="#27403b" />
+      <path d="M158 488H742Q758 488 758 504V522H142V504Q142 488 158 488Z" fill="#dba763" />
+      <path d="M366 488C322 466 320 390 378 378C410 370 468 370 492 390C524 420 512 470 486 488Z" fill="#ef4433" />
+      <path d="M350 420Q354 402 370 398" stroke="#ffb3a6" stroke-width="9" />
+      <path d="M416 378Q400 356 380 360M416 378Q418 354 438 346M416 378Q440 366 458 374" stroke="#2f8a42" stroke-width="10" />
+      {[
+        'translate(204 470)',
+        'translate(276 456) rotate(-12)',
+      ].map((at) => (
+        <g transform={at}>
+          <ellipse rx="54" ry="20" fill="#ef4433" />
+          <ellipse rx="37" ry="10" cy="-1" fill="#ffb3a6" stroke="none" />
+          <path d="M-18 -1H-16M0 -5H2M17 0H19" stroke="#fff3c4" stroke-width="7" />
+        </g>
+      ))}
+      <g transform="translate(58 18) rotate(-7 480 400)">
+        <path d="M606 352L362 352C366 408 432 452 510 452C568 452 600 436 606 412Z" fill="#a3a3a3" />
+        <path d="M404 374H540" stroke="#e4e4e4" stroke-width="9" />
+        <path d="M606 350H712Q728 352 728 370V384Q728 402 712 402H606Z" fill={PURPLE} />
       </g>
-      <path d="M404 358Q392 338 372 340M404 358Q408 336 428 330M404 358Q426 348 444 356" stroke="#2f7d3b" stroke-width="10" />
-      <g fill="#e5382b">
-        <ellipse cx="180" cy="452" rx="54" ry="20" />
-        <ellipse cx="252" cy="438" rx="54" ry="22" transform="rotate(-10 252 438)" />
-      </g>
-      <g fill="#ff9c8a" stroke="none">
-        <ellipse cx="180" cy="450" rx="36" ry="10" />
-        <ellipse cx="252" cy="436" rx="36" ry="12" transform="rotate(-10 252 436)" />
-      </g>
-      <g fill="#ffe9a0" stroke="none">
-        <circle cx="166" cy="450" r="4" /><circle cx="184" cy="446" r="4" /><circle cx="198" cy="452" r="4" />
-        <circle cx="238" cy="440" r="4" /><circle cx="254" cy="433" r="4" /><circle cx="270" cy="434" r="4" />
-      </g>
-      <g transform="translate(48 4) rotate(-7 480 400)">
-        <path d="M610 352L356 352C360 408 430 452 510 452C570 452 602 436 610 412Z" fill="#808080" />
-        <path d="M400 372H560" stroke="#c9c9c9" stroke-width="8" />
-        <path d="M610 350H712Q730 352 730 372V384Q730 402 712 402H610Z" fill="#a93cff" />
-      </g>
-      <path d="M664 238C756 256 806 330 776 384C758 414 712 412 700 386C692 364 700 348 662 344" fill="#fff800" />
-      <path d="M702 386Q708 370 724 366M728 406Q730 390 744 384" stroke-width="8" />
-      <path d="M236 238C190 262 168 320 196 372C216 404 276 414 326 400C352 390 346 360 318 358C292 358 268 352 254 330" fill="#fff800" />
-      <g fill="#fff800" stroke-width="7">
-        <path d="M790 120Q798 158 834 166Q798 174 790 212Q782 174 746 166Q782 158 790 120Z" />
-        <path d="M106 96Q112 124 140 130Q112 136 106 164Q100 136 72 130Q100 124 106 96Z" />
-        <path d="M838 262Q842 280 860 284Q842 288 838 306Q834 288 816 284Q834 280 838 262Z" />
+      <path d="M600 290L662 264C752 282 806 352 780 404C762 436 716 434 704 408C692 388 698 368 692 347L600 350Z" fill={YELLOW} stroke="none" />
+      <path d="M663 266C752 282 806 352 780 404C762 436 716 434 704 408C692 388 698 370 692 352" />
+      <path d="M706 406Q712 390 728 386M732 426Q734 410 748 404" stroke-width="8" />
+      <path d="M300 290L240 264C194 288 172 344 200 394C220 426 280 434 328 420C354 410 348 380 320 378C296 378 274 372 262 352L300 340Z" fill={YELLOW} stroke="none" />
+      <path d="M239 266C194 288 172 344 200 394C220 426 280 434 328 420C354 410 348 380 320 378C296 378 274 372 262 354" />
+      <g fill={YELLOW} stroke-width="8">
+        <path d="M776 150Q784 188 820 196Q784 204 776 242Q768 204 732 196Q768 188 776 150Z" />
+        <path d="M132 176Q138 204 166 210Q138 216 132 244Q126 216 98 210Q126 204 132 176Z" />
+        <path d="M694 92Q698 110 716 114Q698 118 694 136Q690 118 672 114Q690 110 694 92Z" />
       </g>
     </>
   )}
