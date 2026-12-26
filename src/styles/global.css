@@ -236,7 +236,9 @@ html { scroll-padding-top: 80px; }
 .service-note { margin-top: 24px; font-size: 18px; font-weight: 500; }
 .service-steps { counter-reset: step; }
 .service-steps li { counter-increment: step; }
-.service-steps li::before { content: counter(step); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: var(--accent); font-family: var(--font-head); font-weight: 700; font-size: 20px; }
+.service-steps h3 { display: flex; align-items: center; gap: 12px; }
+.service-steps h3::before { content: counter(step); flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); font-family: var(--font-head); font-weight: 700; font-size: 20px; }
+.step-duck { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 18px; }
 .service-story, .service-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 40px 56px; }
 .service-story { align-items: center; }
 .service-story img { width: 100%; height: auto; border-radius: var(--radius); }
@@ -356,9 +358,7 @@ html { scroll-padding-top: 80px; }
 .band__copy h2 { font-weight: 700; font-size: clamp(28px, 3.2vw, 40px); }
 .band__copy p { font-size: 18px; color: #ebe3f5; }
 
-.sharpen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; }
-.sharpen__copy { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.sharpen__copy p { font-size: 18px; max-width: 560px; }
+.sharpen__more { margin-top: 32px; }
 
 .trust { border-top: 1px solid rgba(23, 35, 31, 0.15); border-bottom: 1px solid rgba(23, 35, 31, 0.15); }
 .trust__inner { display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; padding: 32px var(--pad); max-width: var(--maxw); margin: 0 auto; font-weight: 600; }
@@ -779,7 +779,7 @@ input[aria-invalid='true'] { border-color: #b3261e; }
 
 /* Home page, once it is a single column: titles, texts and buttons in the middle. Product cards and the quiz keep theirs. */
 @media (max-width: 910px) {
-  .home .hero__copy, .home .band__copy, .home .sharpen__copy { align-items: center; text-align: center; }
+  .home .hero__copy, .home .band__copy { align-items: center; text-align: center; }
   .home .hero__copy, .home .band__copy { flex-basis: 100%; }
   .home .hero__cta, .home .trust__inner { justify-content: center; }
   .home .hero__visual { margin: 0 auto; }
@@ -788,5 +788,6 @@ input[aria-invalid='true'] { border-color: #b3261e; }
   .home .quiz h2 { text-align: left; }
   .home .section__head { flex-direction: column; align-items: center; }
   .home .tile { align-items: center; text-align: center; }
-  .home .trust__inner { text-align: center; }
+  .home .service-steps h3 { justify-content: center; }
+  .home .trust__inner, .home .service-steps, .home .sharpen__more { text-align: center; }
 }

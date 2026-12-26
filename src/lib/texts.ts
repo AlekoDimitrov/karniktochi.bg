@@ -23,7 +23,7 @@ export const LOCKED = new Set(['checkout.submit', 'withdrawal.link', 'withdrawal
 /** Texts that may be left empty; the page then shows nothing there. Buttons, titles and labels can't be. */
 const MAY_BE_EMPTY = new Set([
   'shipping.freeOver', 'reviews.rating', ...bg.reviews.items.map((_, i) => `reviews.items.${i}`),
-  'home.workshopEyebrow', 'home.workshopText', 'home.workshopCaption', 'home.workshopPostmarkYear', 'home.sharpeningText',
+  'home.workshopEyebrow', 'home.workshopText', 'home.workshopCaption', 'home.workshopPostmarkYear',
   'home.trust.0', 'home.trust.1', 'home.trust.2', 'hero.eyebrow', 'hero.tools', 'sharpening.sofiaHours', 'sharpening.varnaHours', 'sharpening.ivoHours', 'shop.eyebrow', 'shop.intro', 'product.payNote', 'product.care.all', 'product.care.dishwasher', 'product.care.wood', 'product.care.carbon', 'product.care.sharpening',
   'product.returns', 'footer.about', 'email.questions', 'company.returnsAddress',
 ]);

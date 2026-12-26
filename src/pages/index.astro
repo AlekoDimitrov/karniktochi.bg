@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import HeroBubble from '../components/HeroBubble.astro';
+import SharpeningSteps from '../components/SharpeningSteps.astro';
 import Quiz from '../components/Quiz.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { categoryIds } from '../i18n/bg';
@@ -132,12 +133,10 @@ const organization = organizationJsonLd(Astro.site!, {
   </section>
 
   <section class="section" id="sharpening" style="padding: 88px 0">
-    <div class="container sharpen">
-      <div class="sharpen__copy">
-        <h2>{bg.home.sharpeningTitle}</h2>
-        <p>{bg.home.sharpeningText}</p>
-        <p><a class="btn btn--add" href="/zatochvane/">{bg.home.sharpeningMore}</a></p>
-      </div>
+    <div class="container">
+      <h2>{bg.home.sharpeningTitle}</h2>
+      <SharpeningSteps />
+      <p class="sharpen__more"><a class="btn btn--add" href="/zatochvane/">{bg.home.sharpeningMore}</a></p>
     </div>
   </section>
 

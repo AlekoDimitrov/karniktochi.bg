@@ -20,6 +20,8 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 - **The home page is centred up to 910 px wide** (one column): titles, texts, buttons, category tiles. Product cards and the quiz keep their layout.
 - The user wants the shop's mail at another address than the Proton one: in Cloudflare Email Routing, both team@ and orders@; the new address isn't known yet.
 - /zatochvane/: "София" and "Варна" in the intro are links down to the workshop cards (made from the text, so it stays editable).
+- **Three ducks in the sharpening steps** (`StepDuck.astro`, drawn as SVG after the logo): calling, bringing the parcel to the shop, cutting a tomato. The steps
+  (`SharpeningSteps.astro`) are on /zatochvane/ and on the home page, there instead of the line about the workshops (`home.sharpeningText` is gone).
 - **Moving emojis** of what the workshop sharpens, under the home page title (`hero.tools`, editable in Texts → Home page; the reviews bar's pause button stops them too).
 - **Arrow back to the top** on every shop page, bottom right, once the visitor is a screen down (`src/scripts/to-top.ts`, in `Layout.astro`). Not in the admin.
 - The workshop photo's caption says "~1980" instead of "1970-1985" (the user).

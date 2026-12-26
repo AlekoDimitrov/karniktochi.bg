@@ -1,6 +1,7 @@
 ---
 // The sharpening service. Every text is in bg.sharpening, so the owner edits it in /admin/texts/.
 import Layout from '../layouts/Layout.astro';
+import SharpeningSteps from '../components/SharpeningSteps.astro';
 
 export const prerender = false;
 
@@ -24,7 +25,6 @@ const more = [
 // The cities in the intro lead down to their workshops, whatever else the owner writes there.
 const anchors: Record<string, string> = { София: 'sofia', Варна: 'varna' };
 const intro = t.intro.split(/(София|Варна)/);
-const how = [[t.how.step1Title, t.how.step1], [t.how.step2Title, t.how.step2], [t.how.step3Title, t.how.step3]];
 // They link to their Google listings (the owner's links).
 const shops = [
   {
@@ -87,9 +87,7 @@ const shops = [
   <section class="section service-sand">
     <div class="container">
       <h2>{t.howTitle}</h2>
-      <ol class="service-steps">
-        {how.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
-      </ol>
+      <SharpeningSteps />
     </div>
   </section>
 

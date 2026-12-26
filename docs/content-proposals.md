@@ -43,6 +43,6 @@ If the company is **not** registered for VAT, "ДДС включено" on the p
   not: "Плащане при получаване (наложен платеж)." There is also a stray space after "брой/".
 - `home.trust` says "Изпращаме с куриер по ваш избор"; the cart and the legal pages say Econt or Speedy.
 - `home.trust` offers "наложен платеж / банков превод", but bank transfer is switched off.
-- `home.sharpeningText`: "гр София, и гр. Варна" → "в София и Варна". `home.workshopText`: "1939г." → "1939 г.".
+- `home.workshopText`: "1939г." → "1939 г.".
 - The checkout doesn't mention the terms. After the legal review, consider a line above the button: „С изпращането на
   поръчката приемате Общите условия.“ with a link.
