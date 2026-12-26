@@ -16,7 +16,7 @@ const t = bg.withdrawal;
 const MAX_BODY_BYTES = 32 * 1024;
 
 let step: 'form' | 'review' = 'form';
-let value: WithdrawalInput = { name: '', orderRef: (Astro.url.searchParams.get('porachka') ?? '').slice(0, 20), items: '', email: '' };
+let value: WithdrawalInput = { name: '', orderRef: '', items: '', email: '' };
 let errors: ReturnType<typeof parseWithdrawal>['errors'] = {};
 let message = '';
 let key = '';

@@ -291,3 +291,6 @@ breach, and an answer about the number would tell strangers which orders exist. 
 **2026-12-26: The order email names the 14 days and links to the conditions and to /otkaz/.** Without the information about withdrawal the period grows by a year (чл. 51).
 
 **2026-12-26: Care texts reworded by the user.** Dishwasher: "Не препоръчваме … но ако го правите …"; wood: "… за да не се пресуши".
+
+**2026-12-26: The withdrawal link says "Отказ от поръчка в срок" and is only in the footer and on the returns page.** The user's choice; replaces the wording and
+the order email paragraph of the two entries above. The law allows "a similar unambiguous phrase". The confirm button keeps the law's words.

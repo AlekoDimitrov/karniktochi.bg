@@ -17,7 +17,7 @@ const flatten = (value: unknown, prefix = ''): [string, string][] =>
 /** Every text of bg.ts by key, as written in the file. */
 export const ORIGINALS: ReadonlyMap<string, string> = new Map(flatten(bg));
 
-/** The words the law asks for on the order button (чл. 49 ЗЗП) and for the withdrawal (чл. 52а ЗЗП); not offered for editing. */
+/** The words the law asks for on the order button (чл. 49 ЗЗП) and to confirm a withdrawal (чл. 52а ЗЗП), and the withdrawal link, which the legal pages quote; not offered for editing. */
 export const LOCKED = new Set(['checkout.submit', 'withdrawal.link', 'withdrawal.confirm']);
 
 /** Texts that may be left empty; the page then shows nothing there. Buttons, titles and labels can't be. */
@@ -124,7 +124,7 @@ export const TEXT_GROUPS: TextGroup[] = [
   { id: 'site', title: 'Menu, footer and contacts', about: 'Reviews bar, free shipping, phone, email, address, menu, category names, what Google shows', prefixes: ['siteName', 'defaultTitle', 'defaultDescription', 'shipping', 'reviews', 'nav', 'categories', 'categoriesShort', 'footer'] },
   { id: 'shop', title: 'Shop and product pages', about: 'Texts around the products (the products themselves are under Products)', prefixes: ['shop', 'product'] },
   { id: 'cart', title: 'Cart and checkout', about: 'Cart, order form, messages, thank-you page', prefixes: ['cart', 'checkout', 'thanks', 'notFound'] },
-  { id: 'withdrawal', title: 'Online withdrawal', about: 'The page where a customer withdraws from an order, and its email. The law words the link and the button', prefixes: ['withdrawal'] },
+  { id: 'withdrawal', title: 'Online withdrawal', about: 'The page where a customer withdraws from an order, and its email. The link and the confirm button are fixed', prefixes: ['withdrawal'] },
   { id: 'emails', title: 'Email to the customer', about: 'Sent after every order', prefixes: ['email'] },
 ];
 

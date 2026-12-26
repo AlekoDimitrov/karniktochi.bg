@@ -380,9 +380,9 @@ export const bg = {
     address: "ул. Рали Мавридов, 35, гр. Варна",
     returnsAddress: "[АДРЕС ЗА ВРЪЩАНЕ НА СТОКИ]",
   },
-  // The online withdrawal function, /otkaz/ and its email (src/lib/withdrawal.ts). `link` and `confirm` are the law's words.
+  // The online withdrawal function, /otkaz/ and its email (src/lib/withdrawal.ts). `link` is the owner's wording, `confirm` the law's.
   withdrawal: {
-    link: "Откажете се от договора тук",
+    link: "Отказ от поръчка в срок",
     title: "Отказ от договора",
     intro: "Имате право да се откажете от поръчката до 14 дни след като я получите, без да посочвате причина. Попълнете данните, проверете ги и потвърдете.",
     name: "Име и фамилия",
@@ -427,7 +427,6 @@ export const bg = {
       "Благодарим ви за поръчката! Тя е получена и приета. Номерът ѝ е {number}.",
     call: "Ще ви се обадим на {phone}, за да уточним доставката.",
     bank: "Моля, преведете сумата по сметката по-долу. Изпращаме поръчката, след като плащането постъпи.",
-    withdrawal: "Имате 14 дни от получаването да се откажете от поръчката, без да посочвате причина. Условия и формуляр: {conditions}\nОткажете се от договора тук: {link}",
     questions: "Ако имате въпроси, просто отговорете на този имейл.",
     regards: "Поздрави,",
     signature: "Карник Точи",

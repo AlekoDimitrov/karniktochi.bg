@@ -90,8 +90,6 @@ export function customerEmail(o: Order, bank: BankDetails | null, t: SiteTexts['
     ...(o.paymentMethod === 'bank_transfer' && bank
       ? [[fill(t.bank), ...bankLines(o, bank)]]
       : []),
-    // The law asks for this in writing with every order (чл. 47, т. 8 ЗЗП); without it the 14 days become a year longer (чл. 51).
-    t.withdrawal.replaceAll('{conditions}', `${SITE_URL}/vrashtane/`).replaceAll('{link}', `${SITE_URL}/otkaz/?porachka=${o.reference}`).split('\n'),
     ...(t.questions ? [[fill(t.questions)]] : []),
     [t.regards, t.signature],
   ];
