@@ -298,3 +298,6 @@ the order email paragraph of the two entries above. The law allows "a similar un
 **2026-12-26: The withdrawal link says just "Отказ от поръчка".** The user dropped "в срок".
 
 **2026-12-26: Repairs and custom work are a section of the sharpening page, not a page of their own.** The user's list of services; no prices, as for sharpening.
+
+**2026-12-26: The sharpening page sends coarse work in Varna to Майстор Иво and Japanese knives to ул. Рали Мавридов 35; Sofia takes everything.** The user's
+division. The page says what each is best at, never that another is worse.

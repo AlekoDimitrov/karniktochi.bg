@@ -15,6 +15,8 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the online w
 - The saved returns, terms and privacy texts on staging got only the sentences about it. All saved texts before:
   ~/karniktochi-backups/staging-texts-before-withdrawal-2026-12-26.json.
 - The three care texts (all knives, dishwasher, wood) are the user's own wording.
+- **/zatochvane/ names three workshops** (Карник Точи in Sofia; Майстор Карник, ул. Рали Мавридов 35, and Майстор Иво in Varna) and what each is best at, from the
+  user's words. The Varna phones are from the Google listings the user sent. Missing: Майстор Иво's street, the Sofia listing's link (the user sent Иво's twice), opening hours.
 - The workshop photo's caption says "~1980" instead of "1970-1985" (the user).
 - **/zatochvane/** has a section "Ремонт и работа по поръчка" with six services (the user's list): stone sharpening, edge repair, thinning, custom grinds, polishing,
   handles. The wording is mine, for the user to check; it is editable in Texts → Sharpening page. The user edits that page there, so look at the saved texts first.

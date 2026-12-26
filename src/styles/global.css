@@ -218,6 +218,9 @@ html { scroll-padding-top: 80px; }
 .service-grid--three { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
 .service-card { padding: 24px; background: #fff; border: 1px solid rgba(23, 35, 31, 0.15); border-radius: var(--radius); }
 .service-grid h3, .service-steps h3 { margin-bottom: 8px; font-family: var(--font-head); font-weight: 600; font-size: 20px; }
+.service-shop { display: flex; flex-direction: column; gap: 14px; }
+.service-shop h3 { margin-bottom: 0; }
+.service-shop__contact { margin-top: auto; line-height: 1.9; }
 .service-note { margin-top: 24px; font-size: 18px; font-weight: 500; }
 .service-steps { counter-reset: step; }
 .service-steps li { counter-increment: step; }
