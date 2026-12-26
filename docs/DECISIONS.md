@@ -279,3 +279,15 @@ mistake that day.
 picture of exactly the same model, whole, on white; never mirrored or redrawn. Sites that refuse automated visits are left alone.
 
 **2026-12-26: Sharpening prices stay off the site for now.** The user's choice.
+
+**2026-12-26: Online withdrawal at /otkaz/ (чл. 52а ЗЗП, in force since 2026-09-24).** The user left the choices to me; no lawyer has seen it. Read from the
+published law: the link says "Откажете се от договора тук" and the button "Потвърждавам отказа" (not editable in the admin). Required are only the three things the
+law lists: name, what identifies the order, email. Two steps, no JavaScript and no login. The confirmation with content, date and time is emailed at once; if that
+fails, it is retried by the 12-hourly cron and shown in red in the admin, because the law's limit is the end of the working day.
+
+**2026-12-26: No statement of withdrawal is refused.** Unknown number, late date or already handled: it is saved, and the owner decides. Refusing a valid one would be the
+breach, and an answer about the number would tell strangers which orders exist. It changes neither the order's status nor the stock, since anyone can type a number.
+
+**2026-12-26: The order email names the 14 days and links to the conditions and to /otkaz/.** Without the information about withdrawal the period grows by a year (чл. 51).
+
+**2026-12-26: Care texts reworded by the user.** Dishwasher: "Не препоръчваме … но ако го правите …"; wood: "… за да не се пресуши".

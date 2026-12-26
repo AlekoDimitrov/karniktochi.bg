@@ -748,3 +748,7 @@ input[aria-invalid='true'] { border-color: #b3261e; }
 .text-original { padding: 10px 14px; background: var(--sand); border-radius: var(--radius); font-size: 15px; white-space: pre-wrap; max-height: 300px; overflow: auto; }
 .texts-form__save { position: sticky; bottom: 0; padding: 12px 0; background: var(--ground); }
 .texts-form__save .btn { min-width: 160px; }
+
+/* /otkaz/: long values wrap instead of widening the page. */
+.withdrawal dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .withdrawal dl { grid-template-columns: 1fr; gap: 0; } .withdrawal dd { margin-bottom: 10px; } }

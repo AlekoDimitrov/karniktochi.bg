@@ -1,0 +1,118 @@
+---
+// The online withdrawal function (чл. 52а ЗЗП, src/lib/withdrawal.ts). Works without JavaScript: the form, then the same
+// data to check with the "Потвърждавам отказа" button, then the page with the date and time. Never cached.
+import { env } from 'cloudflare:workers';
+import Layout from '../../layouts/Layout.astro';
+import {
+  getWithdrawal, isWithdrawalKey, newWithdrawalKey, nextSteps, parseWithdrawal, statementLines, submittedAt, submitWithdrawal,
+  type WithdrawalField, type WithdrawalInput,
+} from '../../lib/withdrawal';
+
+export const prerender = false;
+
+const { bg } = Astro.locals;
+const t = bg.withdrawal;
+/** Far more than the longest valid statement. */
+const MAX_BODY_BYTES = 32 * 1024;
+
+let step: 'form' | 'review' = 'form';
+let value: WithdrawalInput = { name: '', orderRef: (Astro.url.searchParams.get('porachka') ?? '').slice(0, 20), items: '', email: '' };
+let errors: ReturnType<typeof parseWithdrawal>['errors'] = {};
+let message = '';
+let key = '';
+
+if (Astro.request.method === 'POST') {
+  if (Number(Astro.request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) return new Response(null, { status: 413 });
+  const form = await Astro.request.formData();
+  ({ value, errors } = parseWithdrawal(form));
+  const action = form.get('step');
+  const sentKey = form.get('key');
+  if (action === 'edit') errors = {};
+  else if (Object.keys(errors).length) message = t.fixErrors;
+  else {
+    step = 'review';
+    key = isWithdrawalKey(sentKey) ? sentKey : newWithdrawalKey();
+    if (action === 'confirm' && isWithdrawalKey(sentKey)) {
+      const contact = (s: string) => s.replaceAll('{contact}', bg.footer.email);
+      let saved = false;
+      try {
+        saved = await submitWithdrawal(value, key, (p) => Astro.locals.cfContext.waitUntil(p), Astro.request.headers.get('CF-Connecting-IP'));
+        if (!saved) message = contact(t.tooMany);
+      } catch (e) {
+        console.error('Saving a withdrawal failed:', e);
+        message = contact(t.failed);
+      }
+      if (saved) return Astro.redirect(`/otkaz/?id=${key}`, 303);
+      Astro.response.status = 503;
+    }
+  }
+}
+const id = Astro.request.method === 'GET' ? Astro.url.searchParams.get('id') : null;
+const done = isWithdrawalKey(id) ? await getWithdrawal(env.DB, id) : null;
+// The address after sending carries the statement's id; keep it out of Referer headers.
+Astro.response.headers.set('Referrer-Policy', done ? 'no-referrer' : 'same-origin');
+
+const fields: { name: WithdrawalField; label: string; hint?: string; type?: 'email'; autocomplete?: string; max: number }[] = [
+  { name: 'name', label: t.name, autocomplete: 'name', max: 100 },
+  { name: 'orderRef', label: t.orderRef, hint: t.orderHint, max: 200 },
+  { name: 'email', label: t.email, hint: t.emailHint, type: 'email', autocomplete: 'email', max: 200 },
+  { name: 'items', label: t.items, hint: t.itemsHint, max: 1000 },
+];
+const title = done ? t.doneTitle : step === 'review' ? t.reviewTitle : t.title;
+---
+<Layout title={`${title} — ${bg.siteName}`} hidden={done !== null || step === 'review'}>
+  <div class="container narrow">
+    <h1 class="page-h1">{title}</h1>
+    {message && <p class="form-error" role="alert">{message}</p>}
+    {done ? (
+      <div class="thanks">
+        <p>{t.emailSent.replaceAll('{email}', done.email).replaceAll('{contact}', bg.footer.email)}</p>
+        <section class="checkout__box bank withdrawal">
+          <p>{t.statement}</p>
+          <dl>
+            {statementLines(done, t).map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
+            <dt>{t.submitted}</dt><dd><strong>{submittedAt(done)}</strong></dd>
+          </dl>
+        </section>
+        <h2 class="head" style="font-size: 22px">{t.nextTitle}</h2>
+        {nextSteps(bg).map((s) => <p>{s}</p>)}
+      </div>
+    ) : step === 'review' ? (
+      <form method="post" action="/otkaz/" class="checkout">
+        <section class="checkout__box bank withdrawal">
+          <p>{t.statement}</p>
+          <dl>{statementLines(value, t).map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+        </section>
+        {fields.map((f) => <input type="hidden" name={f.name} value={value[f.name]} />)}
+        <input type="hidden" name="key" value={key} />
+        <button class="btn btn--add" type="submit" name="step" value="confirm">{t.confirm}</button>
+        <button class="btn btn--outline" type="submit" name="step" value="edit">{t.edit}</button>
+      </form>
+    ) : (
+      <>
+        <p>{t.intro}</p>
+        <form method="post" action="/otkaz/" class="checkout" style="margin-top: 24px" novalidate>
+          {fields.map((f) => {
+            const error = errors[f.name];
+            const described = [error && `err-${f.name}`, f.hint && `w-${f.name}-hint`].filter(Boolean).join(' ');
+            return (
+              <div class="field">
+                <label for={`w-${f.name}`}>{f.label}</label>
+                {f.name === 'items' ? (
+                  <textarea id="w-items" name="items" maxlength={f.max} aria-describedby={described} aria-invalid={error ? 'true' : undefined}>{value.items}</textarea>
+                ) : (
+                  <input id={`w-${f.name}`} name={f.name} type={f.type ?? 'text'} value={value[f.name]} autocomplete={f.autocomplete} maxlength={f.max} required
+                    aria-describedby={described || undefined} aria-invalid={error ? 'true' : undefined} />
+                )}
+                {error && <small class="form-error" id={`err-${f.name}`}>{t.errors[error]}</small>}
+                {f.hint && <small id={`w-${f.name}-hint`}>{f.hint}</small>}
+              </div>
+            );
+          })}
+          <button class="btn btn--add" type="submit" name="step" value="review">{t.next}</button>
+          <a class="link-orange" href="/vrashtane/">{t.conditions} →</a>
+        </form>
+      </>
+    )}
+  </div>
+</Layout>

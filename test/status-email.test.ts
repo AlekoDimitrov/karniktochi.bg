@@ -37,10 +37,10 @@ it.each(ORDER_STATUSES)('sends nothing when an order leaves the status %s for an
   expect(fetchSpy).not.toHaveBeenCalled();
 });
 
-it('only the checkout can send email', () => {
+it('only the checkout and the withdrawal function can send email', () => {
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|astro)$/.test(f));
   const senders = files.filter((f) => /\b(sendEmail|orderEmails|customerEmail)\b|\bdeliver\(|api\.resend\.com/.test(readFileSync(join('src', f), 'utf8')));
-  expect(senders.sort()).toEqual(['lib/checkout.ts', 'lib/email.ts']);
+  expect(senders.sort()).toEqual(['lib/checkout.ts', 'lib/email.ts', 'lib/withdrawal.ts']);
   // …and in the checkout, only from createOrder(): the order just saved, and one saved over a lost connection.
   const checkout = readFileSync('src/lib/checkout.ts', 'utf8');
   const createOrder = checkout.slice(checkout.indexOf('export async function createOrder'), checkout.indexOf('\n}\n'));

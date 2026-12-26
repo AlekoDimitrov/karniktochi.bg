@@ -4,14 +4,16 @@ import '../styles/global.css';
 
 import { env } from 'cloudflare:workers';
 import { countOrders } from '../lib/orders';
+import { countOpenWithdrawals } from '../lib/withdrawal';
 
 interface Props {
   title: string;
-  active: 'orders' | 'products' | 'texts' | 'supplier';
+  active: 'orders' | 'products' | 'texts' | 'supplier' | 'withdrawals';
   /** Orders waiting for a call, if the page has already counted them. */
   toCall?: number;
 }
 const { title, active, toCall = await countOrders(env.DB, 'new') } = Astro.props;
+const withdrawals = await countOpenWithdrawals(env.DB);
 ---
 <!doctype html>
 <html lang="en">
@@ -27,6 +29,7 @@ const { title, active, toCall = await countOrders(env.DB, 'new') } = Astro.props
       <strong>Karnik Tochi · Admin</strong>
       <nav>
         <a href="/admin/" aria-current={active === 'orders' ? 'page' : undefined}>Orders{toCall > 0 && ` (${toCall} to call)`}</a>
+        <a href="/admin/withdrawals/" aria-current={active === 'withdrawals' ? 'page' : undefined}>Withdrawals{withdrawals > 0 && ` (${withdrawals})`}</a>
         <a href="/admin/products/" aria-current={active === 'products' ? 'page' : undefined}>Products</a>
         <a href="/admin/texts/" aria-current={active === 'texts' ? 'page' : undefined}>Texts</a>
         <a href="/admin/supplier/" aria-current={active === 'supplier' ? 'page' : undefined}>Supplier</a>

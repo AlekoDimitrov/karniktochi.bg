@@ -1,10 +1,21 @@
 # Handoff
 
-Rewritten at the end of every task. Last updated: 2026-12-26, after the sharper photos. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
+Rewritten at the end of every task. Last updated: 2026-12-26, after the online withdrawal function. Older detail: docs/HISTORY.md. Launch steps: docs/LAUNCH.md.
 
 **Next step:** the user's: "Needs me" below. Production was not touched: nothing deployed, no production database or bucket used.
 
-## Latest task: sharper photos, ЕИК (user's requests, 2026-12-26)
+## Latest task: online withdrawal, care texts (user's requests, 2026-12-26)
+
+- **/otkaz/** (`src/lib/withdrawal.ts`, `src/pages/otkaz/`, table `withdrawals` in migration 0008): form → check → "Потвърждавам отказа" → page with date
+  and time, plus the confirmation email (`RESEND_API_KEY` needed). Linked from the footer of every page, the returns page, the thank-you page and the order email.
+  Why it is built this way: DECISIONS 2026-12-26. Texts in Texts → Online withdrawal.
+- **Admin → Withdrawals**: the matching order, the refund date, a warning when neither name nor email matches, "Mark as done", "Send confirmation again".
+  Orders with one carry a badge. Order status and stock are changed by hand, as before.
+- The saved returns, terms and privacy texts on staging got only the sentences about it. All saved texts before:
+  ~/karniktochi-backups/staging-texts-before-withdrawal-2026-12-26.json.
+- The three care texts (all knives, dishwasher, wood) are the user's own wording.
+
+## Before that: sharper photos, ЕИК (user's requests, 2026-12-26)
 
 - 127 of the 214 main photos showed a knife under 1,000 real pixels long, enlarged to 1,800. **36 were replaced** on staging: 20 with the full-size
   original from gamaelit.bg (its pages show enlarged copies; the original is the same address without `cache/` and without `-3000x3000`), 16 with the product shots of
@@ -113,7 +124,7 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the sharper 
 
 - Branch `products-in-d1`, pushed to GitHub. Not merged into main.
 - https://staging.karniktochi.com runs this branch, with 214 published products (114 Global, 100 Yaxell) and their photos.
-- Checks: `astro check` 0 errors, 419 tests pass, build and `check:admin-paths` pass.
+- Checks: `astro check` 0 errors, 501 tests pass, build and `check:admin-paths` pass.
 - CPU, local, 1,000 sizes: every customer page 3–8 ms, placing an order 9.5 ms. On staging single first requests took up to 16 ms
   (Workers Paid is on; most page views come from the cache and use none).
 
@@ -121,9 +132,10 @@ Rewritten at the end of every task. Last updated: 2026-12-26, after the sharper 
 
 1. Look through the products, prices and photos on staging.
 2. Choose the texts in docs/content-proposals.md.
-3. A lawyer's review of the four legal pages. Ask also about: the online "withdraw from the contract"
-   function (Directive (EU) 2023/2673, required since June 2026; the site has none), who pays the delivery cost of a returned order,
-   and VAT registration.
+3. A lawyer's review of the four legal pages. Ask also about: the online withdrawal function (built, not checked by a lawyer), VAT registration, and two
+   points in the saved returns text: чл. 54 ал. 1 ЗЗП says the delivery cost is refunded too (the text promises only the price; here the customer pays the courier directly), and ал. 4
+   lets the shop wait for the goods *or proof they were sent*, whichever is first (the saved text says only the goods; the withdrawal page says both).
+   The saved privacy text also has an empty "счетоводител:;".
 4. The accountant's answer on receipts for cash on delivery.
 5. The dashboard steps in docs/LAUNCH.md, part A (photo bucket, admin login, email key, DNS, and the recommended Turnstile check against
    fake orders).

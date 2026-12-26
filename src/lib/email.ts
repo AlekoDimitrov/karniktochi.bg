@@ -4,6 +4,7 @@ import { formatBgPhone } from './checkout-input';
 import { itemTitle, type Order } from './orders';
 import type { BankDetails } from './config';
 import { bg } from '../i18n/bg';
+import { SITE_URL } from './site-url';
 import type { SiteTexts } from './texts';
 
 export type Email = { from: string; to: string; subject: string; text: string; html: string; replyTo?: string; fallbackSubject?: string };
@@ -56,8 +57,8 @@ const deliveryLine = (o: Order) =>
 // The customer's email goes to whatever address was typed, so it must not carry a stranger's advert or link: a name
 // that isn't plainly a name is left out, and so are delivery details with a web address in them.
 const PLAIN_NAME = /^[\p{L}\p{M}\s.'’-]{1,60}$/u;
-const HAS_LINK = /:\/\/|www\.|[a-z0-9-]\.[a-z]{2,}|\.(бг|ею|рф)(?!\p{L})/iu;
-const greeting = (hello: string, name: string) => (PLAIN_NAME.test(name) && !HAS_LINK.test(name) ? `${hello}, ${name},` : `${hello},`);
+export const HAS_LINK = /:\/\/|www\.|[a-z0-9-]\.[a-z]{2,}|\.(бг|ею|рф)(?!\p{L})/iu;
+export const greeting = (hello: string, name: string) => (PLAIN_NAME.test(name) && !HAS_LINK.test(name) ? `${hello}, ${name},` : `${hello},`);
 const customerDeliveryLine = (o: Order) =>
   HAS_LINK.test(o.city + ' ' + o.deliveryDetails) ? `Доставка: ${o.deliveryMethod === 'office' ? 'до офис на куриер' : 'до адрес'}` : deliveryLine(o);
 const paymentLine = (o: Order) => (o.paymentMethod === 'cod' ? 'Наложен платеж' : 'Банков превод');
@@ -72,9 +73,10 @@ const bankLines = (o: Order, bank: BankDetails) => [
   `Основание за плащане: ${o.reference}`,
 ];
 
-/** Plain-text paragraphs (blank-line separated) to a simple HTML email. */
-function toHtml(paragraphs: string[][]) {
-  return paragraphs.map((lines) => `<p>${lines.map(esc).join('<br>')}</p>`).join('\n');
+/** Plain-text paragraphs (blank-line separated) to a simple HTML email. Only addresses of this site become links. */
+export function toHtml(paragraphs: string[][]) {
+  const line = (s: string) => esc(s).split(' ').map((w) => (w.startsWith(`${SITE_URL}/`) ? `<a href="${w}">${w}</a>` : w)).join(' ');
+  return paragraphs.map((lines) => `<p>${lines.map(line).join('<br>')}</p>`).join('\n');
 }
 
 export function customerEmail(o: Order, bank: BankDetails | null, t: SiteTexts['email'] = bg.email) {
@@ -88,6 +90,8 @@ export function customerEmail(o: Order, bank: BankDetails | null, t: SiteTexts['
     ...(o.paymentMethod === 'bank_transfer' && bank
       ? [[fill(t.bank), ...bankLines(o, bank)]]
       : []),
+    // The law asks for this in writing with every order (чл. 47, т. 8 ЗЗП); without it the 14 days become a year longer (чл. 51).
+    t.withdrawal.replaceAll('{conditions}', `${SITE_URL}/vrashtane/`).replaceAll('{link}', `${SITE_URL}/otkaz/?porachka=${o.reference}`).split('\n'),
     ...(t.questions ? [[fill(t.questions)]] : []),
     [t.regards, t.signature],
   ];

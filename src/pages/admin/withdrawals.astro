@@ -1,0 +1,70 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { orderStatusLabel } from '../../lib/admin-labels';
+import { formatBgPhone } from '../../lib/checkout-input';
+import { formatPrice, formatSofiaDateTime as when } from '../../lib/format';
+import { listWithdrawals, resendAcknowledgement, setWithdrawalDone } from '../../lib/withdrawal';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id'));
+  const action = form.get('action');
+  let msg = 'invalid';
+  if (Number.isInteger(id) && id > 0) {
+    if (action === 'done' || action === 'open') {
+      await setWithdrawalDone(env.DB, id, action === 'done');
+      msg = 'saved';
+    } else if (action === 'resend') msg = (await resendAcknowledgement(id)) ? 'sent' : 'failed';
+  }
+  return Astro.redirect(`/admin/withdrawals/?msg=${msg}`, 303);
+}
+const messages: Record<string, string> = {
+  saved: 'Saved.', sent: 'Confirmation sent.', invalid: 'Invalid request.',
+  failed: 'The confirmation could not be sent. Write to the customer yourself today: the law asks for it by the end of the working day.',
+};
+const msg = messages[Astro.url.searchParams.get('msg') ?? ''];
+const list = await listWithdrawals(env.DB);
+const plusDays = (iso: string, days: number) => when(new Date(Date.parse(iso) + days * 86400_000).toISOString()).slice(0, 10);
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+---
+<AdminLayout title="Withdrawals" active="withdrawals">
+  <h1 class="page-h1">Withdrawals</h1>
+  <p class="muted">Customers who withdrew from their order at /otkaz/. The customer has 14 days from receiving the goods. You have 14 days from the statement to refund, but may wait for the goods or proof that they were sent. Anyone can type an order number, so check that the person matches before you change an order.</p>
+  {msg && <div class="admin-msg" role="status">{msg}</div>}
+  {list.length === 0 && <p style="margin-top: 24px">None yet.</p>}
+  <ol class="orders">
+    {list.map((w) => (
+      <li class="order">
+        <div class="order__head">
+          <strong>{w.order?.reference ?? 'No matching order'}</strong>
+          <span class="badge">{w.doneAt ? 'Done' : `Refund by ${plusDays(w.createdAt, 14)}`}</span>
+          <span class="muted">Sent {when(w.createdAt)}</span>
+        </div>
+        <div class="order__body">
+          <div>
+            <div>{w.name}</div>
+            <div><a href={`mailto:${w.email}`}>{w.email}</a></div>
+            <div>Order as typed: {w.orderRef}</div>
+            <div>Returns: {w.items || 'the whole order'}</div>
+            <div>{w.acknowledgedAt ? `Confirmation emailed ${when(w.acknowledgedAt)}` : <strong class="form-error">Confirmation email not sent</strong>}</div>
+          </div>
+          {w.order && (
+            <div>
+              <div>Ordered {when(w.order.createdAt)} · {orderStatusLabel[w.order.status]} · {formatPrice(w.order.totalCents)}</div>
+              <div>{w.order.customerName}, <a href={`tel:${w.order.phone}`}>{formatBgPhone(w.order.phone)}</a>{w.order.email && `, ${w.order.email}`}</div>
+              {!same(w.name, w.order.customerName) && !same(w.email, w.order.email ?? '') && <div class="form-error">Neither the name nor the email is the one on the order. Call the customer first.</div>}
+            </div>
+          )}
+        </div>
+        <form method="post" style="display: flex; flex-wrap: wrap; gap: 12px">
+          <input type="hidden" name="id" value={w.id} />
+          <button class="btn btn--accent btn--small" type="submit" name="action" value={w.doneAt ? 'open' : 'done'}>{w.doneAt ? 'Open again' : 'Mark as done'}</button>
+          {!w.acknowledgedAt && <button class="btn btn--small" type="submit" name="action" value="resend">Send confirmation again</button>}
+        </form>
+      </li>
+    ))}
+  </ol>
+</AdminLayout>

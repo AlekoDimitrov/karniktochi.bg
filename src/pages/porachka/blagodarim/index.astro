@@ -62,6 +62,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
             </section>
           )}
           <a class="link-orange" href="/produkti/">{t.back} →</a>
+          <a class="muted" href={`/otkaz/?porachka=${order.reference}`}>{bg.withdrawal.link}</a>
         </div>
       ) : (
         <>

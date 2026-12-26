@@ -14,6 +14,7 @@ const parts = (text: string) => text.split(/(\[[^\]]+\])/).filter(Boolean);
   <article class="container narrow legal">
     {page.draft && <p class="legal__draft" role="note">{DRAFT_BANNER}</p>}
     <h1 class="page-h1">{page.title}</h1>
+    {Astro.props.id === 'returns' && <p><a class="btn btn--accent" href="/otkaz/">{bg.withdrawal.link}</a></p>}
     {page.sections.map((s) => (
       <section>
         {s.heading && <h2>{s.heading}</h2>}

@@ -8,8 +8,8 @@ Until step 15 the shop stays hidden from search engines, but from step 10 anyone
 ## A. Before launch day, in any order
 
 1. **[You] Legal and accounting.** A lawyer checks the four legal pages; the accountant answers how receipts work for cash
-   on delivery. Ask the lawyer in particular about the online "withdraw from the contract" function that EU rules
-   (Directive 2023/2673) require from web shops since June 2026: the site doesn't have one, only the form and email.
+   on delivery. Show the lawyer the online withdrawal function (/otkaz/, чл. 52а ЗЗП) and its email too: it is built from the text of the law,
+   but no lawyer has checked it.
 2. **[You] Texts.** On staging, open Admin → Texts and change what you like; `docs/content-proposals.md` has suggestions. When a legal page is
    checked and complete, tick "This page is final". No group should be left with "Draft" or "to fill in".
 3. **[You] Photo storage.** Cloudflare dashboard → R2 → Create bucket: name exactly `karniktochi-media`. Then in the bucket's

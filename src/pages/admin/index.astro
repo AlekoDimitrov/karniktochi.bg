@@ -20,6 +20,7 @@ import {
   type OrderStatus,
 } from '../../lib/orders';
 import { supplierSays, supplierStatus } from '../../lib/supplier';
+import { ordersWithWithdrawal } from '../../lib/withdrawal';
 
 export const prerender = false;
 
@@ -89,6 +90,7 @@ const supplier = await supplierStatus(env.DB, orders.flatMap((o) => o.items.map(
   console.error('Reading the supplier status failed:', e);
   return new Map() as Awaited<ReturnType<typeof supplierStatus>>;
 });
+const withdrawn = await ordersWithWithdrawal(env.DB, orders.map((o) => o.id));
 const from = (page - 1) * ORDERS_PAGE_SIZE + 1;
 const to = from + orders.length - 1;
 // Sofia time, day/month order (see formatSofiaDateTime for why not Intl).
@@ -117,6 +119,7 @@ const when = formatSofiaDateTime;
           <strong>{o.reference}</strong>
           <span class="badge">{statusLabel[o.status]}</span>
           {o.freeShipping && <span class="badge badge--free">Free shipping: you pay the courier</span>}
+          {withdrawn.has(o.id) && <a class="badge badge--free" href="/admin/withdrawals/">Withdrawal received</a>}
           <span class="muted">{when(o.createdAt)}</span>
           <strong class="order__total">{formatPrice(o.totalCents)}</strong>
         </div>
